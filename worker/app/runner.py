@@ -1,5 +1,6 @@
 """Loop de jobs: pega um job pendente, executa e grava o resultado."""
 
+import asyncio
 import hashlib
 import os
 from html import escape
@@ -15,6 +16,9 @@ from app.evidence import MAX_BYTES as EVIDENCE_MAX_BYTES, detect_mime, path_belo
 from app.documents import DOC_FOOTER, build_document_context, render_document_html
 from app.mailer import send_email
 from app.report import build_context, build_monthly_context, render_html, render_monthly_html, render_pdf, warm_up
+from app.notifications.webhooks import detect_alerts, dispatch as dispatch_alert
+from app.reports.cyber_insurance import build_dossier_context, generate_dossier
+from app.scans.asm import scan_critical_ports
 from app.scans.external import (
     build_summary,
     canonical_sha256,
@@ -25,6 +29,7 @@ from app.scans.external import (
 log = logging.getLogger("sentinela.runner")
 MAX_ATTEMPTS = 3
 COLLECTOR_VERSION = "external-1.0"
+PORTS_VERSION = "asm-1.0"
 
 
 class Db(Protocol):
@@ -54,12 +59,16 @@ class Db(Protocol):
     def download_evidence(self, path: str) -> bytes | None: ...
     def delete_evidence_object(self, path: str) -> None: ...
     def save_evidence_row(self, **kw) -> None: ...
+    def has_active_scan_authorization(self, org_id: str) -> bool: ...
+    def notification_targets(self, org_id: str) -> list[dict]: ...
+    def vault_items(self, org_id: str) -> list[dict]: ...
 
 
 def _scan_externo(db: Db, job: dict) -> None:
     domain = db.org_domain(job["org_id"])
     if not domain or not valid_domain(domain):
         raise ValueError("invalid_domain")
+    prev_checks = _previous_checks(db, job["org_id"])
     checks = run_external_scan(domain)
     summary = build_summary(domain, checks, date.today().isoformat())
     db.save_scan_result(
@@ -73,6 +82,41 @@ def _scan_externo(db: Db, job: dict) -> None:
     )
     if job.get("assessment_id"):
         db.set_external_score(job["assessment_id"], summary["score"])
+    _active_scan_and_notify(db, job["org_id"], domain, job.get("assessment_id"), checks, prev_checks)
+
+
+def _previous_checks(db: Db, org_id: str) -> dict | None:
+    try:
+        return db.previous_external_checks(org_id)  # lido antes de gravar o scan novo
+    except Exception:  # noqa: BLE001 - sem histórico, só não há comparação
+        return None
+
+
+def _active_scan_and_notify(db: Db, org_id: str, domain: str, asmt: str | None, checks: dict, prev_checks: dict | None) -> None:
+    """Depois do scan público: verificação das portas críticas (SÓ com autorização scan_ativo assinada, CLAUDE.md §4.10)
+    e avisos imediatos (Slack, Teams, e-mail). Porta aberta vira alerta crítico no painel. SPF/DMARC só avisam quando
+    pioraram em relação à coleta anterior (a primeira coleta não é "quebra"). Nunca derruba o job: é um extra."""
+    try:
+        ports = None
+        if db.has_active_scan_authorization(org_id):
+            ports = asyncio.run(scan_critical_ports(domain, authorized=True))
+            if ports["ports"]:
+                db.save_scan_result(org_id=org_id, assessment_id=asmt, module="portas", collector_version=PORTS_VERSION,
+                                    summary=ports, sha256=canonical_sha256(ports), collected_at=datetime.now(UTC))
+        alerts = detect_alerts(domain, ports, checks, prev_checks)
+        if prev_checks is None:
+            alerts = [a for a in alerts if a.kind == "porta_critica"]
+        if not alerts:
+            return
+        targets = list(db.notification_targets(org_id))
+        if owner := db.owner_email(org_id):
+            targets.append({"type": "email", "to": owner})
+        for a in alerts:
+            if a.kind == "porta_critica":
+                db.insert_alert(org_id, None, "critico", f"Porta crítica aberta na internet em {domain}: {a.detail}. Acesso remoto exposto é uma das portas de entrada mais usadas em invasões.")
+            dispatch_alert(a, targets)
+    except Exception:  # noqa: BLE001
+        log.exception("falha na verificação de portas ou nos avisos")
 
 
 def _publish(db: Db, org_id: str, asmt: str, path: str, pdf: bytes, kind: str = "express") -> None:
@@ -190,6 +234,7 @@ def _mensal(db: Db, job: dict) -> None:
         ext_summary = build_summary(domain, checks, date.today().isoformat())
         db.save_scan_result(org_id=org_id, assessment_id=asmt, module="externo", collector_version=COLLECTOR_VERSION,
                             summary=ext_summary, sha256=canonical_sha256(ext_summary), collected_at=datetime.now(UTC))
+        _active_scan_and_notify(db, org_id, domain, asmt, checks, prev_checks)
     devices, m365 = db.latest_agent_summaries(org_id)
     results = compute_control_results(db.answers(asmt), scan_control_status(devices, m365))
     prev_rows, prev_score = db.previous_results(org_id, asmt)
@@ -222,6 +267,22 @@ def _mensal(db: Db, job: dict) -> None:
         send_email(to, "Sentinela: algo piorou na verificação do mês", body)
 
 
+def _dossie(db: Db, job: dict) -> None:
+    """Dossiê de ciberseguro: respostas + coletor + evidências do cofre -> PDF em reports (kind 'dossie') com o SHA-256 do arquivo."""
+    org_id, asmt = job["org_id"], job.get("assessment_id")
+    if not asmt:
+        raise ValueError("no_assessment")
+    devices, m365 = db.latest_agent_summaries(org_id)
+    results = compute_control_results(db.answers(asmt), scan_control_status(devices, m365))
+    profile = db.org_profile(org_id) or {}
+    domain = profile.get("domain") or ""
+    ctx = build_dossier_context(profile.get("name") or domain, domain, results, db.vault_items(org_id), date.today())
+    out = generate_dossier(ctx, render_pdf)
+    path = f"{org_id}/dossie/{date.today().isoformat()}-{out['content_sha256'][:12]}-{job['id'][:8]}.pdf"
+    db.upload_report(path, out["pdf"])
+    db.save_report_row(org_id=org_id, assessment_id=asmt, kind="dossie", storage_path=path, sha256=out["pdf_sha256"])
+
+
 def _fail_assessment(db: Db, job: dict) -> None:
     """Job desistiu de vez: o diagnóstico vai para 'erro' (a tela deixa de girar e avisa), em vez de ficar 'processando'.
     O scan externo fica de fora: a nota não depende dele, e a pessoa pode ainda estar respondendo (rascunho)."""
@@ -250,6 +311,8 @@ def process_one(db: Db) -> bool:
             _evidencia(db, job)
         elif job["kind"] == "aviso":
             _aviso(db, job)
+        elif job["kind"] == "dossie":
+            _dossie(db, job)
         else:  # relatorio / mensal chegam nas tarefas T20+; devolve para a fila
             db.finish_job(job["id"], "pendente", "unsupported_kind")
             return True

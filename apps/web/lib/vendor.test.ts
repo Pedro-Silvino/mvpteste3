@@ -44,3 +44,43 @@ describe("workerEvidenceUrl", () => {
     expect(workerEvidenceUrl(undefined, TOKEN, "C03")).toBeNull();
   });
 });
+
+import { canUseTprm, chainScore, inviteLink, vendorFormSchema } from "./vendor";
+
+describe("canUseTprm", () => {
+  it("mirrors org_can_use_tprm", () => {
+    for (const p of ["scale", "360"]) expect(canUseTprm(p)).toBe(true);
+    for (const p of ["express", "core", "pro", "dossie", null, undefined]) expect(canUseTprm(p)).toBe(false);
+  });
+});
+
+describe("vendorFormSchema", () => {
+  const ok = { name: "Gráfica Beta Ltda", cnpj: "11.222.333/0001-81", email: "Contato@Beta.com.br", domain: "BETA.com.br", criticality: "alta" };
+  it("normalises CNPJ, e-mail and domain", () => {
+    const r = vendorFormSchema.safeParse(ok);
+    expect(r.success && r.data).toMatchObject({ cnpj: "11222333000181", email: "contato@beta.com.br", domain: "beta.com.br" });
+  });
+  it("rejects invalid CNPJ, e-mail, domain, short name and unknown criticality", () => {
+    expect(vendorFormSchema.safeParse({ ...ok, cnpj: "11.222.333/0001-80" }).success).toBe(false);
+    expect(vendorFormSchema.safeParse({ ...ok, email: "sem-arroba" }).success).toBe(false);
+    expect(vendorFormSchema.safeParse({ ...ok, domain: "http://beta.com.br/x" }).success).toBe(false);
+    expect(vendorFormSchema.safeParse({ ...ok, domain: "localhost" }).success).toBe(false);
+    expect(vendorFormSchema.safeParse({ ...ok, name: "a" }).success).toBe(false);
+    expect(vendorFormSchema.safeParse({ ...ok, criticality: "extrema" }).success).toBe(false);
+  });
+});
+
+describe("chainScore", () => {
+  it("weights by criticality like the worker (alta 3, média 2, baixa 1)", () => {
+    expect(chainScore([{ tprm_score: 90, criticality: "baixa" }, { tprm_score: 30, criticality: "alta" }])).toBe(45);
+    expect(chainScore([{ tprm_score: null, criticality: "alta" }])).toBeNull();
+    expect(chainScore([])).toBeNull();
+  });
+});
+
+describe("inviteLink", () => {
+  it("builds the vendor link from the app URL and refuses a bad token", () => {
+    expect(inviteLink("https://app.datadops.com.br/", TOKEN)).toBe(`https://app.datadops.com.br/fornecedor/${TOKEN}`);
+    expect(() => inviteLink("https://app.datadops.com.br", "x")).toThrow();
+  });
+});

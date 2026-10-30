@@ -13,6 +13,8 @@ const ITEMS = [
   { href: "/painel/evidencias", label: "Evidências", icon: "evidence" },
   { href: "/painel/cofre", label: "Cofre", icon: "evidence" },
   { href: "/painel/questionarios", label: "Questionários", icon: "answers" },
+  { href: "/painel/fornecedores", label: "Fornecedores", icon: "building" },
+  { href: "/painel/dossie", label: "Dossiê", icon: "report" },
   { href: "/painel/agente", label: "Coletor", icon: "agent" },
   { href: "/painel/respostas", label: "Respostas", icon: "answers" },
   { href: "/painel/empresa", label: "Empresa", icon: "building" },

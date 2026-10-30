@@ -1,5 +1,6 @@
 import { z } from "zod";
 import base12 from "./base12.json";
+import { isValidCnpj, onlyDigits } from "./cnpj";
 
 export const VENDOR_TOKEN_RE = /^vnd_[a-f0-9]{64}$/;
 export const isVendorToken = (t: string) => VENDOR_TOKEN_RE.test(t);
@@ -35,4 +36,44 @@ export function workerEvidenceUrl(base: string | undefined, token: string, contr
   const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
   if (url.protocol !== "https:" && !(local && url.protocol === "http:")) return null;
   return `${url.origin}/tprm/vendor/${token}/evidence?control=${control}`;
+}
+
+// Mirrors public.org_can_use_tprm (the database is the real gate).
+export const canUseTprm = (plan: string | null | undefined) => plan === "scale" || plan === "360";
+
+export const CRITICALITY = ["baixa", "media", "alta"] as const;
+export const CRITICALITY_LABEL = { baixa: "Baixa", media: "Média", alta: "Alta" } as const;
+
+const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
+
+// Form of the company that registers a vendor. Normalised here; the database function validates again.
+export const vendorFormSchema = z.object({
+  name: z.string().trim().min(2).max(160),
+  cnpj: z
+    .string()
+    .refine(isValidCnpj, "CNPJ inválido")
+    .transform(onlyDigits),
+  email: z.string().trim().toLowerCase().max(254).regex(/^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/),
+  domain: z.string().trim().toLowerCase().regex(DOMAIN_RE),
+  criticality: z.enum(CRITICALITY),
+});
+export type VendorForm = z.infer<typeof vendorFormSchema>;
+
+// Chain score: average of the vendors' TPRM scores weighted by criticality (same rule as worker/app/tprm/scoring.py).
+const WEIGHT = { baixa: 1, media: 2, alta: 3 } as const;
+export function chainScore(vendors: { tprm_score: number | null; criticality: string }[]): number | null {
+  let total = 0;
+  let got = 0;
+  for (const v of vendors) {
+    if (v.tprm_score === null) continue;
+    const w = WEIGHT[v.criticality as keyof typeof WEIGHT] ?? 2;
+    total += w;
+    got += w * v.tprm_score;
+  }
+  return total ? Math.round(got / total) : null;
+}
+
+export function inviteLink(appUrl: string, token: string): string {
+  if (!isVendorToken(token)) throw new Error("invalid_vendor_token");
+  return `${appUrl.replace(/\/+$/, "")}/fornecedor/${token}`;
 }

@@ -42,7 +42,7 @@ class SupabaseDb:
     def claim_job(self) -> dict | None:
         r = self.client.get(
             "/jobs",
-            params={"status": "eq.pendente", "kind": "in.(scan_externo,processar,relatorio,mensal,evidencia,aviso)", "order": "created_at", "limit": 1},
+            params={"status": "eq.pendente", "kind": "in.(scan_externo,processar,relatorio,mensal,evidencia,aviso,dossie)", "order": "created_at", "limit": 1},
         )
         r.raise_for_status()
         rows = r.json()
@@ -420,3 +420,27 @@ class SupabaseDb:
             "/vendor_organizations", params={"id": f"eq.{vendor_id}"},
             json={"tprm_score": tprm_score, "status": status, "last_assessed_at": datetime.now(UTC).isoformat()},
         ).raise_for_status()
+
+    # ---- verificação de portas, avisos e dossiê
+    def has_active_scan_authorization(self, org_id: str) -> bool:
+        """Autorização assinada (scan_ativo) nos últimos 12 meses."""
+        since = (datetime.now(UTC) - timedelta(days=365)).isoformat()
+        r = self.client.get(
+            "/authorizations",
+            params={"org_id": f"eq.{org_id}", "kind": "eq.scan_ativo", "accepted_at": f"gte.{since}", "select": "id", "limit": 1},
+        )
+        r.raise_for_status()
+        return bool(r.json())
+
+    def notification_targets(self, org_id: str) -> list[dict]:
+        r = self.client.get("/org_notification_targets", params={"org_id": f"eq.{org_id}", "select": "kind,value"})
+        r.raise_for_status()
+        return [{"type": t["kind"], "to" if t["kind"] == "email" else "url": t["value"]} for t in r.json()]
+
+    def vault_items(self, org_id: str) -> list[dict]:
+        r = self.client.get(
+            "/evidence_vault",
+            params={"organization_id": f"eq.{org_id}", "select": "id,title,category,file_hash_sha256,created_at", "order": "created_at.desc", "limit": 500},
+        )
+        r.raise_for_status()
+        return r.json()
