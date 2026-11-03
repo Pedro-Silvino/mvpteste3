@@ -8,6 +8,8 @@ Estado dos 5 ciclos. Marcar `[x]` só com testes passando.
 - [x] **Ciclo 4** — portal do fornecedor, Score TPRM, reavaliação; worker 181 testes, web 119, build ok. Faltam telas da contratante e agendador
 - [x] **Ciclo 5** — dossiê PDF (2 páginas, SHA-256 no rodapé) e console MSP; validação final ok. Falta ligar o dossiê ao job e ao painel
 
+> Lançamento (2026-11-03): ver D40. Cofre, questionários e fornecedores ficam no plano PRO futuro (scale).
+
 ## Definition of Done (rodar no fim)
 - [x] `pnpm --filter web typecheck`
 - [x] `pnpm --filter web lint`

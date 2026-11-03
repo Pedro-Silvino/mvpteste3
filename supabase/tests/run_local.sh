@@ -50,3 +50,10 @@ echo "$OUT" | grep -E "^(ok|FAIL):" || true
 echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DA AMARRACAO FALHARAM"; exit 1; fi
 echo "Todos os testes da amarração passaram: $(echo "$OUT" | grep -c '^ok:')"
+
+echo "===== 05_launch_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/05_launch_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO LANCAMENTO FALHARAM"; exit 1; fi
+echo "Todos os testes do lançamento passaram: $(echo "$OUT" | grep -c '^ok:')"

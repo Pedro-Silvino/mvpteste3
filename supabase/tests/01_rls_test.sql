@@ -17,7 +17,7 @@ select 'T3 job scan externo' t, kind, status from public.jobs;
 select id as asmt from public.assessments \gset
 insert into public.answers(assessment_id,question_id,value) values (:'asmt','C03','sim'),(:'asmt','C06','nao_sei');
 select 'T4 respostas' t, count(*) from public.answers;
-update public.organizations set plan='360';                                 -- deve FALHAR
+update public.organizations set plan='scale';                                 -- deve FALHAR
 update public.organizations set name='Empresa A Ltda';
 select 'T5 nome ok / plano intacto' t, name, plan from public.organizations;
 update public.assessments set score=100;                                    -- deve FALHAR

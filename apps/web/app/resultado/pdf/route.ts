@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentOrgId } from "@/lib/org";
-import { isPaidPlan } from "@/lib/plans";
+import { isGuidedPlan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 
 function back(request: Request, error: string) {
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   if (!reports?.length) return back(request, "sem-relatorio");
 
   const { data: org } = await supabase.from("organizations").select("domain, plan").eq("id", orgId).maybeSingle();
-  const paid = isPaidPlan(org?.plan);
+  const paid = isGuidedPlan(org?.plan); // the complete PDF lists the gaps: Médio onward
   // Paid: the report built from collector data if there is one, else the full express report. Free: the free one.
   const wanted = paid ? "-completo.pdf" : "/express.pdf";
   const report = (paid ? reports.find((r) => r.storage_path.endsWith("/completo.pdf")) : undefined) ?? reports.find((r) => r.storage_path.endsWith(wanted)) ?? reports[0];

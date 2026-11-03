@@ -39,7 +39,7 @@ export default async function EmpresaPage() {
           }}
         />
       </Card>
-      {p.org.domain && <ScanAuthorizationCard signedAt={auth?.[0] ? formatDateTime(auth[0].accepted_at) : null} domain={p.org.domain} />}
+      {p.org.domain && p.guided && <ScanAuthorizationCard signedAt={auth?.[0] ? formatDateTime(auth[0].accepted_at) : null} domain={p.org.domain} />}
       {p.partner && <PartnerShareCard orgId={p.org.id} partnerName={p.partner.name} shared={p.partner.shared} />}
     </div>
   );

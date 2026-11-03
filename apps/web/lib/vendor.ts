@@ -39,7 +39,7 @@ export function workerEvidenceUrl(base: string | undefined, token: string, contr
 }
 
 // Mirrors public.org_can_use_tprm (the database is the real gate).
-export const canUseTprm = (plan: string | null | undefined) => plan === "scale" || plan === "360";
+export const canUseTprm = (plan: string | null | undefined) => plan === "scale";
 
 export const CRITICALITY = ["baixa", "media", "alta"] as const;
 export const CRITICALITY_LABEL = { baixa: "Baixa", media: "Média", alta: "Alta" } as const;

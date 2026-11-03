@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatDateTime } from "@/lib/assessment-data";
 import { getPainel } from "@/lib/painel-data";
 import { createClient } from "@/lib/supabase/server";
-import { canUseVault } from "@/lib/vault";
+import { isGuidedPlan } from "@/lib/plans";
 import { AutoRefresh } from "../../resultado/auto-refresh";
 import { Card, LockedCard, PageHeader } from "../ui";
 import { RequestButton } from "./request-button";
@@ -11,7 +11,7 @@ export const metadata = { title: "Dossiê de ciberseguro — Sentinela" };
 
 export default async function DossiePage() {
   const p = await getPainel();
-  const allowed = canUseVault(p.org.plan);
+  const allowed = isGuidedPlan(p.org.plan);
   let dossiers: { id: string; created_at: string; sha256: string }[] = [];
   let busy = false;
   let failed = false;
@@ -31,12 +31,12 @@ export default async function DossiePage() {
     <div className="space-y-5">
       <PageHeader
         title="Dossiê de ciberseguro"
-        subtitle="Um resumo de 2 páginas para a seguradora: MFA, backup e restauração, continuidade e atualizações, cada um com a situação dos controles e as evidências do cofre."
+        subtitle="Um resumo de 2 páginas para a seguradora: MFA, backup e restauração, continuidade e atualizações, cada um com a situação dos controles e as evidências enviadas."
       />
       {!allowed ? (
         <LockedCard
           title="Prepare o que a seguradora vai pedir"
-          text="O dossiê usa o cofre de evidências, que faz parte dos planos com cofre. Fale com a DataDops para uma proposta sob medida."
+          text="O dossiê usa as evidências enviadas, que fazem parte do plano Médio. Fale com a DataDops para uma proposta sob medida."
         />
       ) : (
         <>
@@ -44,7 +44,7 @@ export default async function DossiePage() {
           <Card className="max-w-2xl">
             <h2 className="text-lg font-bold text-n1">Gerar dossiê</h2>
             <p className="mt-1 text-sm text-muted">
-              Usa o seu último diagnóstico e as evidências guardadas no cofre. O arquivo sai com a data e um código de autenticidade (SHA-256). É um retrato do ambiente: as declarações feitas à seguradora são de responsabilidade da empresa.
+              Usa o seu último diagnóstico e as evidências que você enviou. O arquivo sai com a data e um código de autenticidade (SHA-256). É um retrato do ambiente: as declarações feitas à seguradora são de responsabilidade da empresa.
             </p>
             <div className="mt-4">
               <RequestButton busy={busy} />

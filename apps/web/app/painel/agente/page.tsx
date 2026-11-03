@@ -11,7 +11,7 @@ export const metadata = { title: "Coletor — Sentinela" };
 
 export default async function AgentePage() {
   const p = await getPainel();
-  if (!p.paid) {
+  if (!p.guided) {
     return (
       <div className="space-y-5">
         <PageHeader title="Coletor dos computadores" subtitle="Confere antivírus, atualizações e criptografia de cada computador, sem pedir senha de ninguém." />

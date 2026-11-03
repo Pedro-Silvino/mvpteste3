@@ -3,10 +3,11 @@
 Nada daqui foi executado ainda: é o roteiro para quando o Pedro mandar subir. Deploy e merge na `main` só com pedido explícito (CLAUDE.md §4.15).
 
 ## 0. Antes de qualquer deploy
+- [ ] **Lançamento:** aplicar, nesta ordem e só com o ok do Pedro, `20261021120000_request_plan`, `20261022000000_features`, `20261026000000_partners`, `20261030000000_cat_tprm_core`, `20261031000000_cat_tprm_wiring` e `20261101000000_launch_plans` (a `20261027000000_prova_cyber_commercial` NÃO faz parte do lançamento: tem preço e usa o plano antigo `dossie`). Depois `get_advisors`, `supabase gen types` e o teste dos fluxos.
 - [ ] Aplicar no `sentinela-mvp` as migrações pendentes, **depois do "ok" do Pedro**: `20261021120000_request_plan.sql` e `20261022000000_features.sql`. Em seguida: rodar `get_advisors` (segurança) e `supabase gen types typescript --linked > apps/web/lib/database.types.ts`.
 - [ ] `bash supabase/tests/run_local.sh` passando (RLS + funcionalidades).
 - [ ] `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` no `apps/web` e `uv run pytest` no `worker/` passando.
-- [ ] Ativar o plano de uma empresa de teste (`update organizations set plan = 'essencial' where id = ...`) só se for para testar a parte paga.
+- [ ] Ativar o plano de uma empresa de teste (`update organizations set plan = 'pro' where id = ...` (planos: express = grátis, core = Simples, pro = Médio, scale = PRO futuro)) só se for para testar a parte paga.
 
 ## 1. Supabase (painel, projeto `sentinela-mvp`, só o Pedro)
 - Authentication → Sign In / Providers: **Allow anonymous sign-ins** e **Allow manual linking** ligados.

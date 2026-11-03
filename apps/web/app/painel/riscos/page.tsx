@@ -7,7 +7,7 @@ export const metadata = { title: "Riscos — Sentinela" };
 
 export default async function RiscosPage() {
   const p = await getPainel();
-  const gaps = p.paid ? openGaps(p.rows) : [];
+  const gaps = p.guided ? openGaps(p.rows) : [];
 
   return (
     <div className="space-y-5">
@@ -17,7 +17,7 @@ export default async function RiscosPage() {
       />
       <ThreatSection threats={p.threats} />
 
-      {p.paid ? (
+      {p.guided ? (
         <Card>
           <h2 className="text-lg font-bold text-n1">Lacunas e como resolver</h2>
           <p className="mt-1 text-sm text-muted">

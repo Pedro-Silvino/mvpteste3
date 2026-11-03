@@ -52,7 +52,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
           <p className="font-display text-lg font-extrabold tracking-wide">SENTINELA</p>
           <p className="text-xs text-sky">by DataDops</p>
         </div>
-        <SidebarNav variant="side" />
+        <SidebarNav variant="side" plan={p.org.plan} />
         <div className="mt-auto space-y-3">
           <div className="rounded-xl bg-white/5 p-4">
             <p className="text-xs text-ice/70">Empresa</p>
@@ -77,7 +77,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
             </div>
             <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-n3 shadow-sm">{planName(p.org.plan)}</span>
           </div>
-          <SidebarNav variant="top" />
+          <SidebarNav variant="top" plan={p.org.plan} />
         </header>
 
         <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">

@@ -43,12 +43,12 @@ export default async function VisaoGeralPage() {
     },
     {
       done: p.paid,
-      title: p.paid ? "Plano ativo" : p.requestedPlan ? "Pedido de plano enviado" : "Escolher um plano",
-      text: p.paid ? `Plano ${planName(p.org.plan)}.` : p.requestedPlan ? "A equipe DataDops fala com você pelo e-mail da conta." : "Compare os planos e peça a proposta.",
+      title: p.paid ? "Plano ativo" : p.requestedPlan || p.requestedAudit ? "Pedido enviado" : "Escolher como seguir",
+      text: p.paid ? `Plano ${planName(p.org.plan)}.` : p.requestedPlan || p.requestedAudit ? "A equipe DataDops fala com você pelo e-mail da conta." : "Auditoria com um profissional ou plataforma guiada.",
       href: "/painel/planos",
     },
-    { done: false, locked: !p.paid, title: "Ver as lacunas e como resolver", text: "Passo a passo para cada controle.", href: "/painel/riscos" },
-    { done: false, locked: !p.paid, title: "Kits de documentos e coletor", text: "Política, plano de incidente e conferência dos computadores.", href: "/painel/documentos" },
+    { done: false, locked: !p.guided, title: "Ver as lacunas e como resolver", text: "Passo a passo para cada controle.", href: "/painel/riscos" },
+    { done: false, locked: !p.guided, title: "Kits de documentos e coletor", text: "Política, plano de incidente e conferência dos computadores.", href: "/painel/documentos" },
   ];
 
   return (
@@ -80,7 +80,7 @@ export default async function VisaoGeralPage() {
             {p.scan?.score != null && <span className="ml-1 text-base font-semibold text-muted">/100</span>}
           </p>
         </Kpi>
-        <Kpi label="Seu plano" hint={p.paid ? "Acesso completo liberado" : "Relatório gratuito guardado"}>
+        <Kpi label="Seu plano" hint={p.guided ? "Processo guiado liberado" : p.paid ? "Monitoramento mensal ativo" : "Relatório gratuito guardado"}>
           <p className="font-display text-2xl font-extrabold text-n1">{planName(p.org.plan)}</p>
           {p.requestedPlan && (
             <span className="mt-1 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-semibold text-amber-800">Pedido enviado</span>
@@ -161,22 +161,22 @@ export default async function VisaoGeralPage() {
         </Card>
       </div>
 
-      {!p.paid && (
+      {!p.guided && (
         <section className="relative mt-4 overflow-hidden rounded-2xl bg-n1 p-6 text-white sm:p-8">
           <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-teal/25 blur-2xl" />
           <div className="relative flex flex-wrap items-center justify-between gap-5">
             <div className="max-w-xl">
               <h2 className="text-xl font-bold">Quer saber exatamente o que corrigir?</h2>
               <p className="mt-2 text-sm text-ice">
-                Nos planos pagos você vê as lacunas uma a uma, com o passo a passo, kits de documentos, orientações para a TI e o coletor
-                dos computadores.
+                Você pode falar com um profissional da DataDops ou seguir pela plataforma: no plano Médio você vê as lacunas uma a uma, com o passo a passo, kits de documentos, orientações para a TI, o coletor
+                dos computadores e o envio de evidências.
               </p>
             </div>
             <Link
               href="/painel/planos"
               className="btn-primary px-6 hover:bg-sky hover:text-n1"
             >
-              Escolher um plano
+              Escolher como seguir
             </Link>
           </div>
         </section>

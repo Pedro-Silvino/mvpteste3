@@ -437,10 +437,10 @@ class SupabaseDb:
         r.raise_for_status()
         return [{"type": t["kind"], "to" if t["kind"] == "email" else "url": t["value"]} for t in r.json()]
 
-    def vault_items(self, org_id: str) -> list[dict]:
+    def evidence_rows(self, org_id: str) -> list[dict]:
         r = self.client.get(
-            "/evidence_vault",
-            params={"organization_id": f"eq.{org_id}", "select": "id,title,category,file_hash_sha256,created_at", "order": "created_at.desc", "limit": 500},
+            "/evidence",
+            params={"org_id": f"eq.{org_id}", "select": "id,control_id,file_name,sha256,created_at", "order": "created_at.desc", "limit": 500},
         )
         r.raise_for_status()
         return r.json()

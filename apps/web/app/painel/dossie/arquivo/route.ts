@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { canUseVault } from "@/lib/vault";
+import { isGuidedPlan } from "@/lib/plans";
 
 // Short-lived signed URL (5 min) for one dossier of the signed-in user's company (RLS + bucket policy).
 export async function GET(request: Request) {
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   const { data: report } = await supabase.from("reports").select("storage_path, kind, created_at, org_id").eq("id", id.data).maybeSingle();
   if (!report || report.kind !== "dossie") return back;
   const { data: org } = await supabase.from("organizations").select("plan").eq("id", report.org_id).maybeSingle();
-  if (!canUseVault(org?.plan)) return back;
+  if (!isGuidedPlan(org?.plan)) return back;
 
   const { data, error } = await supabase.storage
     .from("reports")

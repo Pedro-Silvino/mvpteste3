@@ -16,6 +16,14 @@ Memória entre conversas. **Entrada nova sempre no topo.** Curto e objetivo.
 
 ---
 
+## 2026-11-03 — Versão de lançamento: planos Simples/Médio, funil e parceiros (branch `release/prova-cyber-v1`, nada aplicado no remoto)
+- Feito: planos novos (D40) no banco e na tela; acesso por plano decidido no banco, inclusive o PDF completo no Storage; funil "auditoria com profissional" ou "plataforma guiada" em `/painel/planos`; parceiro nasce em análise e a equipe aprova; painel do parceiro virou "Meus clientes" (ordem por atenção, filtro por prontidão) e o console MSP duplicado saiu; menu mostra Dossiê só no Médio e esconde Cofre, Questionários e Fornecedores (PRO futuro); dossiê passou a usar as evidências que o cliente envia; verificação de portas só no Médio.
+- Arquivos: `supabase/migrations/20261101000000_launch_plans.sql` (NÃO aplicada), `supabase/tests/05_launch_test.sql`, `apps/web/lib/plans.ts`, `apps/web/app/painel/{plan-cards,sidebar-nav,page}.tsx`, `apps/web/app/corretor/**`, `worker/app/reports/cyber_insurance.py`.
+- Decisões: D40.
+- Testes: banco local 66 + 51 + 48 + 41 + 25; web 132, lint, typecheck e build ok; worker 200. NÃO verificado: telas no navegador e fluxo no Supabase real.
+- Próximo passo: Pedro dá o ok e aplicamos as migrações na ordem de `docs/DEPLOY.md` §0, `get_advisors`, `supabase gen types`, e o teste integrado (cadastro, diagnóstico, funil, parceiro, Médio).
+- Bloqueios: ok do Pedro nas migrações; textos jurídicos (termos, privacidade, consentimento) com o advogado; `RESEND_API_KEY`/`STAFF_ALERT_EMAIL` para o aviso à equipe.
+
 ## 2026-10-31 — CAT-TPRM amarração: runner, fornecedores, dossiê e autorização de portas (branch `release/prova-cyber-v1`, nada aplicado no remoto)
 - Feito: **runner** — depois do scan público (e do mensal) roda a verificação de portas SÓ se houver `scan_ativo` assinada nos últimos 12 meses; porta aberta vira alerta crítico no painel e aviso imediato (Slack, Teams, e-mail do dono); SPF/DMARC avisam só se pioraram (primeira coleta não conta); falha disso nunca derruba o job. **Job `dossie`** (gera o PDF, grava em `reports` com o SHA-256 do arquivo). **Painel:** `/painel/fornecedores` (razão social, CNPJ, e-mail, site, dependência; gerar convite com link mostrado uma vez; nota da cadeia), `/painel/dossie` (botão, andamento, download por URL assinada), cartão de autorização de portas em `/painel/empresa`. **Banco:** nova migração `20261031000000_cat_tprm_wiring.sql`. `.env.example` já documenta `NEXT_PUBLIC_WORKER_URL`, `APP_ORIGIN` e `TPRM_CRON_TOKEN`.
 - Arquivos: `supabase/migrations/20261031000000_cat_tprm_wiring.sql` (NÃO aplicada), `supabase/tests/04_wiring_test.sql`, `worker/app/{runner,db}.py`, `worker/tests/test_runner_wiring.py`, `apps/web/app/painel/{fornecedores,dossie}/*`, `apps/web/app/painel/empresa/{scan-actions.ts,scan-authorization.tsx,page.tsx}`, `apps/web/lib/vendor.ts`.

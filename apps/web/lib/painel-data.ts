@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { latestExternalScan } from "./assessment-data";
 import { currentOrgId } from "./org";
-import { isPaidPlan, type PaidPlanId } from "./plans";
+import { isGuidedPlan, isPaidPlan, type PaidPlanId } from "./plans";
 import { evaluateReadiness, type ControlStatus } from "./readiness";
 import { createClient } from "./supabase/server";
 import { threatExposure } from "./threats";
@@ -82,13 +82,16 @@ export const getPainel = cache(async () => {
     fromCollector: !!completo,
     savedOn: report?.created_at ?? null,
     paid: isPaidPlan(org.plan),
-    // Evidence is open to paid plans and to companies referred by a broker (see org_can_collect_evidence).
-    canCollectEvidence: isPaidPlan(org.plan) || !!org.partner_id,
+    // Médio onward: gaps with fix steps, documents, collector, dossier (see org_is_pro).
+    guided: isGuidedPlan(org.plan),
+    // Evidence is open to Médio and to companies referred by a broker or MSP (see org_can_collect_evidence).
+    canCollectEvidence: isGuidedPlan(org.plan) || !!org.partner_id,
     partner,
     evidenceControls,
     readiness,
     profileComplete: !!org.cnpj && !!org.sector && !!org.employees_range && org.name !== org.domain,
     requestedPlan: (requests?.[0]?.message.split("plano ")[1] as PaidPlanId | undefined) ?? null,
+    requestedAudit: !!requests?.[0]?.message.includes("auditoria"),
     answers: new Map((answers ?? []).map((a) => [a.question_id, a.value])),
     rows,
     scan,

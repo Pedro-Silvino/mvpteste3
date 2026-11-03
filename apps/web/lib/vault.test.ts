@@ -46,8 +46,8 @@ describe("vaultInputSchema", () => {
 
 describe("canUseVault", () => {
   it("mirrors org_can_use_vault", () => {
-    for (const p of ["pro", "scale", "dossie", "360"]) expect(canUseVault(p)).toBe(true);
-    for (const p of ["express", "core", "essencial", "", null, undefined]) expect(canUseVault(p)).toBe(false);
+    expect(canUseVault("scale")).toBe(true);
+    for (const p of ["express", "core", "pro", "dossie", "360", "", null, undefined]) expect(canUseVault(p)).toBe(false);
   });
 });
 

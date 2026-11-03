@@ -1,10 +1,15 @@
-// Plans from docs/PRODUTO.md §2. No prices on screen (CLAUDE.md §5, D10): "Proposta sob medida".
-// "express" is the free tier; the other three are paid and activated by the DataDops team.
-export type PlanId = "express" | "essencial" | "dossie" | "360";
-export const PAID_PLANS = ["essencial", "dossie", "360"] as const;
-export type PaidPlanId = (typeof PAID_PLANS)[number];
+// Plans for the launch. No prices on screen (CLAUDE.md §5, D10): "Proposta sob medida".
+// express = free; core = Simples (monthly outside monitoring); pro = Médio (guided process: gaps and how to fix,
+// evidence, documents, collector, insurer dossier); scale = PRO, coming later (immutable vault, questionnaires, vendors).
+// Same ids as the database check on organizations.plan. The team activates paid plans after a proposal.
+export type PlanId = "express" | "core" | "pro" | "scale";
+export const PAID_PLANS = ["core", "pro", "scale"] as const;
+export const REQUESTABLE_PLANS = ["core", "pro"] as const;
+export type PaidPlanId = (typeof REQUESTABLE_PLANS)[number];
+// What the funnel can ask for: a plan, or an audit with a professional.
+export type ProposalChoice = PaidPlanId | "auditoria";
 
-export type Plan = { id: PlanId; name: string; forWho: string; includes: string[] };
+export type Plan = { id: PlanId; name: string; forWho: string; includes: string[]; comingSoon?: boolean };
 
 export const PLANS: Plan[] = [
   {
@@ -19,37 +24,47 @@ export const PLANS: Plan[] = [
     ],
   },
   {
-    id: "essencial",
-    name: "Essencial",
-    forWho: "Até cerca de 50 funcionários",
+    id: "core",
+    name: "Simples",
+    forWho: "Para acompanhar a parte externa da empresa todo mês",
     includes: [
       "Tudo do Grátis",
+      "Checagem pública do e-mail e do site repetida todo mês",
+      "Alertas quando algo piora",
+      "Relatório mensal de uma página",
+    ],
+  },
+  {
+    id: "pro",
+    name: "Médio",
+    forWho: "Para resolver e provar: processo guiado, com evidências",
+    includes: [
+      "Tudo do Simples",
       "Quais são as lacunas, uma a uma, e como resolver cada uma",
+      "Envio de evidências, com data e código de verificação",
       "Kits de documentos e orientações para a TI",
       "Coletor que confere os computadores da empresa",
-      "Relatório mensal e alertas quando algo piora",
+      "Verificação de portas abertas na internet (com a sua autorização)",
+      "Dossiê para a seguradora de ciberseguro",
     ],
   },
   {
-    id: "dossie",
-    name: "Dossiê Prova",
-    forWho: "Quem precisa provar a alguém (seguradora, cliente grande)",
-    includes: [
-      "Tudo do Essencial",
-      "Revisão da equipe DataDops e selo Verificado",
-      "Dossiê com evidências, em projeto de 30 dias",
-    ],
-  },
-  {
-    id: "360",
-    name: "DataDops 360",
-    forWho: "Média empresa, com acompanhamento",
-    includes: ["Tudo do Dossiê Prova", "Revisão mensal pela equipe DataDops", "Acompanhamento contínuo"],
+    id: "scale",
+    name: "PRO",
+    forWho: "Em breve: para quem gerencia muitos clientes e fornecedores",
+    includes: ["Tudo do Médio", "Cofre de evidências que não se altera", "Respostas assistidas a questionários", "Gestão de fornecedores"],
+    comingSoon: true,
   },
 ];
 
 export function isPaidPlan(plan: string | null | undefined): boolean {
   return !!plan && (PAID_PLANS as readonly string[]).includes(plan);
+}
+
+// Médio onward: the guided process (gaps with fix steps, evidence, documents, collector, dossier).
+// Same rule as public.org_is_pro.
+export function isGuidedPlan(plan: string | null | undefined): boolean {
+  return plan === "pro" || plan === "scale";
 }
 
 export function planName(plan: string | null | undefined): string {

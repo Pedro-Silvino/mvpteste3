@@ -2,27 +2,38 @@ import Link from "next/link";
 import { CopyButton } from "@/app/_components/copy-button";
 import { Card, PageHeader } from "@/app/painel/ui";
 import { formatDateTime } from "@/lib/assessment-data";
-import { clientReadiness, partnerLink, STAGE_LABEL } from "@/lib/partner-data";
+import { partnerLink, STAGE_LABEL } from "@/lib/partner-data";
+import { buildAccounts, filterAccounts, parseFilters, portfolioSummary, sortByAttention } from "@/lib/msp";
 import { appUrl, requirePartner } from "@/lib/partner-session";
 import { LEVEL_CHIP, LEVEL_LABEL } from "@/lib/readiness";
 
-export default async function CorretorHomePage() {
+const FILTERS = [
+  { value: null, label: "Todos" },
+  { value: "nao_pronta", label: "Ainda não prontos" },
+  { value: "quase", label: "Quase prontos" },
+  { value: "pronta", label: "Prontos" },
+  { value: "sem_autorizacao", label: "Aguardando autorização" },
+] as const;
+
+export default async function CorretorHomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { overview } = await requirePartner();
+  const filters = parseFilters(await searchParams);
   const link = partnerLink(appUrl(), overview.partner.code);
   const message = `Olá! Preparei um diagnóstico gratuito de segurança digital para a sua empresa. Leva uns 15 minutos e mostra como estão os controles que as seguradoras de seguro cibernético costumam perguntar: ${link}`;
 
   const clients = overview.clients;
-  const rows = clients.map((c) => ({ c, r: clientReadiness(c) }));
+  const ordered = sortByAttention(buildAccounts(clients));
+  const summary = portfolioSummary(ordered);
+  const rows = filterAccounts(ordered, filters).map(({ client: c, readiness: r }) => ({ c, r }));
   const done = clients.filter((c) => c.stage === "concluido").length;
-  const authorized = clients.filter((c) => c.shared).length;
-  const ready = rows.filter((x) => x.r?.level === "pronta").length;
+  const authorized = summary.visible;
+  const ready = summary.pronta;
 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Clientes indicados"
-        subtitle="Quem entrou pelo seu link, em que etapa está e se já tem as provas que a seguradora costuma pedir."
-        action={<Link href="/corretor/msp" className="link text-sm">Console MSP (visão consolidada)</Link>}
+        title="Meus clientes"
+        subtitle="Quem entrou pelo seu link, em que etapa está e se já tem as provas que a seguradora costuma pedir. A lista mostra primeiro quem mais precisa de atenção."
       />
 
       <Card>
@@ -40,7 +51,7 @@ export default async function CorretorHomePage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["Clientes indicados", clients.length],
+          ["Meus clientes", clients.length],
           ["Diagnóstico concluído", done],
           ["Autorizaram você a ver", authorized],
           ["Prontos para responder", ready],
@@ -53,9 +64,16 @@ export default async function CorretorHomePage() {
       </div>
 
       <Card>
-        <h2 className="text-lg font-bold text-n1">Clientes ({clients.length})</h2>
+        <h2 className="text-lg font-bold text-n1">Clientes ({rows.length})</h2>
+        <nav aria-label="Filtro por prontidão" className="mt-3 flex flex-wrap gap-2">
+          {FILTERS.map((f) => (
+            <Link key={f.label} href={f.value ? `/corretor?nivel=${f.value}` : "/corretor"} aria-current={filters.nivel === f.value ? "page" : undefined} className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${filters.nivel === f.value ? "bg-n1 text-white" : "bg-ice/60 text-n3 hover:bg-ice"}`}>
+              {f.label}
+            </Link>
+          ))}
+        </nav>
         {clients.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">Nenhum cliente ainda. Envie o seu link para começar.</p>
+          <p className="mt-3 text-sm text-muted">Nenhum cliente nesse filtro. Envie o seu link para começar.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">

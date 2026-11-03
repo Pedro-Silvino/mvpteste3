@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "@/lib/staff";
 
-const planSchema = z.object({ orgId: z.uuid(), plan: z.enum(["express", "essencial", "dossie", "360"]) });
+const planSchema = z.object({ orgId: z.uuid(), plan: z.enum(["express", "core", "pro", "scale"]) });
 const alertSchema = z.object({ alertId: z.uuid() });
 const partnerSchema = z.object({ partnerId: z.uuid(), active: z.enum(["true", "false"]) });
 const reviewSchema = z.object({

@@ -1,5 +1,5 @@
 """Dossiê de ciberseguro: um resumo para a seguradora com os 4 temas que ela mais pergunta (MFA, backup e
-restauração, continuidade, atualizações), cada um com a situação dos controles e as evidências do cofre.
+restauração, continuidade, atualizações), cada um com a situação dos controles e as evidências enviadas.
 
 Selo "Autoavaliado" (respostas da empresa + checagens automáticas); "Verificado" só se a equipe DataDops revisou.
 Autenticidade: o rodapé traz o SHA-256 do conteúdo (os dados que geram o dossiê, em JSON canônico). O SHA-256 do
@@ -26,7 +26,18 @@ SECTIONS = [
     {"key": "patch", "titulo": "Gestão de atualizações (patches)", "controles": ["C05"], "cofre": "patch",
      "pergunta": "Computadores e sistemas recebem as atualizações de segurança em dia?"},
 ]
-SITUACAO_LABEL = {"em_dia": "Controle e prova registrados", "sem_prova": "Controle declarado, sem prova no cofre", "lacuna": "Lacuna a resolver"}
+SITUACAO_LABEL = {"em_dia": "Controle e prova registrados", "sem_prova": "Controle declarado, sem prova enviada", "lacuna": "Lacuna a resolver"}
+# A evidência é enviada por controle; o dossiê agrupa por tema da seguradora.
+CONTROL_THEME = {"C03": "mfa", "C06": "backup", "C07": "backup", "C12": "continuidade", "C05": "patch"}
+
+
+def items_from_evidence(rows: list[dict]) -> list[dict]:
+    """Linhas de `evidence` (control_id, file_name, sha256, created_at) no formato que o dossiê usa. Controle fora dos 4 temas é ignorado."""
+    return [
+        {"id": r["id"], "title": r["file_name"], "category": CONTROL_THEME[r["control_id"]], "file_hash_sha256": r["sha256"], "created_at": r["created_at"]}
+        for r in rows
+        if r.get("control_id") in CONTROL_THEME
+    ]
 MAX_EVIDENCE_SHOWN = 3
 _RANK = {"nao_atende": 0, "sem_dado": 1, "parcial": 2, "atende": 3}
 

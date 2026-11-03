@@ -89,13 +89,13 @@ export default async function StaffHomePage() {
                     </td>
                     <td className="py-3 pr-3">{pt.susep ?? "—"}</td>
                     <td className="py-3 pr-3">{clientsByPartner.get(pt.id) ?? 0}</td>
-                    <td className="py-3 pr-3">{pt.active ? "Ativa" : "Desativada"}</td>
+                    <td className="py-3 pr-3">{pt.active ? "Ativa" : "Em análise ou desativada"}</td>
                     <td className="py-3 text-right">
                       <form action={setPartnerActive}>
                         <input type="hidden" name="partnerId" value={pt.id} />
                         <input type="hidden" name="active" value={pt.active ? "false" : "true"} />
                         <button className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-n3 hover:bg-ice">
-                          {pt.active ? "Desativar" : "Ativar"}
+                          {pt.active ? "Desativar" : "Aprovar e ativar"}
                           <span className="sr-only"> {pt.name}</span>
                         </button>
                       </form>

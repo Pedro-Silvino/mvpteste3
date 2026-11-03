@@ -22,7 +22,7 @@ export default async function DocumentosPage() {
   const p = await getPainel();
   const supabase = await createClient();
 
-  const [{ data: docs }, { data: jobs }] = p.paid
+  const [{ data: docs }, { data: jobs }] = p.guided
     ? await Promise.all([
         supabase.from("documents").select("id, kind, version, approved_at, created_at").eq("org_id", p.org.id).order("version", { ascending: false }),
         supabase.from("jobs").select("payload").eq("org_id", p.org.id).eq("kind", "relatorio").in("status", ["pendente", "rodando"]),
@@ -40,7 +40,7 @@ export default async function DocumentosPage() {
         title="Documentos e orientações"
         subtitle="Modelos para ajustar e aprovar, orientações para a TI, o coletor que confere os computadores e as evidências de cada controle."
       />
-      {!p.paid && (
+      {!p.guided && (
         <LockedCard
           title="Kits de documentos, orientações e coletor"
           text="Tudo o que a empresa precisa para sair da lacuna: documentos prontos, roteiro para a TI, conferência automática e evidências. Liberado em qualquer plano pago."
@@ -52,7 +52,7 @@ export default async function DocumentosPage() {
         <p className="mt-1 text-sm text-muted">
           Modelos-base com os dados da sua empresa. São marcados para revisão jurídica: ajuste ao que a empresa faz e aprove.
         </p>
-        {p.paid ? (
+        {p.guided ? (
           <div className="mt-4 grid gap-3 md:grid-cols-3">
             {KITS.map((k) => {
               const d = latest.get(k.kind) ?? null;
@@ -91,7 +91,7 @@ export default async function DocumentosPage() {
             <article key={g.name} className="flex flex-col rounded-xl border border-line p-4">
               <h3 className="font-bold text-n1">{g.name}</h3>
               <p className="mt-1 flex-1 text-sm text-muted">{g.text}</p>
-              {p.paid ? (
+              {p.guided ? (
                 <a href={g.href} className="mt-3 text-sm font-semibold text-teal-strong hover:underline">Abrir</a>
               ) : (
                 <p className="mt-3 text-xs font-semibold text-muted">Disponível nos planos pagos</p>

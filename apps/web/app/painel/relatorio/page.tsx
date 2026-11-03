@@ -50,7 +50,7 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
               {p.scan && <> Checagem pública feita em {formatDateTime(p.scan.collectedAt)}.</>}
             </p>
             <p className="mt-1 text-sm text-muted">
-              Formato do arquivo: <b className="text-n1">{p.paid ? "relatório completo" : "relatório gratuito"}</b> (plano {planName(p.org.plan)}).
+              Formato do arquivo: <b className="text-n1">{p.guided ? "relatório completo" : "relatório gratuito"}</b> (plano {planName(p.org.plan)}).
             </p>
             <div className="mt-4">
               <DownloadButton compact />
@@ -76,12 +76,12 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
             ))}
           </ul>
         </Card>
-        <Card className={p.paid ? "" : "opacity-80"}>
-          <h2 className="text-lg font-bold text-n1">Relatório completo {p.paid ? "" : "· planos pagos"}</h2>
+        <Card className={p.guided ? "" : "opacity-80"}>
+          <h2 className="text-lg font-bold text-n1">Relatório completo {p.guided ? "" : "· plano Médio"}</h2>
           <ul className="mt-3 space-y-2 text-sm text-ink">
             {FULL.map((i) => (
               <li key={i} className="flex gap-2">
-                <span aria-hidden className={p.paid ? "text-teal-strong" : "text-muted"}>{p.paid ? "✓" : "•"}</span>
+                <span aria-hidden className={p.guided ? "text-teal-strong" : "text-muted"}>{p.guided ? "✓" : "•"}</span>
                 {i}
               </li>
             ))}
@@ -108,10 +108,10 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
         </Card>
       )}
 
-      {!p.paid && (
+      {!p.guided && (
         <LockedCard
           title="Receba o relatório completo"
-          text="Com um plano pago o mesmo botão de download entrega o relatório com todas as lacunas e como resolver."
+          text="Com o plano Médio o mesmo botão de download entrega o relatório com todas as lacunas e como resolver."
         />
       )}
     </div>

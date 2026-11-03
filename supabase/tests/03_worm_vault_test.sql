@@ -13,7 +13,7 @@ insert into public.profiles(id, is_staff) values ('00000000-0000-0000-0000-00000
   on conflict (id) do update set is_staff = true;
 
 insert into public.organizations(id, name, plan, created_by) values
- ('11111111-1111-1111-1111-111111111111', 'Empresa Pro', 'pro', '00000000-0000-0000-0000-000000000021'),
+ ('11111111-1111-1111-1111-111111111111', 'Empresa Scale 1', 'scale', '00000000-0000-0000-0000-000000000021'),
  ('22222222-2222-2222-2222-222222222222', 'Empresa Scale', 'scale', '00000000-0000-0000-0000-000000000022'),
  ('33333333-3333-3333-3333-333333333333', 'Empresa Core', 'core', '00000000-0000-0000-0000-000000000021');
 insert into public.memberships(org_id, user_id, role) values
@@ -25,7 +25,7 @@ insert into public.memberships(org_id, user_id, role) values
 -- ===== Tiers
 select public.t_passes('W01 plano core aceito', $q$update public.organizations set plan = 'core' where id = '33333333-3333-3333-3333-333333333333'$q$);
 select public.t_fails('W02 plano inventado recusado', $q$update public.organizations set plan = 'ouro' where id = '33333333-3333-3333-3333-333333333333'$q$);
-select public.t_passes('W03 plano legado ainda aceito', $q$update public.organizations set plan = 'express' where id = '33333333-3333-3333-3333-333333333333'$q$);
+select public.t_fails('W03 nome de plano antigo recusado', $q$update public.organizations set plan = 'essencial' where id = '33333333-3333-3333-3333-333333333333'$q$);
 update public.organizations set plan = 'core' where id = '33333333-3333-3333-3333-333333333333';
 
 -- ===== Cofre: registro
@@ -93,7 +93,7 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000021';
 set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000021","is_anonymous":false}';
-select public.t_fails('W34 plano pro não tem TPRM', $q$select public.add_vendor('11111111-1111-1111-1111-111111111111','Gama','gama.com.br','baixa')$q$);
+select public.t_fails('W34 plano core não tem TPRM', $q$select public.add_vendor('33333333-3333-3333-3333-333333333333','Gama','gama.com.br','baixa')$q$);
 select public.t_eq('W35 outra empresa não vê fornecedores', (select count(*)::text from public.vendor_organizations), '0');
 select public.t_fails('W36 outra empresa não gera convite', format($q$select public.create_vendor_assessment(%L)$q$, :'vend'));
 reset role;

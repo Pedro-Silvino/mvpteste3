@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isPaidPlan } from "@/lib/plans";
+import { isGuidedPlan, isPaidPlan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 
 // Short-lived signed URL (5 min) for one report of the signed-in user's company (RLS + bucket policy).
@@ -20,6 +20,8 @@ export async function GET(request: Request) {
   if (!report) return back;
   const { data: org } = await supabase.from("organizations").select("plan").eq("id", report.org_id).maybeSingle();
   if (!isPaidPlan(org?.plan)) return back;
+  // Simples sees the monthly reports and the free summary; the complete report (gaps) and the dossier are Médio onward.
+  if (!["express", "mensal"].includes(report.kind) && !isGuidedPlan(org?.plan)) return back;
 
   const day = report.created_at.slice(0, 10);
   const { data, error } = await supabase.storage

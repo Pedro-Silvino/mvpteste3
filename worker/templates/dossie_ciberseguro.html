@@ -28,7 +28,7 @@
       <div class="dial"><span class="n">{{ nota }}</span><span class="of">de 100</span></div>
       <div>
         <span class="band">{{ faixa.rotulo }}</span><span class="seal">{% if verificado %}Verificado pela equipe DataDops{% else %}Autoavaliado{% endif %}</span>
-        <p>{{ prontidao.em_dia }} de {{ prontidao.total }} temas com controle atendido e prova registrada no cofre.</p>
+        <p>{{ prontidao.em_dia }} de {{ prontidao.total }} temas com controle atendido e prova registrada.</p>
         <p>{% if verificado %}As evidências foram revisadas pela equipe DataDops.{% else %}Respostas declaradas pela empresa e checagens automáticas. As evidências não foram revisadas pela equipe.{% endif %}</p>
       </div>
     </div>
@@ -42,7 +42,7 @@
       {% endfor %}
       </tbody>
     </table>
-    <p class="note">As provas ficam num cofre de evidências que não permite alterar nem apagar o arquivo depois de guardado. Isso garante que o arquivo é o mesmo da data registrada, não que o controle funcione hoje.</p>
+    <p class="note">Cada prova é registrada com a data e o código SHA-256 do arquivo, e o cliente não consegue alterá-la depois de enviada. O código mostra que o arquivo é o mesmo da data registrada, não que o controle funcione hoje.</p>
   </div>
   <footer><b>Retrato do ambiente na data da coleta.</b> {{ rodape }}<br>Código de autenticidade do conteúdo (SHA-256): <span class="authcode">{{ content_hash }}</span></footer>
 </section>
@@ -58,10 +58,10 @@
       {% if s.evidencias %}
       <ul>
         {% for e in s.evidencias %}<li>{{ e.titulo }}, registrada em {{ e.data }}<br><span class="hash">SHA-256 {{ e.sha256 }}</span></li>{% endfor %}
-        {% if s.extras %}<li>e mais {{ s.extras }} no cofre</li>{% endif %}
+        {% if s.extras %}<li>e mais {{ s.extras }} enviadas</li>{% endif %}
       </ul>
       {% else %}
-      <p class="note">Nenhuma evidência deste tema guardada no cofre.</p>
+      <p class="note">Nenhuma evidência deste tema enviada.</p>
       {% endif %}
     </div>
     {% endfor %}

@@ -159,7 +159,10 @@ def test_fake_db_without_the_new_methods_still_works(monkeypatch):
 
 # ---------------------------------------------------------------- job do dossiê
 DOSSIE_JOB = {"id": "abcdef12-0000", "org_id": "o1", "assessment_id": "a1", "kind": "dossie", "attempts": 1}
-VAULT = [{"id": "v1", "title": "Política de backup", "category": "backup", "file_hash_sha256": "b" * 64, "created_at": "2026-10-01T10:00:00+00:00"}]
+EVIDENCE = [
+    {"id": "v1", "control_id": "C06", "file_name": "politica-backup.pdf", "sha256": "b" * 64, "created_at": "2026-10-01T10:00:00+00:00"},
+    {"id": "v2", "control_id": "C01", "file_name": "outro-tema.pdf", "sha256": "c" * 64, "created_at": "2026-10-02T10:00:00+00:00"},
+]
 
 
 class DossierDb:
@@ -183,8 +186,8 @@ class DossierDb:
     def org_profile(self, org_id):
         return {"name": "Empresa Exemplo Ltda", "domain": "exemplo.com.br"}
 
-    def vault_items(self, org_id):
-        return VAULT
+    def evidence_rows(self, org_id):
+        return EVIDENCE
 
     def upload_report(self, path, pdf):
         self.uploads.append((path, pdf))
@@ -211,7 +214,7 @@ def test_dossie_job_generates_uploads_and_registers_pdf_hash(monkeypatch):
     row = db.rows[0]
     assert row["kind"] == "dossie" and row["org_id"] == "o1" and row["assessment_id"] == "a1"
     assert row["sha256"] == hashlib.sha256(pdf).hexdigest() and row["storage_path"] == path
-    assert "Política de backup" in seen["html"] and "Autoavaliado" in seen["html"]
+    assert "politica-backup.pdf" in seen["html"] and "outro-tema.pdf" not in seen["html"] and "Autoavaliado" in seen["html"]
     assert db.finished == [("ok", None)]
 
 

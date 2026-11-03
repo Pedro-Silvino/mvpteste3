@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isGuidedPlan } from "@/lib/plans";
 import { Icon } from "./ui";
 
 const ITEMS = [
@@ -11,24 +12,27 @@ const ITEMS = [
   { href: "/painel/planos", label: "Planos", icon: "plans" },
   { href: "/painel/documentos", label: "Documentos", icon: "kits" },
   { href: "/painel/evidencias", label: "Evidências", icon: "evidence" },
-  { href: "/painel/cofre", label: "Cofre", icon: "evidence" },
-  { href: "/painel/questionarios", label: "Questionários", icon: "answers" },
-  { href: "/painel/fornecedores", label: "Fornecedores", icon: "building" },
-  { href: "/painel/dossie", label: "Dossiê", icon: "report" },
+  { href: "/painel/dossie", label: "Dossiê", icon: "report", only: "guided" },
+  { href: "/painel/cofre", label: "Cofre", icon: "evidence", only: "scale" },
+  { href: "/painel/questionarios", label: "Questionários", icon: "answers", only: "scale" },
+  { href: "/painel/fornecedores", label: "Fornecedores", icon: "building", only: "scale" },
   { href: "/painel/agente", label: "Coletor", icon: "agent" },
   { href: "/painel/respostas", label: "Respostas", icon: "answers" },
   { href: "/painel/empresa", label: "Empresa", icon: "building" },
   { href: "/painel/sos", label: "SOS", icon: "alert" },
 ] as const;
 
-export function SidebarNav({ variant }: { variant: "side" | "top" }) {
+type Item = { href: string; label: string; icon: React.ComponentProps<typeof Icon>["name"]; only?: "guided" | "scale" };
+
+export function SidebarNav({ variant, plan }: { variant: "side" | "top"; plan: string }) {
   const path = usePathname();
+  const items = (ITEMS as readonly Item[]).filter((i) => !i.only || (i.only === "guided" ? isGuidedPlan(plan) : plan === "scale"));
   const active = (href: string) => (href === "/painel" ? path === "/painel" : path.startsWith(href));
 
   if (variant === "top") {
     return (
       <nav aria-label="Painel" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:hidden">
-        {ITEMS.map((i) => (
+        {items.map((i) => (
           <Link
             key={i.href}
             href={i.href}
@@ -47,7 +51,7 @@ export function SidebarNav({ variant }: { variant: "side" | "top" }) {
 
   return (
     <nav aria-label="Painel" className="mt-8 space-y-1">
-      {ITEMS.map((i) => (
+      {items.map((i) => (
         <Link
           key={i.href}
           href={i.href}

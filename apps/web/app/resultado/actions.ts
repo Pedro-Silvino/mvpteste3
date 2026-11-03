@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { PAID_PLANS } from "@/lib/plans";
+import { REQUESTABLE_PLANS } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 
-const schema = z.object({ orgId: z.uuid(), plan: z.enum(PAID_PLANS) });
+const schema = z.object({ orgId: z.uuid(), plan: z.enum([...REQUESTABLE_PLANS, "auditoria"]) });
 
 // "I want this plan": becomes an alert for the DataDops team (see request_plan). The team activates the plan.
 export async function requestPlan(orgId: string, plan: string): Promise<{ ok: boolean; needsAccount?: boolean }> {

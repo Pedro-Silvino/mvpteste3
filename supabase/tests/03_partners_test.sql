@@ -36,6 +36,15 @@ set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000011","is_anon
 select public.register_partner('Corretora Tres','msp','') as code_h \gset
 reset role;
 
+select public.t_eq('P06b parceiro novo nasce em análise (inativo)', (select active::text from public.partners where code = :'code_d'), 'false');
+select public.t_eq('P06c link de parceiro em análise não resolve', coalesce((select public.partner_name_by_code(:'code_d')), 'nulo'), 'nulo');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","is_anonymous":false}';
+select public.t_passes('P06d staff aprova a corretora D', format($q$select public.staff_set_partner_active((select id from public.partners where code = %L), true)$q$, :'code_d'));
+select public.t_passes('P06e staff aprova a corretora H', format($q$select public.staff_set_partner_active((select id from public.partners where code = %L), true)$q$, :'code_h'));
+reset role;
+
 -- ===== Nome do corretor para a tela de consentimento (sem login)
 set role anon;
 select public.t_eq('P08 anônimo lê só o nome pelo código', public.partner_name_by_code(:'code_d'), 'Corretora Dois');

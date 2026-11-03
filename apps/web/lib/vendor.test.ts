@@ -49,8 +49,8 @@ import { canUseTprm, chainScore, inviteLink, vendorFormSchema } from "./vendor";
 
 describe("canUseTprm", () => {
   it("mirrors org_can_use_tprm", () => {
-    for (const p of ["scale", "360"]) expect(canUseTprm(p)).toBe(true);
-    for (const p of ["express", "core", "pro", "dossie", null, undefined]) expect(canUseTprm(p)).toBe(false);
+    expect(canUseTprm("scale")).toBe(true);
+    for (const p of ["express", "core", "pro", "360", null, undefined]) expect(canUseTprm(p)).toBe(false);
   });
 });
 

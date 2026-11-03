@@ -18,7 +18,7 @@ export const VAULT_CATEGORY_LABEL: Record<VaultCategory, string> = {
 
 // Mirrors public.org_can_use_vault (the database is the real gate; this only decides what the screen shows).
 export function canUseVault(plan: string | null | undefined): boolean {
-  return plan === "pro" || plan === "scale" || plan === "dossie" || plan === "360";
+  return plan === "scale";
 }
 
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {

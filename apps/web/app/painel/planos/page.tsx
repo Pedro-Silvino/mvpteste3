@@ -10,9 +10,9 @@ export default async function PlanosPage() {
     <div className="space-y-5">
       <PageHeader
         title="Planos"
-        subtitle="Escolha como quer seguir. A proposta é sob medida para o tamanho da sua empresa e sem compromisso: a equipe DataDops entra em contato e libera o acesso."
+        subtitle="Escolha como quer seguir: com um profissional ou pela plataforma. A proposta é sob medida para o tamanho da sua empresa e sem compromisso: a equipe DataDops entra em contato e libera o acesso."
       />
-      <PlanCards orgId={p.org.id} currentPlan={p.org.plan} requestedPlan={p.requestedPlan} anonymous={p.user.anonymous} />
+      <PlanCards orgId={p.org.id} currentPlan={p.org.plan} requestedPlan={p.requestedPlan} requestedAudit={p.requestedAudit} anonymous={p.user.anonymous} />
     </div>
   );
 }

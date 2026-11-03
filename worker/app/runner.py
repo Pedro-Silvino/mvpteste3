@@ -17,7 +17,7 @@ from app.documents import DOC_FOOTER, build_document_context, render_document_ht
 from app.mailer import send_email
 from app.report import build_context, build_monthly_context, render_html, render_monthly_html, render_pdf, warm_up
 from app.notifications.webhooks import detect_alerts, dispatch as dispatch_alert
-from app.reports.cyber_insurance import build_dossier_context, generate_dossier
+from app.reports.cyber_insurance import build_dossier_context, generate_dossier, items_from_evidence
 from app.scans.asm import scan_critical_ports
 from app.scans.external import (
     build_summary,
@@ -61,7 +61,7 @@ class Db(Protocol):
     def save_evidence_row(self, **kw) -> None: ...
     def has_active_scan_authorization(self, org_id: str) -> bool: ...
     def notification_targets(self, org_id: str) -> list[dict]: ...
-    def vault_items(self, org_id: str) -> list[dict]: ...
+    def evidence_rows(self, org_id: str) -> list[dict]: ...
 
 
 def _scan_externo(db: Db, job: dict) -> None:
@@ -276,7 +276,7 @@ def _dossie(db: Db, job: dict) -> None:
     results = compute_control_results(db.answers(asmt), scan_control_status(devices, m365))
     profile = db.org_profile(org_id) or {}
     domain = profile.get("domain") or ""
-    ctx = build_dossier_context(profile.get("name") or domain, domain, results, db.vault_items(org_id), date.today())
+    ctx = build_dossier_context(profile.get("name") or domain, domain, results, items_from_evidence(db.evidence_rows(org_id)), date.today())
     out = generate_dossier(ctx, render_pdf)
     path = f"{org_id}/dossie/{date.today().isoformat()}-{out['content_sha256'][:12]}-{job['id'][:8]}.pdf"
     db.upload_report(path, out["pdf"])

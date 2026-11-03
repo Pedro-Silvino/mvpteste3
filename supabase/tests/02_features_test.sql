@@ -30,12 +30,12 @@ select public.t_fails('T20 nome curto demais', format($q$select public.update_or
 select public.t_fails('T21 faixa de funcionários inválida', format($q$select public.update_organization_profile(%L,'Empresa A',null,null,'9999')$q$, :'org_a'));
 select public.t_fails('T22 cliente não muda o próprio CNPJ direto', format($q$update public.organizations set cnpj='11111111111111' where id=%L$q$, :'org_a'));
 
-select public.t_passes('T23 pedido de plano (conta permanente)', format($q$select public.request_plan(%L,'essencial')$q$, :'org_a'));
+select public.t_passes('T23 pedido de plano (conta permanente)', format($q$select public.request_plan(%L,'core')$q$, :'org_a'));
 select public.t_eq('T24 um pedido aberto, plano atualizado', (select count(*)::text from public.alerts where message like 'Pedido de proposta:%'), '1');
-select public.t_passes('T25 pedir outro plano troca o pedido aberto', format($q$select public.request_plan(%L,'dossie')$q$, :'org_a'));
-select public.t_eq('T26 continua um pedido, agora dossie', (select count(*)::text || ':' || max(message) from public.alerts where message like 'Pedido de proposta:%'), '1:Pedido de proposta: plano dossie');
+select public.t_passes('T25 pedir outro plano troca o pedido aberto', format($q$select public.request_plan(%L,'pro')$q$, :'org_a'));
+select public.t_eq('T26 continua um pedido, agora pro', (select count(*)::text || ':' || max(message) from public.alerts where message like 'Pedido de proposta:%'), '1:Pedido de proposta: plano pro');
 select public.t_fails('T27 plano inválido', format($q$select public.request_plan(%L,'gratis')$q$, :'org_a'));
-select public.t_fails('T28 cliente não ativa o próprio plano', format($q$select public.staff_set_plan(%L,'360')$q$, :'org_a'));
+select public.t_fails('T28 cliente não ativa o próprio plano', format($q$select public.staff_set_plan(%L,'scale')$q$, :'org_a'));
 select public.t_fails('T29 cliente não resolve alerta', format($q$select public.staff_resolve_alert(%L)$q$, (select id from public.alerts limit 1)));
 
 -- plano grátis: sem evidência e sem pedido de documento
@@ -62,7 +62,7 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","is_anonymous":true}';
-select public.t_fails('T36 sessão anônima não pede plano', format($q$select public.request_plan(%L,'essencial')$q$, :'org_a'));
+select public.t_fails('T36 sessão anônima não pede plano', format($q$select public.request_plan(%L,'core')$q$, :'org_a'));
 reset role;
 
 -- ===== B (outra empresa) não mexe em nada da A
@@ -70,7 +70,7 @@ set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","is_anonymous":false}';
 select public.t_fails('T37 B não edita dados da A', format($q$select public.update_organization_profile(%L,'Invadida',null,null,null)$q$, :'org_a'));
-select public.t_fails('T38 B não pede plano pela A', format($q$select public.request_plan(%L,'360')$q$, :'org_a'));
+select public.t_fails('T38 B não pede plano pela A', format($q$select public.request_plan(%L,'pro')$q$, :'org_a'));
 select public.t_fails('T39 B não abre SOS na A', format($q$select public.open_incident(%L,'tentativa de invasão')$q$, :'org_a'));
 select public.t_eq('T40 B não vê alertas da A', (select count(*)::text from public.alerts), '0');
 select public.t_eq('T41 B não vê evidência', (select count(*)::text from public.evidence), '0');
@@ -81,8 +81,8 @@ set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","is_anonymous":false}';
 select public.t_fails('T42 staff com plano inválido', format($q$select public.staff_set_plan(%L,'ouro')$q$, :'org_a'));
-select public.t_passes('T43 staff ativa o plano', format($q$select public.staff_set_plan(%L,'essencial')$q$, :'org_a'));
-select public.t_eq('T44 plano mudou', (select plan from public.organizations where id = :'org_a'), 'essencial');
+select public.t_passes('T43 staff ativa o plano', format($q$select public.staff_set_plan(%L,'pro')$q$, :'org_a'));
+select public.t_eq('T44 plano mudou', (select plan from public.organizations where id = :'org_a'), 'pro');
 select public.t_eq('T45 pedido de proposta foi resolvido', (select count(*)::text from public.alerts where message like 'Pedido de proposta:%' and resolved_at is null), '0');
 select public.t_passes('T46 staff resolve o alerta de SOS', format($q$select public.staff_resolve_alert(%L)$q$, (select id from public.alerts where severity = 'critico' limit 1)));
 reset role;
@@ -149,7 +149,7 @@ reset role;
 -- ===== Anônimo (role anon) não chama nenhuma função nova
 set role anon;
 select public.t_fails('T63 anon sem update_organization_profile', format($q$select public.update_organization_profile(%L,'x',null,null,null)$q$, :'org_a'));
-select public.t_fails('T64 anon sem staff_set_plan', format($q$select public.staff_set_plan(%L,'360')$q$, :'org_a'));
+select public.t_fails('T64 anon sem staff_set_plan', format($q$select public.staff_set_plan(%L,'scale')$q$, :'org_a'));
 select public.t_fails('T65 anon sem open_incident', format($q$select public.open_incident(%L,'tentativa anonima')$q$, :'org_a'));
 select public.t_fails('T66 anon sem request_document', format($q$select public.request_document(%L,'politica','{}'::jsonb)$q$, :'org_a'));
 select public.t_fails('T82 anon sem request_evidence_registration', format($q$select public.request_evidence_registration(%L,'C06',%L||'/C06/a.png','a.png')$q$, :'org_a', :'org_a'));
