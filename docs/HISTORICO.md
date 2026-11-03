@@ -16,6 +16,12 @@ Memória entre conversas. **Entrada nova sempre no topo.** Curto e objetivo.
 
 ---
 
+## 2026-11-03 (noite) — Migrações de lançamento aplicadas no `sentinela-mvp`; pronto para homologação
+- Feito: Pedro rodou `supabase/lancamento-consolidado.sql` no SQL Editor (features, partners, cat_tprm_core, cat_tprm_wiring, launch_plans; `request_plan` já tinha sido aplicada antes por mim). `list_migrations` confere; 25 tabelas com RLS; 12 controles carregados; `get_advisors` sem erro (só avisos esperados: funções públicas do fornecedor e do consentimento, RLS com sessão anônima do diagnóstico). Tipos regenerados em `apps/web/lib/database.types.ts`.
+- Testes: banco local 66 + 51 + 48 + 41 + 25; web 132, lint, typecheck e build ok; worker 200.
+- Pendências: (1) alinhar versão da `request_plan` no histórico remoto (`update supabase_migrations.schema_migrations set version='20261021120000' where version='20261103153744'`); (2) ligar "Leaked password protection" no painel Auth; (3) `20261027` (Prova Cyber) NÃO aplicar; (4) tela de destinos Slack/Teams, agendador `/tprm/reassess`, variáveis do deploy, textos jurídicos; (5) push ao GitHub aguardando ok.
+- Próximo passo: Pedro homologa no navegador (cadastro, diagnóstico, funil, parceiro em análise → aprovar em `/staff`, plano Médio).
+
 ## 2026-11-03 — Versão de lançamento: planos Simples/Médio, funil e parceiros (branch `release/prova-cyber-v1`, nada aplicado no remoto)
 - Feito: planos novos (D40) no banco e na tela; acesso por plano decidido no banco, inclusive o PDF completo no Storage; funil "auditoria com profissional" ou "plataforma guiada" em `/painel/planos`; parceiro nasce em análise e a equipe aprova; painel do parceiro virou "Meus clientes" (ordem por atenção, filtro por prontidão) e o console MSP duplicado saiu; menu mostra Dossiê só no Médio e esconde Cofre, Questionários e Fornecedores (PRO futuro); dossiê passou a usar as evidências que o cliente envia; verificação de portas só no Médio.
 - Arquivos: `supabase/migrations/20261101000000_launch_plans.sql` (NÃO aplicada), `supabase/tests/05_launch_test.sql`, `apps/web/lib/plans.ts`, `apps/web/app/painel/{plan-cards,sidebar-nav,page}.tsx`, `apps/web/app/corretor/**`, `worker/app/reports/cyber_insurance.py`.
