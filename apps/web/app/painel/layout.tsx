@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { signOut } from "@/app/auth/actions";
 import { getPainel } from "@/lib/painel-data";
 import { planName } from "@/lib/plans";
 import { ProcessingScreen } from "../_components/processing-screen";
@@ -28,6 +29,9 @@ export default async function PainelLayout({ children }: { children: ReactNode }
               Se continuar, fale com a equipe DataDops e informe o domínio{" "}
               <b className="text-n1">{p.org.domain ?? p.org.name}</b>.
             </p>
+            <form action={signOut} className="mt-4">
+              <button className="link text-sm">Sair desta conta</button>
+            </form>
             {p.user.anonymous && (
               <p className="mt-4 text-sm text-muted">
                 Para não perder o acesso,{" "}
@@ -65,6 +69,12 @@ export default async function PainelLayout({ children }: { children: ReactNode }
               Salvar minha conta
             </a>
           )}
+          <form action={signOut}>
+            <button className="w-full rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">
+              Sair
+            </button>
+            {p.user.anonymous && <p className="mt-2 text-xs text-ice/70">Conta não salva: ao sair, este painel se perde.</p>}
+          </form>
         </div>
       </aside>
 
@@ -75,7 +85,12 @@ export default async function PainelLayout({ children }: { children: ReactNode }
               <p className="font-display text-base font-extrabold tracking-wide text-n1">SENTINELA</p>
               <p className="max-w-[12rem] truncate text-xs text-muted">{p.org.domain ?? p.org.name}</p>
             </div>
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-n3 shadow-sm">{planName(p.org.plan)}</span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-n3 shadow-sm">{planName(p.org.plan)}</span>
+              <form action={signOut}>
+                <button className="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-n3">Sair</button>
+              </form>
+            </div>
           </div>
           <SidebarNav variant="top" plan={p.org.plan} />
         </header>
