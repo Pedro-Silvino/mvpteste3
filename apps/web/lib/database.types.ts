@@ -10,7 +10,32 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
@@ -422,17 +447,61 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "evidence_control_id_fkey"
+            columns: ["control_id"]
+            isOneToOne: false
+            referencedRelation: "controls"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "evidence_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      evidence_vault: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          file_hash_sha256: string
+          file_path: string
+          id: string
+          metadata: Json
+          organization_id: string
+          title: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          created_by?: string | null
+          file_hash_sha256: string
+          file_path: string
+          id?: string
+          metadata?: Json
+          organization_id: string
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          file_hash_sha256?: string
+          file_path?: string
+          id?: string
+          metadata?: Json
+          organization_id?: string
+          title?: string
+        }
+        Relationships: [
           {
-            foreignKeyName: "evidence_control_id_fkey"
-            columns: ["control_id"]
+            foreignKeyName: "evidence_vault_organization_id_fkey"
+            columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation: "controls"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -558,6 +627,41 @@ export type Database = {
           },
         ]
       }
+      org_notification_targets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          org_id: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          org_id: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          org_id?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_notification_targets_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           cnpj: string | null
@@ -605,6 +709,74 @@ export type Database = {
           },
         ]
       }
+      partner_members: {
+        Row: {
+          created_at: string
+          partner_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          partner_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          partner_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_members_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_shares: {
+        Row: {
+          granted_at: string
+          granted_by: string
+          org_id: string
+          partner_id: string
+          revoked_at: string | null
+        }
+        Insert: {
+          granted_at?: string
+          granted_by: string
+          org_id: string
+          partner_id: string
+          revoked_at?: string | null
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string
+          org_id?: string
+          partner_id?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_shares_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_shares_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partners: {
         Row: {
           active: boolean
@@ -636,18 +808,6 @@ export type Database = {
           name?: string
           susep?: string | null
         }
-        Relationships: []
-      }
-      partner_members: {
-        Row: { created_at: string; partner_id: string; role: string; user_id: string }
-        Insert: { created_at?: string; partner_id: string; role?: string; user_id: string }
-        Update: { created_at?: string; partner_id?: string; role?: string; user_id?: string }
-        Relationships: []
-      }
-      partner_shares: {
-        Row: { granted_at: string; granted_by: string; org_id: string; partner_id: string; revoked_at: string | null }
-        Insert: { granted_at?: string; granted_by: string; org_id: string; partner_id: string; revoked_at?: string | null }
-        Update: { granted_at?: string; granted_by?: string; org_id?: string; partner_id?: string; revoked_at?: string | null }
         Relationships: []
       }
       profiles: {
@@ -770,36 +930,204 @@ export type Database = {
           },
         ]
       }
+      vendor_assessments: {
+        Row: {
+          answers: Json
+          answers_score: number | null
+          created_at: string
+          created_by: string | null
+          external_score: number | null
+          id: string
+          organization_id: string
+          revoked_at: string | null
+          status: string
+          submitted_at: string | null
+          token_expires_at: string
+          token_hash: string
+          tprm_score: number | null
+          vendor_id: string
+        }
+        Insert: {
+          answers?: Json
+          answers_score?: number | null
+          created_at?: string
+          created_by?: string | null
+          external_score?: number | null
+          id?: string
+          organization_id: string
+          revoked_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          token_expires_at?: string
+          token_hash: string
+          tprm_score?: number | null
+          vendor_id: string
+        }
+        Update: {
+          answers?: Json
+          answers_score?: number | null
+          created_at?: string
+          created_by?: string | null
+          external_score?: number | null
+          id?: string
+          organization_id?: string
+          revoked_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          token_expires_at?: string
+          token_hash?: string
+          tprm_score?: number | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_assessments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendor_assessments_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_evidence_links: {
+        Row: {
+          assessment_id: string
+          control_id: string
+          created_at: string
+          file_hash_sha256: string
+          file_name: string
+          file_path: string
+          id: string
+          organization_id: string
+          vault_id: string | null
+        }
+        Insert: {
+          assessment_id: string
+          control_id: string
+          created_at?: string
+          file_hash_sha256: string
+          file_name: string
+          file_path: string
+          id?: string
+          organization_id: string
+          vault_id?: string | null
+        }
+        Update: {
+          assessment_id?: string
+          control_id?: string
+          created_at?: string
+          file_hash_sha256?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          organization_id?: string
+          vault_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_evidence_links_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendor_evidence_links_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendor_evidence_links_vault_id_fkey"
+            columns: ["vault_id"]
+            isOneToOne: false
+            referencedRelation: "evidence_vault"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_organizations: {
+        Row: {
+          cnpj: string | null
+          contact_email: string | null
+          created_at: string
+          created_by: string | null
+          criticality: string
+          domain: string
+          id: string
+          last_assessed_at: string | null
+          name: string
+          organization_id: string
+          status: string
+          tprm_score: number | null
+        }
+        Insert: {
+          cnpj?: string | null
+          contact_email?: string | null
+          created_at?: string
+          created_by?: string | null
+          criticality?: string
+          domain: string
+          id?: string
+          last_assessed_at?: string | null
+          name: string
+          organization_id: string
+          status?: string
+          tprm_score?: number | null
+        }
+        Update: {
+          cnpj?: string | null
+          contact_email?: string | null
+          created_at?: string
+          created_by?: string | null
+          criticality?: string
+          domain?: string
+          id?: string
+          last_assessed_at?: string | null
+          name?: string
+          organization_id?: string
+          status?: string
+          tprm_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_organizations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      add_notification_target: {
+        Args: { p_kind: string; p_org: string; p_value: string }
+        Returns: string
+      }
+      add_vendor: {
+        Args: {
+          p_cnpj?: string
+          p_criticality: string
+          p_domain: string
+          p_email?: string
+          p_name: string
+          p_org: string
+        }
+        Returns: string
+      }
       approve_document: { Args: { p_document: string }; Returns: undefined }
-      grant_partner_share: { Args: { p_org: string }; Returns: undefined }
-      revoke_partner_share: { Args: { p_org: string }; Returns: undefined }
-      org_partner_status: { Args: { p_org: string }; Returns: Json }
-      partner_name_by_code: { Args: { p_code: string }; Returns: string }
-      partner_overview: { Args: never; Returns: Json }
-      partner_client_detail: { Args: { p_org: string }; Returns: Json }
-      register_partner: { Args: { p_kind: string; p_name: string; p_susep: string }; Returns: string }
-      staff_set_partner_active: { Args: { p_active: boolean; p_partner: string }; Returns: undefined }
-      org_can_collect_evidence: { Args: { p_org: string }; Returns: boolean }
-      is_partner_member: { Args: { p_partner: string }; Returns: boolean }
-      open_incident: { Args: { p_description: string; p_org: string }; Returns: string }
-      org_is_paid: { Args: { p_org: string }; Returns: boolean }
-      request_document: { Args: { p_kind: string; p_org: string; p_params: Json }; Returns: undefined }
-      request_evidence_registration: {
-        Args: { p_control: string; p_file_name: string; p_org: string; p_path: string }
-        Returns: undefined
-      }
-      retry_assessment: { Args: { p_assessment: string }; Returns: undefined }
-      staff_resolve_alert: { Args: { p_alert: string }; Returns: undefined }
-      staff_set_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
-      update_organization_profile: {
-        Args: { p_cnpj: string; p_employees_range: string; p_name: string; p_org: string; p_sector: string }
-        Returns: undefined
-      }
       create_agent_token: {
         Args: { p_label: string; p_org: string }
         Returns: string
@@ -816,8 +1144,11 @@ export type Database = {
         }
         Returns: string
       }
+      create_vendor_assessment: { Args: { p_vendor: string }; Returns: string }
+      grant_partner_share: { Args: { p_org: string }; Returns: undefined }
       has_role: { Args: { p_org: string; p_roles: string[] }; Returns: boolean }
       is_member: { Args: { p_org: string }; Returns: boolean }
+      is_partner_member: { Args: { p_partner: string }; Returns: boolean }
       is_staff: { Args: never; Returns: boolean }
       log_event: {
         Args: {
@@ -828,8 +1159,54 @@ export type Database = {
         }
         Returns: undefined
       }
+      my_partner_id: { Args: never; Returns: string }
+      open_incident: {
+        Args: { p_description: string; p_org: string }
+        Returns: string
+      }
+      org_can_collect_evidence: { Args: { p_org: string }; Returns: boolean }
+      org_can_use_tprm: { Args: { p_org: string }; Returns: boolean }
+      org_can_use_vault: { Args: { p_org: string }; Returns: boolean }
+      org_is_paid: { Args: { p_org: string }; Returns: boolean }
+      org_is_pro: { Args: { p_org: string }; Returns: boolean }
+      org_partner_status: { Args: { p_org: string }; Returns: Json }
+      partner_client_detail: { Args: { p_org: string }; Returns: Json }
+      partner_client_snapshot: { Args: { p_org: string }; Returns: Json }
+      partner_name_by_code: { Args: { p_code: string }; Returns: string }
+      partner_overview: { Args: never; Returns: Json }
+      register_partner: {
+        Args: { p_kind: string; p_name: string; p_susep: string }
+        Returns: string
+      }
+      remove_notification_target: { Args: { p_id: string }; Returns: undefined }
+      request_document: {
+        Args: { p_kind: string; p_org: string; p_params: Json }
+        Returns: undefined
+      }
+      request_dossier: { Args: { p_org: string }; Returns: undefined }
+      request_evidence_registration: {
+        Args: {
+          p_control: string
+          p_file_name: string
+          p_org: string
+          p_path: string
+        }
+        Returns: undefined
+      }
       request_ip: { Args: never; Returns: unknown }
+      request_plan: {
+        Args: { p_org: string; p_plan: string }
+        Returns: undefined
+      }
+      retry_assessment: { Args: { p_assessment: string }; Returns: undefined }
       revoke_agent_token: { Args: { p_token_id: string }; Returns: undefined }
+      revoke_partner_share: { Args: { p_org: string }; Returns: undefined }
+      revoke_vendor_assessment: {
+        Args: { p_assessment: string }
+        Returns: undefined
+      }
+      sign_active_scan: { Args: { p_org: string }; Returns: undefined }
+      staff_resolve_alert: { Args: { p_alert: string }; Returns: undefined }
       staff_review_control: {
         Args: {
           p_assessment: string
@@ -839,8 +1216,41 @@ export type Database = {
         }
         Returns: undefined
       }
+      staff_set_partner_active: {
+        Args: { p_active: boolean; p_partner: string }
+        Returns: undefined
+      }
+      staff_set_plan: {
+        Args: { p_org: string; p_plan: string }
+        Returns: undefined
+      }
       submit_assessment: { Args: { p_assessment: string }; Returns: undefined }
-      request_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
+      update_organization_profile: {
+        Args: {
+          p_cnpj: string
+          p_employees_range: string
+          p_name: string
+          p_org: string
+          p_sector: string
+        }
+        Returns: undefined
+      }
+      vault_register: {
+        Args: {
+          p_category: string
+          p_file_path: string
+          p_hash: string
+          p_metadata: Json
+          p_org: string
+          p_title: string
+        }
+        Returns: string
+      }
+      vendor_get_assessment: { Args: { p_token: string }; Returns: Json }
+      vendor_submit_assessment: {
+        Args: { p_answers: Json; p_token: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
@@ -969,6 +1379,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },
