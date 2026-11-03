@@ -37,6 +37,7 @@ export function SidebarNav({ variant, plan }: { variant: "side" | "top"; plan: s
             key={i.href}
             href={i.href}
             aria-current={active(i.href) ? "page" : undefined}
+            data-tour={i.href}
             className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
               active(i.href) ? "bg-n1 text-white" : "bg-white text-n3 hover:bg-ice"
             }`}
@@ -56,6 +57,7 @@ export function SidebarNav({ variant, plan }: { variant: "side" | "top"; plan: s
           key={i.href}
           href={i.href}
           aria-current={active(i.href) ? "page" : undefined}
+            data-tour={i.href}
           className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
             active(i.href) ? "bg-white/10 text-white shadow-inner" : "text-ice/70 hover:bg-white/5 hover:text-white"
           }`}

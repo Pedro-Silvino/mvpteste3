@@ -71,3 +71,22 @@ h3 {
     @apply font-semibold text-teal-strong hover:underline;
   }
 }
+
+/* Tutorial: destaque pulsante, entrada do cartão e confete final. */
+@keyframes tour-pulse {
+  0%, 100% { box-shadow: 0 0 0 9999px rgba(5, 22, 35, 0.68), 0 0 0 3px var(--sky), 0 0 0 6px rgba(137, 209, 226, 0.35); }
+  50% { box-shadow: 0 0 0 9999px rgba(5, 22, 35, 0.68), 0 0 0 3px var(--sky), 0 0 0 14px rgba(137, 209, 226, 0); }
+}
+@keyframes tour-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tour-confetti {
+  from { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  to { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+@keyframes tour-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(14deg) scale(1.15); }
+  75% { transform: rotate(-10deg) scale(1.15); }
+}

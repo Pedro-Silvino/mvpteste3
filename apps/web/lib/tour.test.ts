@@ -16,6 +16,9 @@ describe("tour", () => {
       expect(all).not.toContain(bad);
     }
   });
+  it("only highlights real painel routes", () => {
+    for (const s of TOUR_STEPS) if (s.target) expect(s.target).toMatch(/^\/painel(\/[a-z]+)?$/);
+  });
   it("remembers the choice per company", () => {
     expect(tourStorageKey("abc")).toBe("sentinela:tour:v1:abc");
     expect(tourStorageKey("abc")).not.toBe(tourStorageKey("def"));
