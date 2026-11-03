@@ -5,6 +5,7 @@ import { planName } from "@/lib/plans";
 import { ProcessingScreen } from "../_components/processing-screen";
 import { AutoRefresh } from "../resultado/auto-refresh";
 import { retryAssessment } from "./actions";
+import { OnboardingTour, TourButton } from "./onboarding-tour";
 import { SidebarNav } from "./sidebar-nav";
 
 export const metadata = { title: "Painel — Sentinela", robots: { index: false, follow: false } };
@@ -51,6 +52,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
 
   return (
     <div className="flex flex-1 bg-surface lg:min-h-screen">
+      <OnboardingTour orgId={p.org.id} />
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-n1 p-5 text-white lg:flex">
         <div>
           <p className="font-display text-lg font-extrabold tracking-wide">SENTINELA</p>
@@ -69,6 +71,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
               Salvar minha conta
             </a>
           )}
+          <TourButton className="w-full rounded-lg px-4 py-2 text-sm font-semibold text-sky hover:bg-white/10" />
           <form action={signOut}>
             <button className="w-full rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">
               Sair

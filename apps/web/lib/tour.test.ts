@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { TOUR_STEPS, tourStorageKey } from "./tour";
+
+describe("tour", () => {
+  it("has a short list of steps with title and text", () => {
+    expect(TOUR_STEPS.length).toBeGreaterThanOrEqual(4);
+    expect(TOUR_STEPS.length).toBeLessThanOrEqual(7);
+    for (const s of TOUR_STEPS) {
+      expect(s.title.length).toBeGreaterThan(3);
+      expect(s.text.length).toBeGreaterThan(20);
+    }
+  });
+  it("never uses words the brand rules forbid", () => {
+    const all = TOUR_STEPS.map((s) => `${s.title} ${s.text}`).join(" ").toLowerCase();
+    for (const bad of ["empresa segura", "100% seguro", "risco zero", "certificad", "blindagem", "garantia de aceitação", "desconto no seguro"]) {
+      expect(all).not.toContain(bad);
+    }
+  });
+  it("remembers the choice per company", () => {
+    expect(tourStorageKey("abc")).toBe("sentinela:tour:v1:abc");
+    expect(tourStorageKey("abc")).not.toBe(tourStorageKey("def"));
+  });
+});

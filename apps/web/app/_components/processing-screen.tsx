@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { signOut } from "@/app/auth/actions";
+import { processingState } from "@/lib/processing";
 
 const STEPS = [
   "Conferindo o e-mail do domínio",
@@ -13,10 +15,17 @@ const STEPS = [
 // not report partial progress); the last one keeps pulsing until the page is refreshed with the real result.
 export function ProcessingScreen({ title = "Montando o seu relatório…" }: { title?: string }) {
   const [done, setDone] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setDone((d) => Math.min(d + 1, STEPS.length - 1)), 1100);
-    return () => clearInterval(t);
+    const started = Date.now();
+    const clock = setInterval(() => setElapsed(Date.now() - started), 1000);
+    return () => {
+      clearInterval(t);
+      clearInterval(clock);
+    };
   }, []);
+  const state = processingState(elapsed);
 
   return (
     <div className="w-full max-w-xl rounded-3xl bg-white p-8 shadow-lg shadow-n3/10 sm:p-10">
@@ -48,6 +57,25 @@ export function ProcessingScreen({ title = "Montando o seu relatório…" }: { t
           );
         })}
       </ol>
+
+      {state !== "normal" && (
+        <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">{state === "slow" ? "Está demorando mais que o normal." : "Ainda não conseguimos terminar o seu relatório."}</p>
+          <p className="mt-1">
+            {state === "slow"
+              ? "As suas respostas estão salvas. Você pode atualizar a página ou voltar daqui a pouco."
+              : "As suas respostas estão salvas. Fale com a equipe DataDops e informe o domínio da empresa; ou tente de novo mais tarde."}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => window.location.reload()} className="rounded-lg border border-amber-300 bg-white px-4 py-2 font-semibold text-amber-900 hover:bg-amber-100">
+              Atualizar a página
+            </button>
+            <form action={signOut}>
+              <button className="font-semibold underline">Sair desta conta</button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

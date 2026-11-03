@@ -19,7 +19,7 @@ export function PartnerForm() {
   return (
     <form action={action} className="mt-6 space-y-5" noValidate>
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-n1">Nome da corretora</label>
+        <label htmlFor="name" className="block text-sm font-medium text-n1">Nome da corretora ou da empresa de TI</label>
         <input id="name" name="name" defaultValue={v.name} required maxLength={120} aria-invalid={fe.name ? true : undefined} aria-describedby={fe.name ? "name-error" : undefined} className="field" />
         <FieldError id="name-error" messages={fe.name} />
       </div>

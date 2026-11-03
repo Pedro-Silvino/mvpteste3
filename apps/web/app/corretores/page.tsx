@@ -1,12 +1,12 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Para corretores — Sentinela",
+  title: "Para corretores e MSPs — Sentinela",
   description: "Indique clientes, acompanhe o diagnóstico de segurança de cada um e veja quem já tem as provas que a seguradora costuma pedir.",
 };
 
 const STEPS = [
-  ["Cadastre a corretora", "Em dois passos, sem custo. Você recebe um link de indicação só seu."],
+  ["Cadastre a sua carteira", "Em dois passos, sem custo. Você recebe um link de indicação só seu."],
   ["O cliente faz o diagnóstico gratuito", "Leva cerca de 15 minutos. Ele pode autorizar você a acompanhar o resultado."],
   ["Ele guarda as provas", "Prints e arquivos que comprovam cada controle, com data e código de verificação."],
   ["Você vê quem está pronto", "Um painel mostra, cliente a cliente, se os controles essenciais estão em dia e comprovados."],
@@ -16,7 +16,7 @@ export default function CorretoresPage() {
   return (
     <main className="flex flex-1 flex-col bg-n1 text-white">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-8 px-6 py-16">
-        <p className="text-sm font-semibold uppercase tracking-widest text-sky">Sentinela · Para corretores</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-sky">Sentinela · Para corretores e MSPs</p>
         <h1 className="text-4xl font-bold leading-tight sm:text-5xl">Saiba quais clientes estão prontos para o questionário de ciberseguro.</h1>
         <p className="max-w-xl text-lg text-ice">
           Indique o diagnóstico gratuito aos seus clientes e acompanhe, num só painel, como está cada um nos controles que as seguradoras mais perguntam.
@@ -34,7 +34,7 @@ export default function CorretoresPage() {
         </ol>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <Link href="/corretor/cadastro" className="btn-primary px-6 text-base hover:bg-sky hover:text-n1">
-            Cadastrar minha corretora
+            Cadastrar minha carteira
           </Link>
           <Link href="/entrar?next=/corretor" className="font-semibold text-sky hover:underline">
             Já tenho acesso

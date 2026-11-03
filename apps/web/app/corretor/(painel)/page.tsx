@@ -3,6 +3,7 @@ import { CopyButton } from "@/app/_components/copy-button";
 import { Card, PageHeader } from "@/app/painel/ui";
 import { formatDateTime } from "@/lib/assessment-data";
 import { partnerLink, STAGE_LABEL } from "@/lib/partner-data";
+import { inviteLinks } from "@/lib/partner-invite";
 import { buildAccounts, filterAccounts, parseFilters, portfolioSummary, sortByAttention } from "@/lib/msp";
 import { appUrl, requirePartner } from "@/lib/partner-session";
 import { LEVEL_CHIP, LEVEL_LABEL } from "@/lib/readiness";
@@ -21,6 +22,7 @@ export default async function CorretorHomePage({ searchParams }: { searchParams:
   const link = partnerLink(appUrl(), overview.partner.code);
   const message = `Olá! Preparei um diagnóstico gratuito de segurança digital para a sua empresa. Leva uns 15 minutos e mostra como estão os controles que as seguradoras de seguro cibernético costumam perguntar: ${link}`;
 
+  const invite = inviteLinks(message);
   const clients = overview.clients;
   const ordered = sortByAttention(buildAccounts(clients));
   const summary = portfolioSummary(ordered);
@@ -37,12 +39,18 @@ export default async function CorretorHomePage({ searchParams }: { searchParams:
       />
 
       <Card>
-        <h2 className="text-lg font-bold text-n1">Seu link de indicação</h2>
-        <p className="mt-1 text-sm text-muted">Quem abrir este link faz o diagnóstico gratuito já ligado à sua corretora.</p>
+        <h2 className="text-lg font-bold text-n1">Convidar um novo cliente</h2>
+        <p className="mt-1 text-sm text-muted">Cada convite cria uma nova empresa na sua carteira: quem abrir este link faz o diagnóstico gratuito já ligado a você.</p>
         <p className="mt-3 break-all rounded-lg bg-ice/60 p-3 font-mono text-sm text-n1">{link}</p>
         <div className="mt-3 flex flex-wrap gap-3">
           <CopyButton text={link} label="Copiar link" className="btn-primary" />
           <CopyButton text={message} label="Copiar mensagem pronta" />
+          <a href={invite.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+            Enviar por WhatsApp
+          </a>
+          <a href={invite.email} className="btn-secondary">
+            Enviar por e-mail
+          </a>
         </div>
         <p className="mt-3 text-xs text-muted">
           Você só vê a nota, os controles e as provas de um cliente depois que ele autorizar o compartilhamento na tela de cadastro ou no painel dele.
