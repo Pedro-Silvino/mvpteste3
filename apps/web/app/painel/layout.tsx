@@ -5,8 +5,9 @@ import { planName } from "@/lib/plans";
 import { ProcessingScreen } from "../_components/processing-screen";
 import { AutoRefresh } from "../resultado/auto-refresh";
 import { retryAssessment } from "./actions";
-import { OnboardingTour, TourButton } from "./onboarding-tour";
-import { SidebarNav } from "./sidebar-nav";
+import { OnboardingTour } from "./onboarding-tour";
+import { ProfileMenu } from "./profile-menu";
+import { SidebarNav, SosLink } from "./sidebar-nav";
 
 export const metadata = { title: "Painel — Sentinela", robots: { index: false, follow: false } };
 
@@ -50,6 +51,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
     );
   }
 
+  const label = p.org.domain ?? p.org.name;
   return (
     <div className="flex flex-1 bg-surface lg:min-h-screen">
       <OnboardingTour orgId={p.org.id} />
@@ -59,48 +61,27 @@ export default async function PainelLayout({ children }: { children: ReactNode }
           <p className="text-xs text-sky">by DataDops</p>
         </div>
         <SidebarNav variant="side" plan={p.org.plan} />
-        <div className="mt-auto space-y-3">
-          <div className="rounded-xl bg-white/5 p-4">
-            <p className="text-xs text-ice/70">Empresa</p>
-            <p className="truncate text-sm font-semibold">{p.org.domain ?? p.org.name}</p>
-            <p className="mt-3 text-xs text-ice/70">Plano</p>
-            <p className="text-sm font-semibold text-sky">{planName(p.org.plan)}</p>
-          </div>
-          {p.user.anonymous && (
-            <a href="/conta" className="btn-primary w-full hover:bg-sky hover:text-n1">
-              Salvar minha conta
-            </a>
-          )}
-          <TourButton className="w-full rounded-lg px-4 py-2 text-sm font-semibold text-sky hover:bg-white/10" />
-          <form action={signOut}>
-            <button className="w-full rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">
-              Sair
-            </button>
-            {p.user.anonymous && <p className="mt-2 text-xs text-ice/70">Conta não salva: ao sair, este painel se perde.</p>}
-          </form>
+        <div className="space-y-3 pt-4">
+          <SosLink />
+          <ProfileMenu label={label} plan={planName(p.org.plan)} anonymous={p.user.anonymous} placement="up" tone="dark" />
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 border-b border-line bg-surface/90 px-4 py-3 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface/90 px-4 py-3 backdrop-blur lg:hidden">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <p className="font-display text-base font-extrabold tracking-wide text-n1">SENTINELA</p>
-              <p className="max-w-[12rem] truncate text-xs text-muted">{p.org.domain ?? p.org.name}</p>
+              <p className="max-w-[12rem] truncate text-xs text-muted">{label}</p>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-n3 shadow-sm">{planName(p.org.plan)}</span>
-              <form action={signOut}>
-                <button className="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-n3">Sair</button>
-              </form>
-            </div>
+            <ProfileMenu label={label} plan={planName(p.org.plan)} anonymous={p.user.anonymous} placement="down" tone="light" />
           </div>
           <SidebarNav variant="top" plan={p.org.plan} />
         </header>
 
         <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
           {p.user.anonymous && (
-            <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 lg:hidden">
+            <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               Este painel está só neste navegador.{" "}
               <a href="/conta" className="font-semibold underline">
                 Salve com e-mail e senha
