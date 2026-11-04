@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { latestExternalScan } from "./assessment-data";
-import { currentOrgId } from "./org";
+import { currentOrgId, isPartnerUser } from "./org";
 import { isGuidedPlan, isPaidPlan, type PaidPlanId } from "./plans";
 import { evaluateReadiness, type ControlStatus } from "./readiness";
 import { createClient } from "./supabase/server";
@@ -74,6 +74,7 @@ export const getPainel = cache(async () => {
   );
   return {
     user: { id: user.id, anonymous: !!user.is_anonymous },
+    isPartner: await isPartnerUser(supabase, user.id),
     org,
     assessment,
     ready: assessment.status === "concluido" && assessment.score !== null && !!report,

@@ -5,6 +5,7 @@ import { leaveClientCompany } from "@/app/corretor/client-actions";
 import { ORG_COOKIE } from "@/lib/org";
 import { getPainel } from "@/lib/painel-data";
 import { planName } from "@/lib/plans";
+import { PROFILE_LINKS } from "@/lib/nav";
 import { TOUR_STEPS, tourStorageKey } from "@/lib/tour";
 import { ProcessingScreen } from "../_components/processing-screen";
 import { AutoRefresh } from "../resultado/auto-refresh";
@@ -56,6 +57,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   }
 
   const label = p.org.domain ?? p.org.name;
+  const menuLinks = p.isPartner ? [...PROFILE_LINKS, { href: "/corretor", label: "Minha carteira de clientes" }] : PROFILE_LINKS;
   // A broker working on a client company (chosen from the broker panel) sees a bar to go back.
   const actingAsClient = !!p.org.partner_id && (await cookies()).get(ORG_COOKIE)?.value === p.org.id;
   return (
@@ -69,7 +71,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
         <SidebarNav variant="side" plan={p.org.plan} />
         <div className="space-y-3 pt-4">
           <SosLink />
-          <ProfileMenu label={label} subtitle={`Plano ${planName(p.org.plan)}`} anonymous={p.user.anonymous} placement="up" tone="dark" />
+          <ProfileMenu label={label} subtitle={`Plano ${planName(p.org.plan)}`} anonymous={p.user.anonymous} links={menuLinks} placement="up" tone="dark" />
         </div>
       </aside>
 
@@ -80,7 +82,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
               <p className="font-display text-base font-extrabold tracking-wide text-n1">SENTINELA</p>
               <p className="max-w-[12rem] truncate text-xs text-muted">{label}</p>
             </div>
-            <ProfileMenu label={label} subtitle={`Plano ${planName(p.org.plan)}`} anonymous={p.user.anonymous} placement="down" tone="light" />
+            <ProfileMenu label={label} subtitle={`Plano ${planName(p.org.plan)}`} anonymous={p.user.anonymous} links={menuLinks} placement="down" tone="light" />
           </div>
           <SidebarNav variant="top" plan={p.org.plan} />
         </header>

@@ -56,6 +56,13 @@ export const PARTNER_TOUR_STEPS: readonly TourStep[] = [
     text: "Aqui você acompanha os clientes que vieram pelo seu link e também pode fazer a parte do cliente, quando ele pedir. Vamos ver como funciona em menos de um minuto.",
   },
   {
+    emoji: "🏢",
+    title: "Sua própria empresa",
+    text: "Você também passa pelo diagnóstico e por todo o processo de uma empresa comum: nota, riscos, relatório e planos. Para trocar entre a carteira e a sua empresa, use o menu do perfil (☰).",
+    target: "partner:minha-empresa",
+    action: "Veja o cartão destacado",
+  },
+  {
     emoji: "🔗",
     title: "Convide um novo cliente",
     text: "Este é o seu link de indicação. Copie, ou envie por WhatsApp e e-mail com a mensagem pronta. Quem abrir o link faz o diagnóstico já ligado à sua carteira.",

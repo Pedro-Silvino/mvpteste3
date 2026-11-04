@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { ORG_COOKIE } from "@/lib/org";
 import { normalizePartnerCode, PARTNER_COOKIE } from "@/lib/partner";
 import { clientIp, createOrgErrorMessage } from "@/lib/request";
 import { createClient } from "@/lib/supabase/server";
@@ -72,5 +73,6 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   }
 
   cookieStore.delete(PARTNER_COOKIE);
+  cookieStore.delete(ORG_COOKIE); // a broker creating its own company stops acting as a client
   redirect("/diagnostico");
 }

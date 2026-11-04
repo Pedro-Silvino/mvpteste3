@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { signOut } from "@/app/auth/actions";
 import { PROFILE_LINKS } from "@/lib/nav";
 import { TourButton } from "./onboarding-tour";
@@ -11,6 +11,7 @@ type Props = {
   subtitle: string;
   anonymous: boolean;
   links?: readonly { href: string; label: string }[];
+  extra?: ReactNode;
   placement: "up" | "down";
   tone: "dark" | "light";
 };
@@ -18,7 +19,7 @@ type Props = {
 const ITEM = "flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-n1 hover:bg-ice";
 
 // Profile menu: avatar + hamburger. Holds the account actions so the sidebar stays clean.
-export function ProfileMenu({ label, subtitle, anonymous, placement, tone, links = PROFILE_LINKS }: Props) {
+export function ProfileMenu({ label, subtitle, anonymous, placement, tone, links = PROFILE_LINKS, extra }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -88,6 +89,7 @@ export function ProfileMenu({ label, subtitle, anonymous, placement, tone, links
               {l.label}
             </Link>
           ))}
+          {extra}
           <TourButton className={ITEM} />
           <div className="my-1 h-px bg-line" />
           <form action={signOut}>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { openOwnCompany } from "@/app/corretor/client-actions";
 import { OnboardingTour } from "@/app/painel/onboarding-tour";
 import { ProfileMenu } from "@/app/painel/profile-menu";
 import { requirePartner } from "@/lib/partner-session";
@@ -25,7 +26,17 @@ export default async function CorretorLayout({ children }: { children: ReactNode
             <p className="text-xs text-sky">Painel do {kind.toLowerCase()} · {overview.partner.name}</p>
           </Link>
           <div className="w-56 max-w-[60%]">
-            <ProfileMenu label={overview.partner.name} subtitle={kind} anonymous={false} links={LINKS} placement="down" tone="dark" />
+            <ProfileMenu label={overview.partner.name} subtitle={kind} anonymous={false} links={LINKS}
+              extra={
+                <form action={openOwnCompany}>
+                  <button role="menuitem" className="flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-n1 hover:bg-ice">
+                    Minha empresa (diagnóstico e planos)
+                  </button>
+                </form>
+              }
+              placement="down"
+              tone="dark"
+            />
           </div>
         </div>
       </header>

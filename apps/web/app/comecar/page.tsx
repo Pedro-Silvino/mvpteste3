@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { isPartnerUser, ownOrgId } from "@/lib/org";
 import { normalizePartnerCode, PARTNER_COOKIE } from "@/lib/partner";
 import { createClient } from "@/lib/supabase/server";
 import { OrgForm } from "./org-form";
@@ -14,14 +15,16 @@ export default async function ComecarPage() {
 
   // Visitors without a session see the form straight away; the session is created on submit.
   if (user) {
-    const { count } = await supabase
-      .from("memberships")
-      .select("org_id", { count: "exact", head: true })
-      .eq("user_id", user.id);
-    if (count && count > 0) redirect("/painel");
-    // A broker's own account goes to the broker panel, not to a new diagnostic.
-    const { count: asPartner } = await supabase.from("partner_members").select("partner_id", { count: "exact", head: true }).eq("user_id", user.id);
-    if (asPartner && asPartner > 0) redirect("/corretor");
+    if (await isPartnerUser(supabase, user.id)) {
+      // A broker also goes through the regular company flow for its OWN company; clients live in the portfolio.
+      if (await ownOrgId(supabase, user.id)) redirect("/painel");
+    } else {
+      const { count } = await supabase
+        .from("memberships")
+        .select("org_id", { count: "exact", head: true })
+        .eq("user_id", user.id);
+      if (count && count > 0) redirect("/painel");
+    }
   }
 
   // Referral link (?p=CODE, kept in a cookie): the visitor is told who referred them and can authorize sharing.

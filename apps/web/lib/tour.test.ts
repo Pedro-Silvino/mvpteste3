@@ -26,7 +26,7 @@ describe("tour", () => {
 
   it("has a broker tour that highlights only spots of the broker panel", () => {
     expect(PARTNER_TOUR_STEPS.length).toBeGreaterThanOrEqual(4);
-    for (const s of PARTNER_TOUR_STEPS) if (s.target) expect(s.target).toMatch(/^partner:(convite|novo|resumo|clientes)$/);
+    for (const s of PARTNER_TOUR_STEPS) if (s.target) expect(s.target).toMatch(/^partner:(minha-empresa|convite|novo|resumo|clientes)$/);
     expect(PARTNER_TOUR_STEPS.some((s) => s.target === "partner:novo")).toBe(true);
   });
   it("keeps the broker tour free of forbidden words and keyed per broker", () => {

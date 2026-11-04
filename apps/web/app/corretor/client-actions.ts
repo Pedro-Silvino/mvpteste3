@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ORG_COOKIE } from "@/lib/org";
+import { ORG_COOKIE, ownOrgId } from "@/lib/org";
 import { createClient } from "@/lib/supabase/server";
 
 const COOKIE = { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 } as const;
@@ -24,4 +24,15 @@ export async function openClientCompany(formData: FormData) {
 export async function leaveClientCompany() {
   (await cookies()).delete(ORG_COOKIE);
   redirect("/corretor");
+}
+
+// Broker goes back to its OWN company (diagnostic and plans like any company); creates it first if it does not exist.
+export async function openOwnCompany() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || user.is_anonymous) redirect("/entrar?next=/corretor");
+  (await cookies()).delete(ORG_COOKIE);
+  redirect((await ownOrgId(supabase, user.id)) ? "/painel" : "/comecar");
 }

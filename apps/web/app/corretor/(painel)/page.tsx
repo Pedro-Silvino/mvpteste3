@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { CopyButton } from "@/app/_components/copy-button";
-import { openClientCompany } from "@/app/corretor/client-actions";
+import { openClientCompany, openOwnCompany } from "@/app/corretor/client-actions";
 import { Card, PageHeader } from "@/app/painel/ui";
 import { formatDateTime } from "@/lib/assessment-data";
 import { partnerLink, STAGE_LABEL } from "@/lib/partner-data";
 import { inviteLinks } from "@/lib/partner-invite";
 import { buildAccounts, filterAccounts, parseFilters, portfolioSummary, sortByAttention } from "@/lib/msp";
+import { ownOrgId } from "@/lib/org";
 import { appUrl, requirePartner } from "@/lib/partner-session";
 import { LEVEL_CHIP, LEVEL_LABEL } from "@/lib/readiness";
 
@@ -20,6 +21,7 @@ const FILTERS = [
 export default async function CorretorHomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { overview, supabase, user } = await requirePartner();
   const { data: mine } = await supabase.from("memberships").select("org_id").eq("user_id", user.id);
+  const hasOwnCompany = !!(await ownOrgId(supabase, user.id));
   const ownedOrgs = new Set((mine ?? []).map((m) => m.org_id as string));
   const filters = parseFilters(await searchParams);
   const link = partnerLink(await appUrl(), overview.partner.code);
@@ -45,6 +47,18 @@ export default async function CorretorHomePage({ searchParams }: { searchParams:
           </Link>
         }
       />
+
+      <Card tour="partner:minha-empresa">
+        <h2 className="text-lg font-bold text-n1">{hasOwnCompany ? "Sua própria empresa" : "Primeiro passo: o diagnóstico da sua empresa"}</h2>
+        <p className="mt-1 text-sm text-muted">
+          {hasOwnCompany
+            ? "A sua empresa tem painel, relatório, planos e tutorial como qualquer cliente. Aqui você cuida da carteira; lá, da sua empresa."
+            : "Antes de acompanhar os clientes, passe você mesmo pelo diagnóstico, com o mesmo processo de qualquer empresa. Leva cerca de 15 minutos."}
+        </p>
+        <form action={openOwnCompany} className="mt-3">
+          <button className={hasOwnCompany ? "btn-secondary" : "btn-primary"}>{hasOwnCompany ? "Abrir o painel da minha empresa" : "Fazer o diagnóstico da minha empresa"}</button>
+        </form>
+      </Card>
 
       <Card tour="partner:convite">
         <h2 className="text-lg font-bold text-n1">Convidar um novo cliente</h2>

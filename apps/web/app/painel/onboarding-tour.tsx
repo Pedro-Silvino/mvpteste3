@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { TourStep } from "@/lib/tour";
 
 const OPEN_EVENT = "sentinela:open-tour";
@@ -27,15 +27,23 @@ function findTarget(route: string): HTMLElement | null {
   return null;
 }
 
-function cardPosition(box: Box | null): React.CSSProperties {
+// Places the card next to the highlighted spot and always inside the screen, using the card's real height.
+function cardPosition(box: Box | null, h: number): React.CSSProperties {
   if (!box) return { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const w = Math.min(CARD_W, vw - 32);
+  const height = h || 360;
+  const top = (t: number) => Math.max(16, Math.min(t, vh - height - 16));
   if (vw >= 1024 && box.left + box.width + 24 + w < vw) {
-    return { top: Math.max(16, Math.min(box.top - 8, vh - 340)), left: box.left + box.width + 20, width: w };
+    return { top: top(box.top - 8), left: box.left + box.width + 20, width: w };
   }
-  return { top: Math.min(box.top + box.height + 18, vh - 340), left: Math.max(16, Math.min(box.left, vw - w - 16)), width: w };
+  const left = Math.max(16, Math.min(box.left, vw - w - 16));
+  const below = box.top + box.height + 18;
+  if (below + height + 16 <= vh) return { top: below, left, width: w };
+  const above = box.top - height - 18;
+  if (above >= 16) return { top: above, left, width: w };
+  return { top: top(below), left, width: w };
 }
 
 const CONFETTI = ["#4290AE", "#89D1E2", "#D8EEF5", "#12324A", "#F5B942", "#7BD389"];
@@ -51,6 +59,8 @@ export function OnboardingTour({ storageKey, steps }: { storageKey: string; step
   const [party, setParty] = useState(false);
   const [clickable, setClickable] = useState(false);
   const primary = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [cardH, setCardH] = useState(0);
   const s = TOUR_STEPS[step];
   const last = step === TOUR_STEPS.length - 1;
 
@@ -88,6 +98,10 @@ export function OnboardingTour({ storageKey, steps }: { storageKey: string; step
     else setStep((n) => n + 1);
   }, [last, close]);
 
+  useLayoutEffect(() => {
+    if (open && cardRef.current) setCardH(cardRef.current.offsetHeight);
+  }, [open, step, box]);
+
   // Spotlight: find the highlighted item, keep the box in sync with scroll and resize.
   useEffect(() => {
     if (!open) return;
@@ -96,10 +110,11 @@ export function OnboardingTour({ storageKey, steps }: { storageKey: string; step
       setClickable(el?.tagName === "A");
       if (!el) return setBox(null);
       const r = el.getBoundingClientRect();
-      setBox({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
+      const top = Math.max(r.top - PAD, 4);
+      setBox({ top, left: r.left - PAD, width: r.width + PAD * 2, height: Math.min(r.bottom + PAD, window.innerHeight - 4) - top });
     };
     const el = s.target ? findTarget(s.target) : null;
-    el?.scrollIntoView({ block: "nearest", inline: "center" });
+    el?.scrollIntoView({ block: el.getBoundingClientRect().height > window.innerHeight * 0.6 ? "start" : "nearest", inline: "center" });
     place();
     const t = setTimeout(place, 250); // after the scroll settles
     window.addEventListener("resize", place);
@@ -164,11 +179,12 @@ export function OnboardingTour({ storageKey, steps }: { storageKey: string; step
           )}
 
           <div
+            ref={cardRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="tour-title"
-            className="pointer-events-auto fixed max-w-[calc(100vw-2rem)] rounded-3xl bg-white p-6 shadow-2xl motion-safe:animate-[tour-pop_0.25s_ease-out]"
-            style={{ width: CARD_W, ...cardPosition(box) }}
+            className="pointer-events-auto fixed max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl motion-safe:animate-[tour-pop_0.25s_ease-out]"
+            style={{ width: CARD_W, ...cardPosition(box, cardH) }}
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wide text-teal-strong">
