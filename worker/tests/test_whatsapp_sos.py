@@ -84,6 +84,14 @@ def test_message_has_everything_the_team_needs():
     assert "https://app.exemplo.com/staff" in msg
 
 
+def test_only_incident_response_is_called_sos():
+    org = {"name": "Empresa X", "domain": "empresa.com.br", "plan": "pro"}
+    sos = sos_message({"id": INC, "description": "Serviço: Resposta a incidentes\nTipo: Golpe", "created_at": ""}, org, "")
+    other = sos_message({"id": INC, "description": "Serviço: Treinamento\nContato: Ana", "created_at": ""}, org, "")
+    assert "🚨 SOS" in sos
+    assert "SOS" not in other and "Solicitação" in other and "Treinamento" in other
+
+
 def test_message_is_trimmed_to_a_safe_size():
     msg = sos_message({"id": INC, "description": "x" * 5000, "created_at": ""}, {"name": "A", "domain": "a.com", "plan": "express"}, "")
     assert len(msg) <= 3500

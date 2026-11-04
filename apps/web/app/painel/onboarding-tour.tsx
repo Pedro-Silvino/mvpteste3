@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { TourStep } from "@/lib/tour";
 
 const OPEN_EVENT = "sentinela:open-tour";
+export const REVEAL_EVENT = "sentinela:reveal-nav";
 const PAD = 6;
 const CARD_W = 384;
 
@@ -102,23 +103,18 @@ export function OnboardingTour({ storageKey, steps }: { storageKey: string; step
     if (open && cardRef.current) setCardH(cardRef.current.offsetHeight);
   }, [open, step, box]);
 
-  // Spotlight: find the highlighted item, keep the box in sync with scroll and resize.
+  // Spotlight: find the highlighted item (opening its menu group first), keep the box in sync with scroll and resize.
   useEffect(() => {
     if (!open) return;
+    let el: HTMLElement | null = null;
     const place = () => {
-      const el = s.target ? findTarget(s.target) : null;
-      setClickable(el?.tagName === "A");
-      if (!el) return setBox(null);
-      const r = el.getBoundingClientRect();
+      const found = el ?? (s.target ? findTarget(s.target) : null);
+      setClickable(found?.tagName === "A");
+      if (!found) return setBox(null);
+      const r = found.getBoundingClientRect();
       const top = Math.max(r.top - PAD, 4);
       setBox({ top, left: r.left - PAD, width: r.width + PAD * 2, height: Math.min(r.bottom + PAD, window.innerHeight - 4) - top });
     };
-    const el = s.target ? findTarget(s.target) : null;
-    el?.scrollIntoView({ block: el.getBoundingClientRect().height > window.innerHeight * 0.6 ? "start" : "nearest", inline: "center" });
-    place();
-    const t = setTimeout(place, 250); // after the scroll settles
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
 
     // Clicking the highlighted item moves the tour on instead of leaving the page.
     const onTarget = (e: Event) => {
@@ -126,9 +122,22 @@ export function OnboardingTour({ storageKey, steps }: { storageKey: string; step
       e.stopPropagation();
       next();
     };
-    if (el?.tagName === "A") el.addEventListener("click", onTarget, true);
+
+    // The menu groups are collapsible: ask the menu to open the group of the target, then look for it.
+    if (s.target) document.dispatchEvent(new CustomEvent(REVEAL_EVENT, { detail: s.target }));
+    const arm = () => {
+      el = s.target ? findTarget(s.target) : null;
+      el?.scrollIntoView({ block: el.getBoundingClientRect().height > window.innerHeight * 0.6 ? "start" : "nearest", inline: "center" });
+      if (el?.tagName === "A") el.addEventListener("click", onTarget, true);
+      place();
+    };
+    const t1 = setTimeout(arm, s.target ? 140 : 0);
+    const t2 = setTimeout(place, 420); // after the scroll settles
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
     return () => {
-      clearTimeout(t);
+      clearTimeout(t1);
+      clearTimeout(t2);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
       el?.removeEventListener("click", onTarget, true);

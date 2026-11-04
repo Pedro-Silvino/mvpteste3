@@ -34,14 +34,14 @@ export default async function SosPage() {
         <span aria-hidden className="text-xl">⚠️</span>
         <p>
           <b>O SOS não é suporte técnico</b> nem serve para tirar dúvidas sobre o painel. Ele é para incidentes cibernéticos: ataque, invasão, golpe, vazamento ou
-          sequestro de dados. Ao abrir um chamado, uma equipe especializada é acionada, e você responde um questionário rápido sobre o que aconteceu.
+          sequestro de dados. Ao abrir um chamado, uma equipe especializada é acionada. Aqui você também pede treinamento, auditoria ou consultoria.
         </p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="border-red-200">
           <h2 className="text-lg font-bold text-n1">Acionar a equipe</h2>
-          <p className="mt-1 text-sm text-muted">São 4 passos curtos. O relato completo chega direto à equipe especializada.</p>
+          <p className="mt-1 text-sm text-muted">Escolha o que precisa: resposta a incidentes, treinamento, auditoria ou consultoria. São poucos toques, e o pedido chega direto à equipe especializada.</p>
           {p.user.anonymous && (
             <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               A sua conta ainda não tem e-mail, então a equipe não tem como responder.{" "}

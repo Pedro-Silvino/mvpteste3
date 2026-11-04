@@ -10,7 +10,7 @@ const GROUPS: readonly NavGroup[] = [
     title: "Principal",
     items: [
       { href: "/painel", label: "Visão geral", icon: "home" },
-      { href: "/painel/executivo", label: "Relatório executivo", icon: "report" },
+      { href: "/executivo", label: "Relatório executivo", icon: "report" },
       { href: "/painel/riscos", label: "Riscos", icon: "shield" },
       { href: "/painel/relatorio", label: "Relatório", icon: "report" },
       { href: "/painel/planos", label: "Planos", icon: "plans" },
@@ -61,3 +61,19 @@ export function visibleGroups(plan: string, isPartner = false): NavGroup[] {
     }))
     .filter((g) => g.items.length > 0);
 }
+
+const matches = (path: string, href: string) => (href === "/painel" ? path === "/painel" : path.startsWith(href));
+
+// Which group holds a route (null when none does).
+export function groupOf(groups: readonly NavGroup[], route: string): string | null {
+  return groups.find((g) => g.items.some((i) => i.href === route))?.title ?? null;
+}
+
+// Groups that start expanded: what the person left open (or just the first group) plus the one holding the current page.
+export function openGroups(groups: readonly NavGroup[], path: string, saved: string[] | null): string[] {
+  const base = saved ?? groups.slice(0, 1).map((g) => g.title);
+  const current = groups.find((g) => g.items.some((i) => matches(path, i.href)))?.title;
+  const known = base.filter((t) => groups.some((g) => g.title === t));
+  return current && !known.includes(current) ? [...known, current] : known;
+}
+

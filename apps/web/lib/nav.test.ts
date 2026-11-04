@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PROFILE_LINKS, SOS_ITEM, visibleGroups } from "./nav";
+import { groupOf, openGroups, PROFILE_LINKS, SOS_ITEM, visibleGroups } from "./nav";
 
 const hrefs = (plan: string) => visibleGroups(plan).flatMap((g) => g.items.map((i) => i.href));
 
@@ -31,7 +31,7 @@ describe("painel navigation", () => {
     expect(new Set(all).size).toBe(all.length);
   });
   it("puts the executive report right after the overview, for everyone", () => {
-    for (const plan of ["express", "core", "pro", "scale"]) expect(hrefs(plan).slice(0, 2)).toEqual(["/painel", "/painel/executivo"]);
+    for (const plan of ["express", "core", "pro", "scale"]) expect(hrefs(plan).slice(0, 2)).toEqual(["/painel", "/executivo"]);
   });
   it("adds Meus clientes below Provas e documentos only for brokers and MSPs", () => {
     expect(visibleGroups("express", false).map((g) => g.title)).not.toContain("Meus clientes");
@@ -44,3 +44,24 @@ describe("painel navigation", () => {
     expect(PROFILE_LINKS.map((l) => l.href)).toEqual(["/painel/empresa", "/painel/respostas"]);
   });
 });
+
+describe("collapsible menu groups", () => {
+  const groups = visibleGroups("scale", true);
+  it("opens only the first group by default", () => {
+    expect(openGroups(groups, "/painel", null)).toEqual(["Principal"]);
+  });
+  it("also opens the group of the page the person is on", () => {
+    expect(openGroups(groups, "/painel/evidencias", null)).toEqual(["Principal", "Provas e documentos"]);
+    expect(openGroups(groups, "/corretor/cliente/novo", null)).toEqual(["Principal", "Meus clientes"]);
+  });
+  it("keeps what the person left open and still reveals the current page", () => {
+    expect(openGroups(groups, "/painel/cofre", ["Meus clientes"])).toEqual(["Meus clientes", "Cadeia de fornecedores"]);
+    expect(openGroups(groups, "/painel/relatorio", [])).toEqual(["Principal"]);
+  });
+  it("finds the group of a route, so the tour can open it", () => {
+    expect(groupOf(groups, "/painel/evidencias")).toBe("Provas e documentos");
+    expect(groupOf(groups, "/painel/riscos")).toBe("Principal");
+    expect(groupOf(groups, "/nao-existe")).toBeNull();
+  });
+});
+

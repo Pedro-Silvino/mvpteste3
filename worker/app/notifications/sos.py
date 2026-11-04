@@ -16,8 +16,11 @@ def _when(iso: str) -> str:
 def sos_message(incident: dict, org: dict, app_url: str) -> str:
     chamado = str(incident.get("id", ""))[:8]
     empresa = org.get("name") or org.get("domain") or "empresa sem nome"
+    description = str(incident.get("description", "")).strip()
+    is_sos = "Serviço: Resposta a incidentes" in description or "Serviço:" not in description  # chamados antigos eram todos SOS
+    title = "🚨 SOS SENTINELA" if is_sos else "📩 Solicitação SENTINELA"
     head = [
-        f"🚨 SOS SENTINELA · chamado {chamado}",
+        f"{title} · chamado {chamado}",
         f"Empresa: {empresa}",
         f"Domínio: {org.get('domain') or '—'}",
         f"Plano: {org.get('plan') or '—'}",

@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import base12 from "@/lib/base12.json";
 import { formatDateTime } from "@/lib/assessment-data";
 import { executiveSummary, externalFindings, externalVerdict, EXTERNAL_SCOPE, type CheckStatus } from "@/lib/executive";
 import { getPainel } from "@/lib/painel-data";
 import { bandFor, countByStatus } from "@/lib/result";
 import { opportunities } from "@/lib/threats";
-import { DownloadButton } from "../../resultado/download-button";
-import { ScoreRing } from "../score-ring";
+import { DownloadButton } from "@/app/resultado/download-button";
+import { ExecutiveSeen } from "./executive-seen";
+import { ScoreRing } from "@/app/painel/score-ring";
 
 export const metadata = { title: "Relatório executivo — Sentinela" };
 
@@ -54,6 +56,7 @@ function Section({ n, title, lead, children }: { n: string; title: string; lead?
 
 export default async function ExecutivoPage() {
   const p = await getPainel();
+  if (!p.ready) redirect("/painel"); // still being built: the dashboard shows the progress screen
   const score = p.score as number;
   const band = bandFor(score);
   const counts = countByStatus(p.rows);
@@ -71,6 +74,22 @@ export default async function ExecutivoPage() {
   });
 
   return (
+    <div className="min-h-screen bg-surface">
+      <ExecutiveSeen orgId={p.org.id} />
+      <div className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+          <p className="font-display text-base font-extrabold tracking-wide text-n1">
+            SENTINELA <span className="ml-1 text-xs font-semibold text-teal-strong">relatório executivo</span>
+          </p>
+          <div className="flex items-center gap-2">
+            <DownloadButton compact />
+            <Link href="/painel" className="btn-primary px-5">
+              Ir para o painel
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className="mx-auto max-w-5xl px-4 py-6 pb-10 sm:px-8 sm:py-8">
     <div className="pb-6">
       {/* Capa */}
       <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-n1 via-n3 to-[#0B2A40] p-6 text-white shadow-xl shadow-n3/20 sm:p-10">
@@ -280,6 +299,8 @@ export default async function ExecutivoPage() {
         Retrato do ambiente na data da coleta. Não substitui análise jurídica nem garante aceitação ou indenização por seguradora. As declarações feitas à
         seguradora são de responsabilidade da empresa.
       </p>
+    </div>
+      </div>
     </div>
   );
 }

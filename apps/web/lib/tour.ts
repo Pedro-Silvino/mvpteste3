@@ -11,7 +11,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     emoji: "📊",
     title: "Relatório executivo",
     text: "Aqui está o retrato completo: sua nota de maturidade, os riscos a que a empresa está exposta e a checagem externa do site e do e-mail, explicada passo a passo: o que foi feito, o que encontramos e o que significa.",
-    target: "/painel/executivo",
+    target: "/executivo",
     action: "Clique em Relatório executivo",
   },
   {
