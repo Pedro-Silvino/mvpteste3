@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { baseUrl } from "./app-url";
+import { ownOrgId } from "./org";
 import { parseOverview } from "./partner-data";
 import { createClient } from "./supabase/server";
 
@@ -19,6 +20,8 @@ export const requirePartner = cache(async () => {
     const { count } = await supabase.from("partner_members").select("partner_id", { count: "exact", head: true }).eq("user_id", user.id);
     redirect(count && count > 0 ? "/corretor/suspensa" : "/corretor/novo");
   }
+  // A broker starts by diagnosing its own company (same flow as any company) before using the portfolio.
+  if (!(await ownOrgId(supabase, user.id))) redirect("/comecar");
   return { supabase, user, overview: parseOverview(data) };
 });
 

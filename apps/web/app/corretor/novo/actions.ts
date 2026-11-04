@@ -26,5 +26,5 @@ export async function registerPartner(_prev: PartnerFormState, formData: FormDat
     if (error.message.includes("already_partner")) redirect("/corretor");
     return { error: partnerErrorMessage(error.message), values };
   }
-  redirect("/corretor");
+  redirect("/comecar"); // the broker starts by diagnosing its own company
 }

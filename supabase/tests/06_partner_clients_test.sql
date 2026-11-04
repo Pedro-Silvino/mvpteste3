@@ -31,3 +31,12 @@ select public.create_organization('d2.com.br','','d2.com.br',null,null,'','1.0')
 select public.create_organization('d3.com.br','','d3.com.br',null,null,'','1.0');
 select public.t_fails('C05 empresa comum continua limitada a 3', $q$select public.create_organization('d4.com.br','','d4.com.br',null,null,'','1.0')$q$);
 reset role;
+
+-- ===== SOS: o job de aviso leva o id do incidente (o worker monta a mensagem completa a partir dele)
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000031';
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000031","is_anonymous":false}';
+select public.open_incident(:'org_c1', 'Tipo: arquivos criptografados. Quando: agora.') as inc \gset
+reset role;
+select public.t_eq('C06 job de aviso leva o id do incidente', (select payload ->> 'incident_id' from public.jobs where kind = 'aviso' and org_id = :'org_c1' order by created_at desc limit 1), :'inc');
+select public.t_eq('C07 job de aviso continua levando o número do chamado', (select payload ->> 'chamado' from public.jobs where kind = 'aviso' and org_id = :'org_c1' order by created_at desc limit 1), left(:'inc', 8));

@@ -126,7 +126,13 @@ class SupabaseDb:
         return bool(r.json())
 
     def org_profile(self, org_id: str) -> dict | None:
-        r = self.client.get("/organizations", params={"id": f"eq.{org_id}", "select": "name,cnpj,domain"})
+        r = self.client.get("/organizations", params={"id": f"eq.{org_id}", "select": "name,cnpj,domain,plan"})
+        r.raise_for_status()
+        rows = r.json()
+        return rows[0] if rows else None
+
+    def incident(self, incident_id: str) -> dict | None:
+        r = self.client.get("/incidents", params={"id": f"eq.{incident_id}", "select": "id,description,created_at"})
         r.raise_for_status()
         rows = r.json()
         return rows[0] if rows else None

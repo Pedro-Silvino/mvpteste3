@@ -15,6 +15,8 @@ from app.engine.diff import diff_results, external_changes
 from app.evidence import MAX_BYTES as EVIDENCE_MAX_BYTES, detect_mime, path_belongs_to
 from app.documents import DOC_FOOTER, build_document_context, render_document_html
 from app.mailer import send_email
+from app.notifications.sos import sos_message
+from app.whatsapp import send_whatsapp
 from app.report import build_context, build_monthly_context, render_html, render_monthly_html, render_pdf, warm_up
 from app.notifications.webhooks import detect_alerts, dispatch as dispatch_alert
 from app.reports.cyber_insurance import build_dossier_context, generate_dossier, items_from_evidence
@@ -35,6 +37,7 @@ PORTS_VERSION = "asm-1.0"
 class Db(Protocol):
     def claim_job(self) -> dict | None: ...
     def org_domain(self, org_id: str) -> str | None: ...
+    def incident(self, incident_id: str) -> dict | None: ...
     def save_scan_result(self, **kw) -> None: ...
     def set_external_score(self, assessment_id: str, score: int | None) -> None: ...
     def finish_job(self, job_id: str, status: str, error: str | None = None) -> None: ...
@@ -206,17 +209,25 @@ def _evidencia(db: Db, job: dict) -> None:
 
 
 def _aviso(db: Db, job: dict) -> None:
-    """SOS aberto: e-mail para a equipe com o domínio e o número do chamado (a descrição fica só no /staff)."""
+    """SOS aberto: e-mail curto para a equipe (domínio e número do chamado) e, quando houver provedor configurado,
+    a mensagem COMPLETA no WhatsApp da equipe (o que o cliente respondeu). Falha de um canal não derruba o outro."""
     p = job.get("payload") or {}
-    to = os.environ.get("STAFF_ALERT_EMAIL")
-    if p.get("tipo") != "sos" or not to:
-        return  # o alerta já está no /staff; o e-mail é um extra
+    if p.get("tipo") != "sos":
+        return
     domain = db.org_domain(job["org_id"]) or "empresa sem domínio"
-    chamado = escape(str(p.get("chamado", "")))
-    send_email(
-        to, f"SOS Sentinela: {domain}",
-        f"<p>Chamado SOS <b>{chamado}</b> aberto por {escape(domain)}.</p><p>Detalhes no /staff do Sentinela.</p>",
-    )
+    to = os.environ.get("STAFF_ALERT_EMAIL")
+    if to:
+        chamado = escape(str(p.get("chamado", "")))
+        send_email(
+            to, f"SOS Sentinela: {domain}",
+            f"<p>Chamado SOS <b>{chamado}</b> aberto por {escape(domain)}.</p><p>Detalhes no /staff do Sentinela.</p>",
+        )
+    incident_id = p.get("incident_id")
+    if incident_id:
+        incident = db.incident(incident_id)
+        if incident:
+            org = db.org_profile(job["org_id"]) or {}
+            send_whatsapp(sos_message(incident, org, os.environ.get("APP_ORIGIN", "")))
 
 
 _LABEL = {"atende": "Atende", "parcial": "Parcial", "nao_atende": "Não atende", "sem_dado": "Sem dado"}

@@ -30,6 +30,16 @@ describe("painel navigation", () => {
     const all = [...hrefs("scale"), SOS_ITEM.href, ...PROFILE_LINKS.map((l) => l.href)];
     expect(new Set(all).size).toBe(all.length);
   });
+  it("puts the executive report right after the overview, for everyone", () => {
+    for (const plan of ["express", "core", "pro", "scale"]) expect(hrefs(plan).slice(0, 2)).toEqual(["/painel", "/painel/executivo"]);
+  });
+  it("adds Meus clientes below Provas e documentos only for brokers and MSPs", () => {
+    expect(visibleGroups("express", false).map((g) => g.title)).not.toContain("Meus clientes");
+    const titles = visibleGroups("express", true).map((g) => g.title);
+    expect(titles).toEqual(["Principal", "Provas e documentos", "Meus clientes"]);
+    const clients = visibleGroups("express", true).find((g) => g.title === "Meus clientes")!;
+    expect(clients.items.map((i) => i.href)).toEqual(["/corretor", "/corretor/cliente/novo"]);
+  });
   it("moves company data and answers to the profile menu", () => {
     expect(PROFILE_LINKS.map((l) => l.href)).toEqual(["/painel/empresa", "/painel/respostas"]);
   });

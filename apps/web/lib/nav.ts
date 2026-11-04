@@ -10,6 +10,7 @@ const GROUPS: readonly NavGroup[] = [
     title: "Principal",
     items: [
       { href: "/painel", label: "Visão geral", icon: "home" },
+      { href: "/painel/executivo", label: "Relatório executivo", icon: "report" },
       { href: "/painel/riscos", label: "Riscos", icon: "shield" },
       { href: "/painel/relatorio", label: "Relatório", icon: "report" },
       { href: "/painel/planos", label: "Planos", icon: "plans" },
@@ -35,6 +36,15 @@ const GROUPS: readonly NavGroup[] = [
   },
 ];
 
+// Only for brokers and MSPs: the portfolio lives in /corretor.
+const CLIENTS_GROUP: NavGroup = {
+  title: "Meus clientes",
+  items: [
+    { href: "/corretor", label: "Carteira de clientes", icon: "building" },
+    { href: "/corretor/cliente/novo", label: "Novo cliente", icon: "answers" },
+  ],
+};
+
 export const SOS_ITEM: NavItem = { href: "/painel/sos", label: "SOS", icon: "alert" };
 
 export const PROFILE_LINKS = [
@@ -42,8 +52,9 @@ export const PROFILE_LINKS = [
   { href: "/painel/respostas", label: "Minhas respostas" },
 ] as const;
 
-export function visibleGroups(plan: string): NavGroup[] {
-  return GROUPS.filter((g) => !g.only || plan === "scale")
+export function visibleGroups(plan: string, isPartner = false): NavGroup[] {
+  const groups = isPartner ? [...GROUPS.slice(0, 2), CLIENTS_GROUP, ...GROUPS.slice(2)] : GROUPS;
+  return groups.filter((g) => !g.only || plan === "scale")
     .map((g) => ({
       ...g,
       items: g.items.filter((i) => !i.only || (i.only === "guided" ? isGuidedPlan(plan) : plan === "scale")),

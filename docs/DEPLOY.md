@@ -3,7 +3,7 @@
 Nada daqui foi executado ainda: é o roteiro para quando o Pedro mandar subir. Deploy e merge na `main` só com pedido explícito (CLAUDE.md §4.15).
 
 ## 0. Antes de qualquer deploy
-- [ ] **Lançamento:** aplicar, nesta ordem e só com o ok do Pedro, `20261021120000_request_plan`, `20261022000000_features`, `20261026000000_partners`, `20261030000000_cat_tprm_core`, `20261031000000_cat_tprm_wiring`, `20261101000000_launch_plans` e `20261102000000_partners_auto_active`, `20261103000000_partner_client_orgs` (a `20261027000000_prova_cyber_commercial` NÃO faz parte do lançamento: tem preço e usa o plano antigo `dossie`). Depois `get_advisors`, `supabase gen types` e o teste dos fluxos.
+- [ ] **Lançamento:** aplicar, nesta ordem e só com o ok do Pedro, `20261021120000_request_plan`, `20261022000000_features`, `20261026000000_partners`, `20261030000000_cat_tprm_core`, `20261031000000_cat_tprm_wiring`, `20261101000000_launch_plans` e `20261102000000_partners_auto_active`, `20261103000000_partner_client_orgs`, `20261104000000_sos_incident_payload` (a `20261027000000_prova_cyber_commercial` NÃO faz parte do lançamento: tem preço e usa o plano antigo `dossie`). Depois `get_advisors`, `supabase gen types` e o teste dos fluxos.
 - [ ] Aplicar no `sentinela-mvp` as migrações pendentes, **depois do "ok" do Pedro**: `20261021120000_request_plan.sql` e `20261022000000_features.sql`. Em seguida: rodar `get_advisors` (segurança) e `supabase gen types typescript --linked > apps/web/lib/database.types.ts`.
 - [ ] `bash supabase/tests/run_local.sh` passando (RLS + funcionalidades).
 - [ ] `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` no `apps/web` e `uv run pytest` no `worker/` passando.
@@ -25,6 +25,7 @@ Variáveis de ambiente do serviço:
 | `SUPABASE_SERVICE_ROLE_KEY` | chave service role (segredo do serviço, nunca no repositório) |
 | `RESEND_API_KEY`, `MAIL_FROM` | opcionais: sem elas não há e-mail de alerta |
 | `STAFF_ALERT_EMAIL` | opcional: quem da equipe recebe o e-mail de SOS (o alerta aparece em `/staff` de qualquer forma) |
+| `STAFF_WHATSAPP_PROVIDER`, `STAFF_WHATSAPP_TO`, `CALLMEBOT_APIKEY` ou `ZAPI_INSTANCE`/`ZAPI_TOKEN`/`ZAPI_CLIENT_TOKEN` | opcional: o SOS manda a mensagem COMPLETA (respostas do questionário) para o WhatsApp da equipe. `callmebot` é grátis para o número de uma pessoa; `zapi` é pago. `NEXT_PUBLIC_SOS_WHATSAPP` (portal) mostra ao cliente um botão para também enviar pelo WhatsApp dele |
 
 Pontos de atenção:
 - **Uma única instância.** O limite de 10 envios/hora do coletor e o agendador mensal rodam em memória; duas instâncias duplicariam o agendamento e dobrariam o limite. (Se precisar escalar, mover o limite para o banco e travar o agendador.)

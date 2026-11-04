@@ -4,7 +4,7 @@ import { getPainel } from "@/lib/painel-data";
 import { createClient } from "@/lib/supabase/server";
 import { FIRST_STEPS } from "@/lib/validation/incident";
 import { Card, PageHeader } from "../ui";
-import { SosForm } from "./sos-form";
+import { SosFlow } from "./sos-flow";
 
 export const metadata = { title: "SOS — Sentinela" };
 
@@ -28,11 +28,20 @@ export default async function SosPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="SOS" subtitle="Aconteceu algo grave? Abra um chamado: ele aparece na hora para a equipe DataDops." />
+      <PageHeader title="SOS" subtitle="Aconteceu um incidente cibernético? Acione a equipe especializada da DataDops." />
+
+      <div role="note" className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+        <span aria-hidden className="text-xl">⚠️</span>
+        <p>
+          <b>O SOS não é suporte técnico</b> nem serve para tirar dúvidas sobre o painel. Ele é para incidentes cibernéticos: ataque, invasão, golpe, vazamento ou
+          sequestro de dados. Ao abrir um chamado, uma equipe especializada é acionada, e você responde um questionário rápido sobre o que aconteceu.
+        </p>
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="border-red-200">
-          <h2 className="text-lg font-bold text-n1">Abrir chamado</h2>
+          <h2 className="text-lg font-bold text-n1">Acionar a equipe</h2>
+          <p className="mt-1 text-sm text-muted">São 4 passos curtos. O relato completo chega direto à equipe especializada.</p>
           {p.user.anonymous && (
             <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               A sua conta ainda não tem e-mail, então a equipe não tem como responder.{" "}
@@ -43,7 +52,7 @@ export default async function SosPage() {
             </p>
           )}
           <div className="mt-4">
-            <SosForm orgId={p.org.id} />
+            <SosFlow orgId={p.org.id} disabled={p.user.anonymous} whatsapp={process.env.NEXT_PUBLIC_SOS_WHATSAPP?.replace(/\D/g, "") || undefined} />
           </div>
         </Card>
 

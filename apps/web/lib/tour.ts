@@ -9,10 +9,10 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     emoji: "📊",
-    title: "Sua nota de maturidade",
-    text: "A Visão geral mostra a nota do diagnóstico. Ela junta o que você respondeu com checagens automáticas do seu site e do seu e-mail, feitas só com consultas públicas.",
-    target: "/painel",
-    action: "Clique em Visão geral",
+    title: "Relatório executivo",
+    text: "Aqui está o retrato completo: sua nota de maturidade, os riscos a que a empresa está exposta e a checagem externa do site e do e-mail, explicada passo a passo: o que foi feito, o que encontramos e o que significa.",
+    target: "/painel/executivo",
+    action: "Clique em Relatório executivo",
   },
   {
     emoji: "🧭",
@@ -37,8 +37,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     emoji: "🚨",
-    title: "Se algo der errado",
-    text: "O botão SOS abre um chamado para a equipe DataDops com os primeiros passos. Você pode rever este tutorial quando quiser, em Ver tutorial, no menu.",
+    title: "Se houver um incidente",
+    text: "O SOS não é suporte: é para incidente cibernético. Ele aciona uma equipe especializada da DataDops, depois de um questionário rápido sobre o que aconteceu. Você pode rever este tutorial quando quiser, em Ver tutorial, no menu.",
     target: "/painel/sos",
     action: "Clique em SOS",
   },

@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { SOS_ITEM, visibleGroups } from "@/lib/nav";
 import { Icon } from "./ui";
 
-export function SidebarNav({ variant, plan }: { variant: "side" | "top"; plan: string }) {
+export function SidebarNav({ variant, plan, isPartner = false }: { variant: "side" | "top"; plan: string; isPartner?: boolean }) {
   const path = usePathname();
-  const groups = visibleGroups(plan);
+  const groups = visibleGroups(plan, isPartner);
   const active = (href: string) => (href === "/painel" ? path === "/painel" : path.startsWith(href));
 
   if (variant === "top") {
