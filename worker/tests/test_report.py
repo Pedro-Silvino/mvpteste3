@@ -105,3 +105,14 @@ def test_free_html_without_external_scan_still_renders():
 def test_full_pdf_is_three_pages():
     pdf = render_pdf(render_html(ctx(completo=True)))
     assert pdf.startswith(b"%PDF") and pages(pdf) == 3
+
+
+def test_external_score_is_shown_from_0_to_10_with_one_decimal():
+    from app.report import score_out_of_10
+
+    assert score_out_of_10(100) == "10,0"
+    assert score_out_of_10(83) == "8,3"
+    assert score_out_of_10(66.6) == "6,7"
+    assert score_out_of_10(0) == "0,0"
+    assert score_out_of_10(None) is None
+

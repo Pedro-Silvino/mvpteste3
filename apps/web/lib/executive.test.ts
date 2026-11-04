@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { executiveSummary, externalFindings, externalVerdict, EXTERNAL_EXPLAIN, EXTERNAL_SCOPE } from "./executive";
+import { areaAdjustments, attentionCount, controlsToAdjust, executiveSummary, externalFindings, externalScore10, externalVerdict, EXTERNAL_EXPLAIN, EXTERNAL_SCOPE } from "./executive";
 
 const IDS = ["X01", "X02", "X03", "X04", "X05", "X06"];
 const STATUSES = ["ok", "parcial", "falha", "sem_dado"] as const;
@@ -58,18 +58,59 @@ describe("externalVerdict", () => {
 });
 
 describe("executiveSummary", () => {
-  const threats = [
-    { level: "Alto" }, { level: "Alto" }, { level: "Médio" }, { level: "Baixo" }, { level: "Sem dado" },
-  ];
-  it("states the score, the band and how many attack types are at high exposure", () => {
-    const s = executiveSummary({ score: 54, bandLabel: "Em construção", threats });
+  const threats = [{ level: "Alto" }, { level: "Médio" }, { level: "Médio" }, { level: "Baixo" }, { level: "Sem dado" }];
+  it("counts attack types from medium exposure upward as needing attention", () => {
+    expect(attentionCount(threats)).toBe(3);
+    expect(attentionCount([{ level: "Baixo" }, { level: "Sem dado" }])).toBe(0);
+  });
+  it("states the score, the band and how many attack types need attention", () => {
+    const s = executiveSummary({ score: 54, bandLabel: "Em construção", threats, controlsToAdjust: 7, controlsTotal: 12 });
     expect(s).toContain("54");
     expect(s).toContain("Em construção");
-    expect(s).toMatch(/2 dos 5 tipos de ataque/);
+    expect(s).toMatch(/3 dos 5 tipos de ataque pedem atenção/);
+    expect(s).toMatch(/7 de 12 controles/);
   });
-  it("is calm when nothing is at high exposure", () => {
+  it("is calm when nothing needs attention", () => {
     const s = executiveSummary({ score: 92, bandLabel: "Madura", threats: [{ level: "Baixo" }, { level: "Baixo" }] });
     expect(s).not.toMatch(/\d dos \d tipos/);
     for (const bad of BAD) expect(s.toLowerCase()).not.toContain(bad);
+  });
+});
+
+describe("points that need adjusting", () => {
+  const rows = [
+    { control_id: "C01", status: "atende" },
+    { control_id: "C02", status: "parcial" },
+    { control_id: "C03", status: "nao_atende" },
+    { control_id: "C04", status: "sem_dado" },
+  ];
+  it("counts every control that is not fully met", () => {
+    expect(controlsToAdjust(rows)).toBe(3);
+  });
+  it("lists the areas with the most points to adjust first", () => {
+    const controls = [
+      { id: "C01", area: "Governança" },
+      { id: "C02", area: "Governança" },
+      { id: "C03", area: "Acessos" },
+      { id: "C04", area: "Acessos" },
+      { id: "C05", area: "Proteção" },
+    ];
+    const out = areaAdjustments(controls, rows);
+    expect(out[0]).toEqual({ area: "Acessos", adjust: 2, total: 2 });
+    expect(out.find((a) => a.area === "Governança")).toEqual({ area: "Governança", adjust: 1, total: 2 });
+    expect(out.at(-1)).toEqual({ area: "Proteção", adjust: 1, total: 1 }); // C05 has no answer: counts as to adjust
+  });
+});
+
+describe("externalScore10", () => {
+  it("shows the public check on a 0 to 10 scale with one decimal", () => {
+    expect(externalScore10(100)).toBe("10,0");
+    expect(externalScore10(83)).toBe("8,3");
+    expect(externalScore10(66.6)).toBe("6,7");
+    expect(externalScore10(0)).toBe("0,0");
+  });
+  it("keeps no data as null", () => {
+    expect(externalScore10(null)).toBeNull();
+    expect(externalScore10(undefined)).toBeNull();
   });
 });

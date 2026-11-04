@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDateTime } from "@/lib/assessment-data";
 import { getPainel } from "@/lib/painel-data";
 import { planName } from "@/lib/plans";
+import { attentionCount, externalScore10 } from "@/lib/executive";
 import { bandFor, countByStatus } from "@/lib/result";
 import { DownloadButton } from "../resultado/download-button";
 import { ReadinessCard } from "./readiness-card";
@@ -31,7 +32,8 @@ export default async function VisaoGeralPage() {
   const score = p.score as number;
   const band = bandFor(score);
   const counts = countByStatus(p.rows);
-  const high = p.threats.filter((t) => t.level === "Alto").length;
+  const attention = attentionCount(p.threats);
+  const scan10 = externalScore10(p.scan?.score);
 
   const steps = [
     { done: true, title: "Diagnóstico concluído", text: "Nota, riscos e relatório gratuito prontos.", href: "/painel/relatorio" },
@@ -68,16 +70,16 @@ export default async function VisaoGeralPage() {
             </span>
           </div>
         </Kpi>
-        <Kpi label="Exposição a ataques" hint="Dos 5 tipos de ataque analisados">
+        <Kpi label="Exposição a ataques" hint="Dos 5 tipos de ataque analisados (médio ou alto)">
           <p className="font-display text-4xl font-extrabold text-n1">
-            {high}
-            <span className="ml-1 text-base font-semibold text-muted">em nível alto</span>
+            {attention}
+            <span className="ml-1 text-base font-semibold text-muted">pedem atenção</span>
           </p>
         </Kpi>
         <Kpi label="Checagem pública" hint={p.scan ? `Feita em ${formatDateTime(p.scan.collectedAt)}` : "Ainda não concluída"}>
           <p className="font-display text-4xl font-extrabold text-n1">
-            {p.scan?.score ?? "—"}
-            {p.scan?.score != null && <span className="ml-1 text-base font-semibold text-muted">/100</span>}
+            {scan10 ?? "—"}
+            {scan10 && <span className="ml-1 text-base font-semibold text-muted">/10</span>}
           </p>
         </Kpi>
         <Kpi label="Seu plano" hint={p.guided ? "Processo guiado liberado" : p.paid ? "Monitoramento mensal ativo" : "Relatório gratuito guardado"}>

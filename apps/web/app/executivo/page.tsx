@@ -2,7 +2,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import base12 from "@/lib/base12.json";
 import { formatDateTime } from "@/lib/assessment-data";
-import { executiveSummary, externalFindings, externalVerdict, EXTERNAL_SCOPE, type CheckStatus } from "@/lib/executive";
+import {
+  areaAdjustments,
+  attentionCount,
+  controlsToAdjust,
+  executiveSummary,
+  externalFindings,
+  externalScore10,
+  externalVerdict,
+  EXTERNAL_SCOPE,
+  type CheckStatus,
+} from "@/lib/executive";
 import { getPainel } from "@/lib/painel-data";
 import { bandFor, countByStatus } from "@/lib/result";
 import { opportunities } from "@/lib/threats";
@@ -34,7 +44,7 @@ const TONE = {
 } as const;
 
 const STATUS_BAR = { atende: "#1E8449", parcial: "#D68910", nao_atende: "#C0392B", sem_dado: "#CBD5E1" } as const;
-const STATUS_TEXT = { atende: "Atendem", parcial: "Parciais", nao_atende: "Não atendem", sem_dado: "Sem dado" } as const;
+const STATUS_TEXT = { nao_atende: "Não atendem", parcial: "Parciais", sem_dado: "Sem dado", atende: "Já atendem" } as const;
 
 const rise = (i: number) => ({ animationDelay: `${i * 90}ms` });
 const RISE = "motion-safe:animate-[rise_0.6s_ease-out_both]";
@@ -60,18 +70,16 @@ export default async function ExecutivoPage() {
   const score = p.score as number;
   const band = bandFor(score);
   const counts = countByStatus(p.rows);
-  const high = p.threats.filter((t) => t.level === "Alto").length;
+  const attention = attentionCount(p.threats);
+  const toAdjust = controlsToAdjust(p.rows);
+  const total = p.rows.length || 12;
+  const scan10 = externalScore10(p.scan?.score);
   const findings = externalFindings(p.scan?.checks);
   const verdict = externalVerdict(p.scan?.score ?? null, p.scan?.checks ?? null);
-  const attention = findings.filter((f) => f.status === "falha" || f.status === "parcial");
+  const publicToFix = findings.filter((f) => f.status === "falha" || f.status === "parcial");
   const company = p.org.domain ?? p.org.name;
 
-  const areas = [...new Set(base12.controles.map((c) => c.area))].map((area) => {
-    const ids = base12.controles.filter((c) => c.area === area).map((c) => c.id);
-    const status = ids.map((id) => p.rows.find((r) => r.control_id === id)?.status ?? "sem_dado");
-    const done = status.reduce((a, s) => a + (s === "atende" ? 1 : s === "parcial" ? 0.5 : 0), 0);
-    return { area, pct: Math.round((100 * done) / ids.length), total: ids.length };
-  });
+  const areas = areaAdjustments(base12.controles, p.rows);
 
   return (
     <div className="min-h-screen bg-surface">
@@ -107,7 +115,7 @@ export default async function ExecutivoPage() {
               <span className="rounded-full border border-sky/60 px-3 py-1 text-xs font-semibold text-sky">Autoavaliado</span>
               <span className="text-xs text-ice/80">Evidência registrada em {p.savedOn ? formatDateTime(p.savedOn) : "—"}</span>
             </div>
-            <p className="mt-5 text-base leading-relaxed text-ice">{executiveSummary({ score, bandLabel: band.label, threats: p.threats })}</p>
+            <p className="mt-5 text-base leading-relaxed text-ice">{executiveSummary({ score, bandLabel: band.label, threats: p.threats, controlsToAdjust: toAdjust, controlsTotal: total })}</p>
           </div>
           <div className={`rounded-[2rem] bg-white p-5 shadow-2xl ${RISE}`} style={rise(2)}>
             <ScoreRing score={score} color={band.color} size={188} stroke={16} />
@@ -119,10 +127,10 @@ export default async function ExecutivoPage() {
       {/* Números principais */}
       <div className="-mt-6 grid gap-3 px-3 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         {[
-          { l: "Tipos de ataque em nível alto", v: `${high}`, s: `de ${p.threats.length} analisados` },
-          { l: "Checagem pública", v: p.scan?.score != null ? `${p.scan.score}` : "—", s: p.scan?.score != null ? "de 100 · e-mail e site" : "ainda não concluída" },
-          { l: "Controles que atendem", v: `${counts.atende}`, s: `de ${p.rows.length || 12} controles` },
-          { l: "Pontos públicos a ajustar", v: `${attention.length}`, s: "de 6 verificações" },
+          { l: "Tipos de ataque que pedem atenção", v: `${attention}`, s: `de ${p.threats.length} · exposição média ou alta` },
+          { l: "Controles a ajustar", v: `${toAdjust}`, s: `de ${total} controles` },
+          { l: "Pontos públicos a ajustar", v: `${publicToFix.length}`, s: "de 6 verificações" },
+          { l: "Checagem pública", v: scan10 ?? "—", s: scan10 ? "de 10 · e-mail e site" : "ainda não concluída" },
         ].map((k, i) => (
           <div key={k.l} className={`rounded-2xl border border-line bg-white p-5 shadow-md shadow-n3/5 ${RISE}`} style={rise(i + 3)}>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{k.l}</p>
@@ -168,8 +176,8 @@ export default async function ExecutivoPage() {
           <div className="flex flex-wrap items-center gap-5">
             <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-white shadow-inner ring-8 ring-white/60">
               <p className="font-display text-3xl font-extrabold leading-none text-n1">
-                {p.scan?.score ?? "—"}
-                {p.scan?.score != null && <span className="block text-center text-[10px] font-semibold text-muted">de 100</span>}
+                {scan10 ?? "—"}
+                {scan10 && <span className="block text-center text-[10px] font-semibold text-muted">de 10</span>}
               </p>
             </div>
             <div className="min-w-0 flex-1">
@@ -218,7 +226,7 @@ export default async function ExecutivoPage() {
       </Section>
 
       {/* 3. Controles */}
-      <Section n="03" title="Onde a empresa está, por área" lead="Os 12 controles mínimos da Base 12, agrupados por área, a partir das suas respostas.">
+      <Section n="03" title="Onde estão os pontos a ajustar, por área" lead="Os 12 controles mínimos da Base 12, agrupados por área. As áreas com mais pontos a ajustar vêm primeiro.">
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="rounded-2xl border border-line bg-white p-5 shadow-sm lg:col-span-2">
             <ul className="space-y-4">
@@ -226,12 +234,18 @@ export default async function ExecutivoPage() {
                 <li key={a.area}>
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-n1">{a.area}</span>
-                    <span className="text-muted">{a.pct}%</span>
+                    <span className={a.adjust === 0 ? "font-semibold text-green-700" : "font-semibold text-amber-700"}>
+                      {a.adjust === 0 ? "Em ordem" : `${a.adjust} de ${a.total} a ajustar`}
+                    </span>
                   </div>
                   <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-teal to-teal-strong motion-safe:animate-[grow_1s_ease-out_both]"
-                      style={{ width: `${Math.max(a.pct, 3)}%`, animationDelay: `${i * 80}ms` }}
+                      className="h-full rounded-full motion-safe:animate-[grow_1s_ease-out_both]"
+                      style={{
+                        width: `${a.adjust === 0 ? 4 : Math.round((100 * a.adjust) / a.total)}%`,
+                        backgroundColor: a.adjust === 0 ? "#1E8449" : a.adjust === a.total ? "#C0392B" : "#D68910",
+                        animationDelay: `${i * 80}ms`,
+                      }}
                     />
                   </div>
                 </li>
@@ -239,7 +253,7 @@ export default async function ExecutivoPage() {
             </ul>
           </div>
           <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-            <p className="text-sm font-semibold text-n1">Situação dos controles</p>
+            <p className="text-sm font-semibold text-n1">Situação dos controles (os que pedem ajuste primeiro)</p>
             <ul className="mt-4 space-y-3 text-sm">
               {(Object.keys(STATUS_TEXT) as (keyof typeof STATUS_TEXT)[]).map((s) => (
                 <li key={s} className="flex items-center justify-between gap-3">

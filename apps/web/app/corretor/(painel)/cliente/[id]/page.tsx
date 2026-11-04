@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Card, CHIP, PageHeader } from "@/app/painel/ui";
 import { formatDateTime } from "@/lib/assessment-data";
+import { externalScore10 } from "@/lib/executive";
 import { parseDetail } from "@/lib/partner-data";
 import { requirePartner } from "@/lib/partner-session";
 import base12 from "@/lib/base12.json";
@@ -74,7 +75,7 @@ export default async function CorretorClientePage({ params }: { params: Promise<
             </span>
           )}
           <dl className="mt-4 space-y-1 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-muted">Checagem pública</dt><dd>{d.external_score ?? "—"}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Checagem pública</dt><dd>{externalScore10(d.external_score) ?? "—"}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted">Computadores verificados</dt><dd>{d.collector_devices}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted">Plano</dt><dd>{d.plan === "express" ? "Grátis" : d.plan}</dd></div>
           </dl>

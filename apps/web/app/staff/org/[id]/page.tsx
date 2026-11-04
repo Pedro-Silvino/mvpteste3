@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { formatDateTime } from "@/lib/assessment-data";
+import { externalScore10 } from "@/lib/executive";
 import { PLANS } from "@/lib/plans";
 import base12 from "@/lib/base12.json";
 import { buildSteps } from "@/lib/questionnaire";
@@ -59,7 +60,7 @@ export default async function StaffOrgPage({ params }: { params: Promise<{ id: s
             <div className="flex justify-between gap-3"><dt className="text-muted">Setor</dt><dd>{org.sector ?? "—"}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted">Funcionários</dt><dd>{org.employees_range ?? "—"}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted">Nota</dt><dd>{assessment?.score ?? "—"}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted">Nota externa</dt><dd>{assessment?.external_score ?? "—"}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Nota externa</dt><dd>{externalScore10(assessment?.external_score) ?? "—"} <span className="text-xs text-muted">(de 10)</span></dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted">Selo</dt><dd>{assessment?.seal ?? "—"}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted">Agentes</dt><dd>{(tokens ?? []).filter((t) => !t.revoked_at).length} ativo(s)</dd></div>
           </dl>

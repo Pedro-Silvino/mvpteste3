@@ -69,11 +69,15 @@ export function groupOf(groups: readonly NavGroup[], route: string): string | nu
   return groups.find((g) => g.items.some((i) => i.href === route))?.title ?? null;
 }
 
-// Groups that start expanded: what the person left open (or just the first group) plus the one holding the current page.
-export function openGroups(groups: readonly NavGroup[], path: string, saved: string[] | null): string[] {
-  const base = saved ?? groups.slice(0, 1).map((g) => g.title);
-  const current = groups.find((g) => g.items.some((i) => matches(path, i.href)))?.title;
-  const known = base.filter((t) => groups.some((g) => g.title === t));
-  return current && !known.includes(current) ? [...known, current] : known;
+// The first group (Principal) is always open. Of the others only one is open at a time: the one holding the current page,
+// or else the one the person chose last.
+export function openSecondary(groups: readonly NavGroup[], path: string, saved: string | null): string | null {
+  const secondary = groups.slice(1);
+  const current = secondary.find((g) => g.items.some((i) => matches(path, i.href)))?.title;
+  if (current) return current;
+  return saved && secondary.some((g) => g.title === saved) ? saved : null;
 }
 
+export function toggleSecondary(open: string | null, title: string): string | null {
+  return open === title ? null : title;
+}

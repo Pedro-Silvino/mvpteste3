@@ -122,10 +122,48 @@ export function externalVerdict(score: number | null | undefined, checks: Record
   };
 }
 
-export function executiveSummary(input: { score: number; bandLabel: string; threats: { level: string }[] }): string {
-  const high = input.threats.filter((t) => t.level === "Alto").length;
+// Medium or high exposure counts as "needs attention": the report is measured by what still needs adjusting.
+export function attentionCount(threats: { level: string }[]): number {
+  return threats.filter((t) => t.level === "Alto" || t.level === "Médio").length;
+}
+
+// Every control that is not fully met (partial, not met, or no answer) is a point to adjust.
+export function controlsToAdjust(rows: { status: string }[]): number {
+  return rows.filter((r) => r.status !== "atende").length;
+}
+
+export function areaAdjustments(controls: { id: string; area: string }[], rows: { control_id: string; status: string }[]) {
+  const status = new Map(rows.map((r) => [r.control_id, r.status]));
+  const byArea = new Map<string, { adjust: number; total: number }>();
+  for (const c of controls) {
+    const a = byArea.get(c.area) ?? { adjust: 0, total: 0 };
+    a.total += 1;
+    if ((status.get(c.id) ?? "sem_dado") !== "atende") a.adjust += 1;
+    byArea.set(c.area, a);
+  }
+  return [...byArea.entries()]
+    .map(([area, v]) => ({ area, ...v }))
+    .sort((x, y) => y.adjust - x.adjust || x.area.localeCompare(y.area));
+}
+
+// The public check is shown from 0 to 10 with one decimal (the database keeps 0 to 100).
+export function externalScore10(score: number | null | undefined): string | null {
+  if (score === null || score === undefined) return null;
+  return (Math.round(score) / 10).toFixed(1).replace(".", ",");
+}
+
+export function executiveSummary(input: {
+  score: number;
+  bandLabel: string;
+  threats: { level: string }[];
+  controlsToAdjust?: number;
+  controlsTotal?: number;
+}): string {
+  const n = attentionCount(input.threats);
   const total = input.threats.length;
   const base = `A nota de maturidade é ${input.score} de 100, na faixa “${input.bandLabel}”.`;
-  if (high === 0) return `${base} Nenhum dos ${total} tipos de ataque analisados está em nível alto de exposição. O foco agora é manter a rotina e guardar as provas.`;
-  return `${base} ${high} dos ${total} tipos de ataque analisados estão em nível alto de exposição, e é por eles que vale começar.`;
+  const controls =
+    input.controlsToAdjust !== undefined && input.controlsTotal ? ` ${input.controlsToAdjust} de ${input.controlsTotal} controles pedem ajuste.` : "";
+  if (n === 0) return `${base} Nenhum dos ${total} tipos de ataque analisados pede atenção.${controls} O foco agora é manter a rotina e guardar as provas.`;
+  return `${base} ${n} dos ${total} tipos de ataque pedem atenção (exposição média ou alta).${controls} É por eles que vale começar.`;
 }

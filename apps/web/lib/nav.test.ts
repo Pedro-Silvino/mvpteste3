@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupOf, openGroups, PROFILE_LINKS, SOS_ITEM, visibleGroups } from "./nav";
+import { groupOf, openSecondary, PROFILE_LINKS, SOS_ITEM, toggleSecondary, visibleGroups } from "./nav";
 
 const hrefs = (plan: string) => visibleGroups(plan).flatMap((g) => g.items.map((i) => i.href));
 
@@ -45,18 +45,25 @@ describe("painel navigation", () => {
   });
 });
 
-describe("collapsible menu groups", () => {
+describe("menu accordion", () => {
   const groups = visibleGroups("scale", true);
-  it("opens only the first group by default", () => {
-    expect(openGroups(groups, "/painel", null)).toEqual(["Principal"]);
+  it("keeps no secondary group open by default (Principal is always open)", () => {
+    expect(openSecondary(groups, "/painel", null)).toBeNull();
+    expect(openSecondary(groups, "/painel/riscos", null)).toBeNull();
   });
-  it("also opens the group of the page the person is on", () => {
-    expect(openGroups(groups, "/painel/evidencias", null)).toEqual(["Principal", "Provas e documentos"]);
-    expect(openGroups(groups, "/corretor/cliente/novo", null)).toEqual(["Principal", "Meus clientes"]);
+  it("opens the group of the page the person is on, replacing any other", () => {
+    expect(openSecondary(groups, "/painel/evidencias", "Meus clientes")).toBe("Provas e documentos");
+    expect(openSecondary(groups, "/corretor/cliente/novo", null)).toBe("Meus clientes");
   });
-  it("keeps what the person left open and still reveals the current page", () => {
-    expect(openGroups(groups, "/painel/cofre", ["Meus clientes"])).toEqual(["Meus clientes", "Cadeia de fornecedores"]);
-    expect(openGroups(groups, "/painel/relatorio", [])).toEqual(["Principal"]);
+  it("keeps the group the person chose while on a Principal page", () => {
+    expect(openSecondary(groups, "/painel", "Meus clientes")).toBe("Meus clientes");
+    expect(openSecondary(groups, "/painel", "Principal")).toBeNull(); // Principal is never a secondary group
+    expect(openSecondary(groups, "/painel", "Grupo inexistente")).toBeNull();
+  });
+  it("opening one closes the other, and clicking the open one closes it", () => {
+    expect(toggleSecondary(null, "Meus clientes")).toBe("Meus clientes");
+    expect(toggleSecondary("Meus clientes", "Provas e documentos")).toBe("Provas e documentos");
+    expect(toggleSecondary("Provas e documentos", "Provas e documentos")).toBeNull();
   });
   it("finds the group of a route, so the tour can open it", () => {
     expect(groupOf(groups, "/painel/evidencias")).toBe("Provas e documentos");
@@ -64,4 +71,3 @@ describe("collapsible menu groups", () => {
     expect(groupOf(groups, "/nao-existe")).toBeNull();
   });
 });
-

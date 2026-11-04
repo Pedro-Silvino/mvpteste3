@@ -13,7 +13,7 @@
       <tr><td>{{ c.nome }}</td><td><span class="chip s-{{ c.status }}">{{ c.rotulo }}</span></td><td class="mean">{{ c.significado }}</td></tr>
       {% endfor %}
     </table>
-    <p class="note">Consultas públicas (DNS, certificado e cabeçalhos da página inicial) em {{ externo.domain }}{% if externo.data %}, feitas em {{ externo.data }}{% endif %}. Não há varredura de portas nem teste de vulnerabilidades.{% if externo.score is not none %} Nota externa: {{ externo.score }}/100 (não altera a nota principal).{% endif %}</p>
+    <p class="note">Consultas públicas (DNS, certificado e cabeçalhos da página inicial) em {{ externo.domain }}{% if externo.data %}, feitas em {{ externo.data }}{% endif %}. Não há varredura de portas nem teste de vulnerabilidades.{% if externo.nota10 is not none %} Nota externa: {{ externo.nota10 }}/10 (não altera a nota principal).{% endif %}</p>
     {% else %}
     <p class="note">A checagem pública do domínio não estava disponível na data da coleta.</p>
     {% endif %}

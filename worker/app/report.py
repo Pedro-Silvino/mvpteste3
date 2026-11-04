@@ -44,6 +44,13 @@ _env = Environment(
 )
 
 
+def score_out_of_10(score: float | int | None) -> str | None:
+    """A checagem pública aparece de 0 a 10 com uma casa decimal (o banco guarda de 0 a 100)."""
+    if score is None:
+        return None
+    return f"{round(score) / 10:.1f}".replace(".", ",")
+
+
 def build_context(empresa: str, results: list[dict], external: dict | None, today: date, completo: bool = False) -> dict:
     """completo=False (plano grátis): só nota, contagem e nota externa. As lacunas, o passo a passo e a lista
     de controles NÃO entram no contexto, então não há como vazarem para o PDF gratuito."""
@@ -86,6 +93,7 @@ def build_context(empresa: str, results: list[dict], external: dict | None, toda
         ctx["externo"] = {
             "domain": external["domain"],
             "score": external.get("score"),
+            "nota10": score_out_of_10(external.get("score")),
             "data": date.fromisoformat(collected).strftime("%d/%m/%Y") if collected else None,
             "checks": [],
         }
