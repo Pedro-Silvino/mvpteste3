@@ -16,6 +16,18 @@ Memória entre conversas. **Entrada nova sempre no topo.** Curto e objetivo.
 
 ---
 
+## 2026-11-04 — Homologação guiada: tutorial, perfil, parceiros, relatório executivo, SOS e menu (migrações aplicadas no `sentinela-mvp`)
+- Feito:
+  - **Painel:** botão Sair e menu de perfil (☰); menu agrupado, com Principal sempre aberto e os outros em acordeão; SOS fixo; tutorial de primeiro acesso com destaque no item, clique para avançar e cartão sempre dentro da tela; aviso de demora quando o relatório trava.
+  - **Home:** duas portas (empresa e corretor/MSP). **Parceiros:** entram ativos no cadastro (D41, sem aprovação manual); começam pelo diagnóstico da própria empresa; grupo "Meus clientes" no menu; fazem a parte do cliente em `/corretor/cliente/novo` (empresa nasce na carteira, cookie `snt_org`, barra "Você está atuando como…"); link de indicação segue o endereço em uso (`lib/app-url.ts`).
+  - **Relatório executivo** em tela cheia (`/executivo`), aberto uma vez após o diagnóstico: riscos, checagem externa explicada (fizemos / encontramos / significa) e pontos a ajustar por área. "Atenção" = exposição média ou alta; checagem pública de **0 a 10** (portal e PDFs).
+  - **SOS:** não é suporte; popup com contador de 5 s e 4 serviços (incidente, treinamento, auditoria, consultoria), tipos com ícones, poucos toques; o worker manda a mensagem completa ao WhatsApp da equipe (`STAFF_WHATSAPP_*`, callmebot ou Z-API) e o e-mail curto.
+- Banco (aplicado no remoto pelo MCP ou SQL Editor): `20261022 features`, `20261026 partners`, `20261030 cat_tprm_core`, `20261031 cat_tprm_wiring`, `20261101 launch_plans` (via `supabase/lancamento-consolidado.sql`), `20261102 partners_auto_active`, `20261103 partner_client_orgs`, `20261104 sos_incident_payload`. NÃO aplicar `20261027 prova_cyber_commercial`. Tipos regenerados.
+- Decisões: D41 a D45.
+- Testes: banco local 66 + 51 + 48 + 41 + 25 + 7; web 192 (lint, typecheck, build ok); worker 210. NÃO verificado: telas no navegador logado, WhatsApp real (falta provedor e número), PDFs com dados reais.
+- Próximo passo: Pedro homologa no navegador (cadastro, diagnóstico, relatório executivo, funil, corretor com cliente, SOS); configurar `STAFF_WHATSAPP_*`; ligar "Leaked password protection" e SMTP próprio no Supabase Auth; depois push ao GitHub (ainda não feito para `5c8c378` em diante).
+- Bloqueios: ok do Pedro para o push; textos jurídicos; histórico remoto: `request_plan` e `partners_auto_active` ficaram com versão diferente da dos arquivos (alinhar com UPDATE em `supabase_migrations.schema_migrations`); tela para cadastrar destinos Slack/Teams e agendador de `/tprm/reassess` seguem pendentes.
+
 ## 2026-11-03 (noite) — Migrações de lançamento aplicadas no `sentinela-mvp`; pronto para homologação
 - Feito: Pedro rodou `supabase/lancamento-consolidado.sql` no SQL Editor (features, partners, cat_tprm_core, cat_tprm_wiring, launch_plans; `request_plan` já tinha sido aplicada antes por mim). `list_migrations` confere; 25 tabelas com RLS; 12 controles carregados; `get_advisors` sem erro (só avisos esperados: funções públicas do fornecedor e do consentimento, RLS com sessão anônima do diagnóstico). Tipos regenerados em `apps/web/lib/database.types.ts`.
 - Testes: banco local 66 + 51 + 48 + 41 + 25; web 132, lint, typecheck e build ok; worker 200.
