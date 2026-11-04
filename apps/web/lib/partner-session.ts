@@ -1,5 +1,7 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { baseUrl } from "./app-url";
 import { parseOverview } from "./partner-data";
 import { createClient } from "./supabase/server";
 
@@ -20,6 +22,6 @@ export const requirePartner = cache(async () => {
   return { supabase, user, overview: parseOverview(data) };
 });
 
-export function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+export async function appUrl(): Promise<string> {
+  return baseUrl(await headers(), process.env.NEXT_PUBLIC_APP_URL, process.env.NODE_ENV === "production");
 }

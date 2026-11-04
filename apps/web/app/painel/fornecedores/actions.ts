@@ -59,5 +59,5 @@ export async function inviteVendor(vendorId: string): Promise<InviteResult> {
     console.error("create_vendor_assessment failed", { code: error?.code, message: error?.message });
     return { ok: false, error: error ? message(error) : "Não foi possível gerar o convite." };
   }
-  return { ok: true, link: inviteLink(appUrl(), data) };
+  return { ok: true, link: inviteLink(await appUrl(), data) };
 }

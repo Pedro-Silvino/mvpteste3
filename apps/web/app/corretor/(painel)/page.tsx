@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CopyButton } from "@/app/_components/copy-button";
+import { openClientCompany } from "@/app/corretor/client-actions";
 import { Card, PageHeader } from "@/app/painel/ui";
 import { formatDateTime } from "@/lib/assessment-data";
 import { partnerLink, STAGE_LABEL } from "@/lib/partner-data";
@@ -17,9 +18,11 @@ const FILTERS = [
 ] as const;
 
 export default async function CorretorHomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { overview } = await requirePartner();
+  const { overview, supabase, user } = await requirePartner();
+  const { data: mine } = await supabase.from("memberships").select("org_id").eq("user_id", user.id);
+  const ownedOrgs = new Set((mine ?? []).map((m) => m.org_id as string));
   const filters = parseFilters(await searchParams);
-  const link = partnerLink(appUrl(), overview.partner.code);
+  const link = partnerLink(await appUrl(), overview.partner.code);
   const message = `Olá! Preparei um diagnóstico gratuito de segurança digital para a sua empresa. Leva uns 15 minutos e mostra como estão os controles que as seguradoras de seguro cibernético costumam perguntar: ${link}`;
 
   const invite = inviteLinks(message);
@@ -36,9 +39,14 @@ export default async function CorretorHomePage({ searchParams }: { searchParams:
       <PageHeader
         title="Meus clientes"
         subtitle="Quem entrou pelo seu link, em que etapa está e se já tem as provas que a seguradora costuma pedir. A lista mostra primeiro quem mais precisa de atenção."
+        action={
+          <Link href="/corretor/cliente/novo" data-tour="partner:novo" className="btn-primary">
+            Diagnóstico para um cliente
+          </Link>
+        }
       />
 
-      <Card>
+      <Card tour="partner:convite">
         <h2 className="text-lg font-bold text-n1">Convidar um novo cliente</h2>
         <p className="mt-1 text-sm text-muted">Cada convite cria uma nova empresa na sua carteira: quem abrir este link faz o diagnóstico gratuito já ligado a você.</p>
         <p className="mt-3 break-all rounded-lg bg-ice/60 p-3 font-mono text-sm text-n1">{link}</p>
@@ -57,7 +65,7 @@ export default async function CorretorHomePage({ searchParams }: { searchParams:
         </p>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-tour="partner:resumo" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Meus clientes", clients.length],
           ["Diagnóstico concluído", done],
@@ -71,7 +79,7 @@ export default async function CorretorHomePage({ searchParams }: { searchParams:
         ))}
       </div>
 
-      <Card>
+      <Card tour="partner:clientes">
         <h2 className="text-lg font-bold text-n1">Clientes ({rows.length})</h2>
         <nav aria-label="Filtro por prontidão" className="mt-3 flex flex-wrap gap-2">
           {FILTERS.map((f) => (
@@ -112,7 +120,13 @@ export default async function CorretorHomePage({ searchParams }: { searchParams:
                       )}
                     </td>
                     <td className="py-3 pr-3">{r ? `${r.essentialsWithEvidence} de ${r.essentialsTotal}` : "—"}</td>
-                    <td className="py-3 text-right">
+                    <td className="space-y-1 py-3 text-right">
+                      {ownedOrgs.has(c.org_id) && (
+                        <form action={openClientCompany}>
+                          <input type="hidden" name="orgId" value={c.org_id} />
+                          <button className="link text-xs">Abrir painel do cliente</button>
+                        </form>
+                      )}
                       {c.shared && (
                         <Link href={`/corretor/cliente/${c.org_id}`} aria-label={`Ver detalhes de ${c.domain ?? "empresa"}`} className="link text-xs">
                           Ver detalhes

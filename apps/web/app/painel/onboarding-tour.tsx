@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TOUR_STEPS, tourStorageKey } from "@/lib/tour";
+import type { TourStep } from "@/lib/tour";
 
 const OPEN_EVENT = "sentinela:open-tour";
 const PAD = 6;
@@ -42,12 +42,14 @@ const CONFETTI = ["#4290AE", "#89D1E2", "#D8EEF5", "#12324A", "#F5B942", "#7BD38
 
 // First-access tour: a spotlight on the menu item being explained. Clicking the highlighted item or "Próximo"
 // moves on. Skipping or finishing is remembered per company in this browser only.
-export function OnboardingTour({ orgId }: { orgId: string }) {
-  const key = tourStorageKey(orgId);
+export function OnboardingTour({ storageKey, steps }: { storageKey: string; steps: readonly TourStep[] }) {
+  const key = storageKey;
+  const TOUR_STEPS = steps;
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [party, setParty] = useState(false);
+  const [clickable, setClickable] = useState(false);
   const primary = useRef<HTMLButtonElement>(null);
   const s = TOUR_STEPS[step];
   const last = step === TOUR_STEPS.length - 1;
@@ -91,6 +93,7 @@ export function OnboardingTour({ orgId }: { orgId: string }) {
     if (!open) return;
     const place = () => {
       const el = s.target ? findTarget(s.target) : null;
+      setClickable(el?.tagName === "A");
       if (!el) return setBox(null);
       const r = el.getBoundingClientRect();
       setBox({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
@@ -108,7 +111,7 @@ export function OnboardingTour({ orgId }: { orgId: string }) {
       e.stopPropagation();
       next();
     };
-    el?.addEventListener("click", onTarget, true);
+    if (el?.tagName === "A") el.addEventListener("click", onTarget, true);
     return () => {
       clearTimeout(t);
       window.removeEventListener("resize", place);
@@ -181,7 +184,8 @@ export function OnboardingTour({ orgId }: { orgId: string }) {
             <p className="mt-2 text-ink">{s.text}</p>
             {box && s.action && (
               <p className="mt-3 rounded-lg bg-ice px-3 py-2 text-sm font-semibold text-n3">
-                👆 {s.action} (ou em Próximo) para continuar
+                👆 {s.action}
+                {clickable ? " (ou em Próximo) para continuar" : ""}
               </p>
             )}
 

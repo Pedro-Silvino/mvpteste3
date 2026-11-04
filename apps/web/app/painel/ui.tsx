@@ -7,8 +7,8 @@ export const CHIP: Record<string, string> = {
   sem_dado: "bg-slate-100 text-slate-600",
 };
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 ${className}`}>{children}</section>;
+export function Card({ children, className = "", tour }: { children: ReactNode; className?: string; tour?: string }) {
+  return <section data-tour={tour} className={`rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 ${className}`}>{children}</section>;
 }
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {

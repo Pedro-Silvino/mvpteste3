@@ -8,8 +8,9 @@ import { TourButton } from "./onboarding-tour";
 
 type Props = {
   label: string;
-  plan: string;
+  subtitle: string;
   anonymous: boolean;
+  links?: readonly { href: string; label: string }[];
   placement: "up" | "down";
   tone: "dark" | "light";
 };
@@ -17,7 +18,7 @@ type Props = {
 const ITEM = "flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-n1 hover:bg-ice";
 
 // Profile menu: avatar + hamburger. Holds the account actions so the sidebar stays clean.
-export function ProfileMenu({ label, plan, anonymous, placement, tone }: Props) {
+export function ProfileMenu({ label, subtitle, anonymous, placement, tone, links = PROFILE_LINKS }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -69,7 +70,7 @@ export function ProfileMenu({ label, plan, anonymous, placement, tone }: Props) 
         >
           <div className="px-3 py-2">
             <p className="truncate text-sm font-bold">{label}</p>
-            <p className="text-xs text-muted">Plano {plan}</p>
+            <p className="text-xs text-muted">{subtitle}</p>
           </div>
           <div className="my-1 h-px bg-line" />
 
@@ -82,7 +83,7 @@ export function ProfileMenu({ label, plan, anonymous, placement, tone }: Props) 
             </>
           )}
 
-          {PROFILE_LINKS.map((l) => (
+          {links.map((l) => (
             <Link key={l.href} href={l.href} role="menuitem" onClick={() => setOpen(false)} className={ITEM}>
               {l.label}
             </Link>

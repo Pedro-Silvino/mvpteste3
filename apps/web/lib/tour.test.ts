@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TOUR_STEPS, tourStorageKey } from "./tour";
+import { PARTNER_TOUR_STEPS, partnerTourStorageKey, TOUR_STEPS, tourStorageKey } from "./tour";
 
 describe("tour", () => {
   it("has a short list of steps with title and text", () => {
@@ -22,5 +22,18 @@ describe("tour", () => {
   it("remembers the choice per company", () => {
     expect(tourStorageKey("abc")).toBe("sentinela:tour:v1:abc");
     expect(tourStorageKey("abc")).not.toBe(tourStorageKey("def"));
+  });
+
+  it("has a broker tour that highlights only spots of the broker panel", () => {
+    expect(PARTNER_TOUR_STEPS.length).toBeGreaterThanOrEqual(4);
+    for (const s of PARTNER_TOUR_STEPS) if (s.target) expect(s.target).toMatch(/^partner:(convite|novo|resumo|clientes)$/);
+    expect(PARTNER_TOUR_STEPS.some((s) => s.target === "partner:novo")).toBe(true);
+  });
+  it("keeps the broker tour free of forbidden words and keyed per broker", () => {
+    const all = PARTNER_TOUR_STEPS.map((s) => `${s.title} ${s.text}`).join(" ").toLowerCase();
+    for (const bad of ["empresa segura", "100% seguro", "risco zero", "certificad", "blindagem", "garantia de aceitação", "desconto no seguro"]) {
+      expect(all).not.toContain(bad);
+    }
+    expect(partnerTourStorageKey("abc-123")).not.toBe(tourStorageKey("abc-123"));
   });
 });

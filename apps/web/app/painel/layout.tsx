@@ -1,7 +1,11 @@
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/auth/actions";
+import { leaveClientCompany } from "@/app/corretor/client-actions";
+import { ORG_COOKIE } from "@/lib/org";
 import { getPainel } from "@/lib/painel-data";
 import { planName } from "@/lib/plans";
+import { TOUR_STEPS, tourStorageKey } from "@/lib/tour";
 import { ProcessingScreen } from "../_components/processing-screen";
 import { AutoRefresh } from "../resultado/auto-refresh";
 import { retryAssessment } from "./actions";
@@ -52,9 +56,11 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   }
 
   const label = p.org.domain ?? p.org.name;
+  // A broker working on a client company (chosen from the broker panel) sees a bar to go back.
+  const actingAsClient = !!p.org.partner_id && (await cookies()).get(ORG_COOKIE)?.value === p.org.id;
   return (
     <div className="flex flex-1 bg-surface lg:min-h-screen">
-      <OnboardingTour orgId={p.org.id} />
+      <OnboardingTour storageKey={tourStorageKey(p.org.id)} steps={TOUR_STEPS} />
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-n1 p-5 text-white lg:flex">
         <div>
           <p className="font-display text-lg font-extrabold tracking-wide">SENTINELA</p>
@@ -63,7 +69,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
         <SidebarNav variant="side" plan={p.org.plan} />
         <div className="space-y-3 pt-4">
           <SosLink />
-          <ProfileMenu label={label} plan={planName(p.org.plan)} anonymous={p.user.anonymous} placement="up" tone="dark" />
+          <ProfileMenu label={label} subtitle={`Plano ${planName(p.org.plan)}`} anonymous={p.user.anonymous} placement="up" tone="dark" />
         </div>
       </aside>
 
@@ -74,12 +80,22 @@ export default async function PainelLayout({ children }: { children: ReactNode }
               <p className="font-display text-base font-extrabold tracking-wide text-n1">SENTINELA</p>
               <p className="max-w-[12rem] truncate text-xs text-muted">{label}</p>
             </div>
-            <ProfileMenu label={label} plan={planName(p.org.plan)} anonymous={p.user.anonymous} placement="down" tone="light" />
+            <ProfileMenu label={label} subtitle={`Plano ${planName(p.org.plan)}`} anonymous={p.user.anonymous} placement="down" tone="light" />
           </div>
           <SidebarNav variant="top" plan={p.org.plan} />
         </header>
 
         <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+          {actingAsClient && (
+            <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-n1 px-4 py-3 text-sm text-white">
+              <p>
+                Você está atuando como <b>{label}</b> (cliente da sua carteira).
+              </p>
+              <form action={leaveClientCompany}>
+                <button className="rounded-lg bg-sky px-4 py-2 font-semibold text-n1 hover:bg-ice">Voltar ao painel do corretor</button>
+              </form>
+            </div>
+          )}
           {p.user.anonymous && (
             <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               Este painel está só neste navegador.{" "}
