@@ -1,62 +1,138 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
-import { processingState } from "@/lib/processing";
+import {
+  CHECKS,
+  PHASES,
+  TIMELINE_MS,
+  TIPS,
+  checksDoneAt,
+  currentPhaseAt,
+  processingState,
+  progressAt,
+  tipIndexAt,
+} from "@/lib/processing";
 
-const STEPS = [
-  "Conferindo o e-mail do domínio",
-  "Verificando o certificado e o site",
-  "Calculando a sua nota",
-  "Montando o seu relatório",
-];
+const TICK_MS = 100;
+const READY_HOLD_MS = 1_000; // "Relatório pronto" stays on screen this long before the dashboard opens
 
-// Waiting screen while the worker builds the report. The ticking steps are visual feedback (the worker does
-// not report partial progress); the last one keeps pulsing until the page is refreshed with the real result.
-export function ProcessingScreen({ title = "Montando o seu relatório…" }: { title?: string }) {
-  const [done, setDone] = useState(0);
+// Waiting screen while the worker builds the report. The timeline is illustrative (the worker does not report partial
+// progress): it shows the real kinds of checks, never a result. The bar holds at 95% until the report really exists.
+export function ProcessingScreen({
+  title = "Montando o seu relatório…",
+  reportReady = false,
+  onFinished,
+}: {
+  title?: string;
+  reportReady?: boolean;
+  onFinished?: () => void;
+}) {
   const [elapsed, setElapsed] = useState(0);
+  const finishedRef = useRef(false);
+  const onFinishedRef = useRef(onFinished);
+
   useEffect(() => {
-    const t = setInterval(() => setDone((d) => Math.min(d + 1, STEPS.length - 1)), 1100);
+    onFinishedRef.current = onFinished;
+  }, [onFinished]);
+
+  useEffect(() => {
     const started = Date.now();
-    const clock = setInterval(() => setElapsed(Date.now() - started), 1000);
-    return () => {
-      clearInterval(t);
-      clearInterval(clock);
-    };
+    const clock = setInterval(() => setElapsed(Date.now() - started), TICK_MS);
+    return () => clearInterval(clock);
   }, []);
+
+  const animationOver = elapsed >= TIMELINE_MS;
+  const allDone = animationOver && reportReady;
+
+  useEffect(() => {
+    if (!allDone || finishedRef.current) return;
+    finishedRef.current = true;
+    const t = setTimeout(() => onFinishedRef.current?.(), READY_HOLD_MS);
+    return () => clearTimeout(t);
+  }, [allDone]);
+
+  const done = checksDoneAt(elapsed);
+  const phaseId = currentPhaseAt(elapsed);
+  const phaseIndex = PHASES.findIndex((p) => p.id === phaseId);
+  const phase = PHASES[phaseIndex];
+  const progress = progressAt(elapsed, reportReady);
   const state = processingState(elapsed);
+  const phaseChecks = CHECKS.map((c, i) => ({ ...c, i })).filter((c) => c.phase === phaseId);
 
   return (
-    <div className="w-full max-w-xl rounded-3xl bg-white p-8 shadow-lg shadow-n3/10 sm:p-10">
-      <div className="relative mx-auto grid h-24 w-24 place-items-center" aria-hidden>
-        <span className="absolute inset-0 animate-ping rounded-full bg-sky/40" />
-        <span className="absolute inset-2 rounded-full border-4 border-ice border-t-teal motion-safe:animate-spin" />
+    <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-lg shadow-n3/10 sm:p-9">
+      <div className="relative mx-auto grid h-20 w-20 place-items-center" aria-hidden>
+        <span className={`absolute inset-0 rounded-full bg-sky/40 ${allDone ? "" : "motion-safe:animate-ping"}`} />
+        <span className={`absolute inset-2 rounded-full border-4 border-ice ${allDone ? "border-teal" : "border-t-teal motion-safe:animate-spin"}`} />
         <svg viewBox="0 0 24 24" className="relative h-8 w-8 text-n3" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" strokeLinejoin="round" />
           <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
-      <h1 className="mt-6 text-center text-2xl font-bold text-n1">{title}</h1>
-      <p className="mt-1 text-center text-sm text-muted">Leva poucos segundos. A página atualiza sozinha.</p>
 
-      <ol className="mt-7 space-y-3" aria-live="polite">
-        {STEPS.map((s, i) => {
-          const state = i < done ? "done" : i === done ? "active" : "todo";
+      <h1 className="mt-5 text-center text-2xl font-bold text-n1">{allDone ? "Relatório pronto" : title}</h1>
+
+      <div aria-live="polite" className="mt-1 text-center">
+        <p className="text-sm font-semibold text-teal-strong">{phase.title}</p>
+        <p className="text-sm text-muted">{phase.subtitle}</p>
+      </div>
+
+      <div
+        role="progressbar"
+        aria-label="Progresso da geração do relatório"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress}
+        className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-ice"
+      >
+        <div className="h-full rounded-full bg-teal-strong transition-[width] duration-300 ease-out" style={{ width: `${progress}%` }} />
+      </div>
+      <p className="mt-1.5 text-center text-xs text-muted">
+        Verificações: {Math.min(done, CHECKS.length)} de {CHECKS.length}
+      </p>
+
+      <ol className="mt-5 flex flex-wrap items-center justify-center gap-2" aria-label="Etapas">
+        {PHASES.map((p, i) => (
+          <li
+            key={p.id}
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-500 ${
+              i < phaseIndex || allDone ? "bg-teal-strong text-white" : i === phaseIndex ? "bg-ice text-teal-strong ring-2 ring-teal/40" : "bg-line text-muted"
+            }`}
+          >
+            {i < phaseIndex || allDone ? "✓ " : ""}
+            {p.title}
+          </li>
+        ))}
+      </ol>
+
+      <ul className="mt-5 space-y-3">
+        {phaseChecks.map((c) => {
+          const s = c.i < done ? "done" : c.i === Math.min(done, CHECKS.length - 1) && !animationOver ? "active" : animationOver && c.i === CHECKS.length - 1 && !reportReady ? "active" : c.i < done ? "done" : "todo";
           return (
-            <li key={s} className={`flex items-center gap-3 text-sm transition-opacity duration-500 ${state === "todo" ? "opacity-40" : "opacity-100"}`}>
+            <li key={c.label} className={`flex items-start gap-3 text-sm transition-opacity duration-500 ${s === "todo" ? "opacity-40" : "opacity-100"}`}>
               <span
-                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold transition-colors duration-500 ${
-                  state === "done" ? "bg-teal-strong text-white" : state === "active" ? "bg-ice text-teal-strong motion-safe:animate-pulse" : "bg-line text-muted"
+                aria-hidden
+                className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold transition-colors duration-500 ${
+                  s === "done" ? "bg-teal-strong text-white" : s === "active" ? "bg-ice text-teal-strong motion-safe:animate-pulse" : "bg-line text-muted"
                 }`}
               >
-                {state === "done" ? "✓" : i + 1}
+                {s === "done" ? "✓" : "•"}
               </span>
-              <span className={state === "active" ? "font-semibold text-n1" : "text-ink"}>{s}</span>
+              <span>
+                <span className={s === "active" ? "font-semibold text-n1" : "text-ink"}>{c.label}</span>
+                {s !== "todo" && <span className="mt-0.5 block text-xs text-muted">{c.why}</span>}
+              </span>
             </li>
           );
         })}
-      </ol>
+      </ul>
+
+      {animationOver && !reportReady && <p className="mt-4 text-center text-sm text-muted">Finalizando os últimos detalhes…</p>}
+
+      <p key={tipIndexAt(elapsed)} className="mt-6 rounded-xl bg-ice/60 px-4 py-3 text-center text-sm text-n3 motion-safe:animate-[rise_0.5s_ease-out]">
+        {TIPS[tipIndexAt(elapsed)]}
+      </p>
 
       {state !== "normal" && (
         <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">

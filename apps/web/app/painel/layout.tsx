@@ -6,8 +6,7 @@ import { ORG_COOKIE } from "@/lib/org";
 import { getPainel } from "@/lib/painel-data";
 import { planName } from "@/lib/plans";
 import { TOUR_STEPS, tourStorageKey } from "@/lib/tour";
-import { ProcessingScreen } from "../_components/processing-screen";
-import { AutoRefresh } from "../resultado/auto-refresh";
+import { ProcessingGate } from "../_components/processing-gate";
 import { retryAssessment } from "./actions";
 import { FirstReportRedirect } from "./first-report-redirect";
 import { OnboardingTour } from "./onboarding-tour";
@@ -19,40 +18,39 @@ export const metadata = { title: "Painel — Sentinela", robots: { index: false,
 export default async function PainelLayout({ children }: { children: ReactNode }) {
   const p = await getPainel();
 
-  // Right after the questionnaire the report is still being built: show the animation and refresh until ready.
+  // Right after the questionnaire the report is still being built: the gate shows the animation, refreshes until the
+  // report exists and lets the animation finish before opening the dashboard.
+  const failedUi = (
+    <div className="w-full max-w-xl rounded-3xl bg-white p-8 text-center shadow-lg shadow-n3/10">
+      <h1 className="text-2xl font-bold text-n1">Não conseguimos gerar o relatório</h1>
+      <p className="mt-2 text-muted">As suas respostas estão salvas. Peça de novo; costuma resolver em segundos.</p>
+      <form action={retryAssessment} className="mt-6">
+        <input type="hidden" name="assessmentId" value={p.assessment.id} />
+        <button className="btn-primary px-6">Tentar de novo</button>
+      </form>
+      <p className="mt-4 text-sm text-muted">
+        Se continuar, fale com a equipe DataDops e informe o domínio{" "}
+        <b className="text-n1">{p.org.domain ?? p.org.name}</b>.
+      </p>
+      <form action={signOut} className="mt-4">
+        <button className="link text-sm">Sair desta conta</button>
+      </form>
+      {p.user.anonymous && (
+        <p className="mt-4 text-sm text-muted">
+          Para não perder o acesso,{" "}
+          <a href="/conta" className="link">
+            salve a sua conta com e-mail e senha
+          </a>
+          .
+        </p>
+      )}
+    </div>
+  );
   if (!p.ready) {
     return (
-      <main id="conteudo" className="flex flex-1 items-center justify-center bg-surface px-4 py-12">
-        {!p.failed && <AutoRefresh everyMs={1500} />}
-        {p.failed ? (
-          <div className="w-full max-w-xl rounded-3xl bg-white p-8 text-center shadow-lg shadow-n3/10">
-            <h1 className="text-2xl font-bold text-n1">Não conseguimos gerar o relatório</h1>
-            <p className="mt-2 text-muted">As suas respostas estão salvas. Peça de novo; costuma resolver em segundos.</p>
-            <form action={retryAssessment} className="mt-6">
-              <input type="hidden" name="assessmentId" value={p.assessment.id} />
-              <button className="btn-primary px-6">Tentar de novo</button>
-            </form>
-            <p className="mt-4 text-sm text-muted">
-              Se continuar, fale com a equipe DataDops e informe o domínio{" "}
-              <b className="text-n1">{p.org.domain ?? p.org.name}</b>.
-            </p>
-            <form action={signOut} className="mt-4">
-              <button className="link text-sm">Sair desta conta</button>
-            </form>
-            {p.user.anonymous && (
-              <p className="mt-4 text-sm text-muted">
-                Para não perder o acesso,{" "}
-                <a href="/conta" className="link">
-                  salve a sua conta com e-mail e senha
-                </a>
-                .
-              </p>
-            )}
-          </div>
-        ) : (
-          <ProcessingScreen />
-        )}
-      </main>
+      <ProcessingGate ready={false} failed={p.failed} failedUi={failedUi}>
+        {null}
+      </ProcessingGate>
     );
   }
 
@@ -60,6 +58,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   // A broker working on a client company (chosen from the broker panel) sees a bar to go back.
   const actingAsClient = !!p.org.partner_id && (await cookies()).get(ORG_COOKIE)?.value === p.org.id;
   return (
+    <ProcessingGate ready failed={false} failedUi={null}>
     <div className="flex flex-1 bg-surface lg:min-h-screen">
       <FirstReportRedirect orgId={p.org.id} />
       <OnboardingTour storageKey={tourStorageKey(p.org.id)} steps={TOUR_STEPS} />
@@ -115,5 +114,6 @@ export default async function PainelLayout({ children }: { children: ReactNode }
         </main>
       </div>
     </div>
+    </ProcessingGate>
   );
 }
