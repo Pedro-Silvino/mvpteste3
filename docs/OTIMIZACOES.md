@@ -6,7 +6,7 @@ Escala usada: **Prioridade** alta/média/baixa · **Esforço** P (até meio dia)
 
 ---
 
-## Estado da implementação (atualizado em 2026-11-09)
+## Estado da implementação (reconferido em 2026-11-09, depois dos commits)
 
 Tudo que dava para fazer sem o remoto, sem conta externa e sem decisão de produto **foi implementado com teste primeiro e commitado na branch** (nada enviado ao GitHub, nenhuma migração aplicada no `sentinela-mvp`).
 
@@ -35,6 +35,23 @@ Tudo que dava para fazer sem o remoto, sem conta externa e sem decisão de produ
 | F2 fila paralela | **Feito** (threads + semáforo de PDF + `claim_next_job`) | `test_queue_concurrency.py` e `07_queue_test.sql`: **12 sessões disputando 40 jobs entregaram 40 distintos** |
 | F3 limite e agendador no banco | **Feito** (`rate_limit_hit`, `schedule_monthly`, `pg_cron` guardado) | `08_rate_limit_monthly_test.sql`: **12 sessões x 5 chamadas com limite 30 liberaram exatamente 30**; **6 sessões simultâneas criaram 1 verificação mensal** |
 | F4 Turnstile | **Feito e desligado** (liga com `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) | `turnstile.test.ts`, `comecar-captcha.test.ts`, `turnstile-wiring.test.ts` |
+| UX tela de geração do relatório | **Feito** (4 fases, 13 verificações explicadas, barra que segura em 95%, dicas; o painel só abre com o relatório pronto e a animação concluída) | `processing.test.ts`, `processing-screen.test.ts` (lógica de tempo e primeiro quadro). **Animação no navegador: não verificada** |
+| UX aba de planos com preço e contratação | **Feito no código** (preço do banco, mensal/anual, faixa de funcionários, "Contratar agora"); **depende da migração `...000400` no remoto** | `pricing.test.ts`, `plan-cards.test.ts`, `subscribe-action.test.ts` e 36 testes SQL. Sem a migração a tela cai para "Proposta sob medida" |
+
+**Verificado agora (números medidos nesta rodada, na árvore de trabalho, sem alterar código):**
+- Web: **43 arquivos e 296 testes passando**, `typecheck` e `lint` sem avisos. O `build` de produção passou na última mudança de código (aba de planos); **não foi rodado de novo** nesta rodada de documentação.
+- Worker: **239 testes passando**.
+- Banco local (Postgres 17 local, sem Docker): **308 testes SQL nomeados passando** (66 + 51 + 48 + 41 + 25 + 7 + 9 + 25 + 36), **0 falhas**, mais **3 verificações de concorrência** reais: 12 sessões disputando 40 jobs entregaram 40 distintos; o limite de 30 liberou exatamente 30 de 60 chamadas; 6 sessões simultâneas criaram 1 verificação mensal.
+- Git: branch `release/prova-cyber-v1`, 9 commits desta rodada acima de `806acb1`, **nenhum enviado ao GitHub** (o último commit conhecido no remoto é de 26/10).
+
+**NÃO verificado (sem ambiente ou sem a ação do Pedro):**
+- As migrações `20261109*` **não estão aplicadas no remoto**: nada do que depende delas foi provado lá (fila por RPC, limite no banco, índices, preços e contratação).
+- O ramo `cron.schedule` da migração `...000300` (o Postgres local não tem `pg_cron`).
+- O widget do Turnstile no navegador e o captcha ligado no Supabase Auth.
+- A tela de geração animada rodando no navegador, e a contratação de ponta a ponta.
+- O ganho real de vazão com 2 ou 3 threads e Chromium de verdade (os testes usam bancos e PDFs falsos para provar a lógica); a meta de 600 a 800 diagnósticos por hora segue como hipótese.
+- `TRUSTED_PROXY_COUNT` com proxies reais; a imagem Docker do worker (nunca construída).
+- O foco dos diálogos (tutorial e SOS) no navegador logado e em celular real (Safari e Android).
 
 **O que só você pode fazer para ligar:** (1) aplicar as 4 migrações `20261109*` (mostro o SQL antes); (2) depois ligar `WORKER_CLAIM_RPC=1`, `RATE_LIMIT_BACKEND=db` e `SCHEDULER_IN_WORKER=0`; (3) criar o site Turnstile, ligar o captcha no Auth e preencher a chave pública (ordem em `DEPLOY.md`); (4) ligar "Leaked password protection"; (5) decidir F1 e E2.
 
@@ -136,7 +153,7 @@ Escopo: 35 commits, 242 arquivos, +13.150 / −745 (138 em `apps/web`, 20 em `wo
 | E2 | **SOS envia a mensagem completa (com respostas do questionário) a um gateway de terceiros** (CallMeBot ou Z-API). Esse fornecedor passa a tratar dado da empresa sem contrato de operador (LGPD art. 39) e vai contra o CLAUDE.md §4.4 (minimizar dados). Alternativa: mandar só "SOS de <domínio>, chamado 1ab12…, abra /staff" e deixar o detalhe dentro do portal autenticado. É decisão sua (D4x). | Média | P | Baixo | pytest: o texto enviado ao provedor não contém respostas nem dado pessoal; contém o link e o código do chamado. |
 | E3 | Limitadores em memória (ingest, fornecedor): somem a cada deploy e dividem errado com 2 instâncias. Resolvido pelo item F3. | Média | M | Médio | Ver F3. |
 | E4 | **`20261027_prova_cyber_commercial.sql`** e as 5 mudanças em `base12.json`/`questionnaire.ts` estão **sem commit** na branch. A migração tem preço e usa o plano antigo: manter fora do lançamento. | Média | P | Baixo | `base12-sync.test.ts` (já escrito) passando antes de qualquer commit. |
-| E5 | `.claude/skills/` agora tem 18 pastas novas de terceiros, sem commit. Revisar antes de commitar (principalmente `webapp-testing/scripts/with_server.py`). | Baixa | P | Baixo | `git diff --stat` revisado por você. |
+| E5 | `.claude/skills/` agora tem 17 pastas novas de terceiros, sem commit. Revisar antes de commitar (principalmente `webapp-testing/scripts/with_server.py`). | Baixa | P | Baixo | `git diff --stat` revisado por você. |
 
 **Checklist para auditar os workflows do GitHub Actions antes de criá-los** (baseado nos 9 vetores do `agentic-actions-auditor` e em prática geral):
 1. `permissions: contents: read` no topo; ampliar só por job e só o necessário. Nunca `write-all`.

@@ -16,6 +16,29 @@ Memória entre conversas. **Entrada nova sempre no topo.** Curto e objetivo.
 
 ---
 
+## 2026-11-09 (registro final) — Estado atual, decisões de produto D49+ e plano da próxima fase (só documentação)
+- Feito: nenhum código, migração ou configuração foi alterado nesta entrada. Foram registrados em `docs/`: as decisões de produto tomadas fora do repositório (**D49 a D58**: perfis de destino, duas saídas da análise de cliente, limites por plano, teste grátis de 3 meses, cliente monitorado, preços e comissões do canal, biblioteca de referência, fontes, escopo do scan e perguntas da Kovr; a **D48 já existia** e trata dos preços dos planos), o plano `docs/PLANO-PROXIMA-FASE.md` (E0 a E5 e as 10 decisões que dependem do Pedro), as tarefas E0 a E5 no `TAREFAS.md` e o estado de cada otimização no `OTIMIZACOES.md`.
+- **Verificado (medido nesta rodada):**
+  - Web: 43 arquivos e **296 testes** passando; `typecheck` e `lint` sem avisos. Worker: **239 testes**.
+  - Banco local: **308 testes SQL nomeados** (66 + 51 + 48 + 41 + 25 + 7 + 9 + 25 + 36) e **3 verificações de concorrência** (12 sessões x 40 jobs = 40 distintos; limite de 30 liberou exatamente 30 de 60; 6 sessões criaram 1 verificação mensal), **0 falhas**.
+  - Git: branch `release/prova-cyber-v1`; **9 commits** da rodada de otimizações acima de `806acb1`, **nenhum enviado ao GitHub** (o último commit conhecido no remoto é de 26/10). Fora de commit, de propósito: `base12.json` (web, worker e docs), `questionnaire.ts` e seu teste, `base12-sync.test.ts`, `MAPEAMENTO-PROVA-CYBER.md`, a migração `20261027` e **17 pastas novas** de skills em `.claude/skills/` (antes eu escrevi 18: a conta incluía a `proxima-issue`, que já era do projeto).
+  - **Teste ponta a ponta de 04/11** (navegador, 375 px, dados fictícios no `sentinela-mvp`, já apagados): passaram o cadastro anônimo, as 17 perguntas, o relatório executivo, o PDF grátis (~350 kB), a criação de conta, as 14 rotas do painel, o `/staff` devolvendo 404 para cliente, a troca de plano pela equipe (com `plan.set` na auditoria) e a abertura de 5 telas pagas; o scan público leu as 6 verificações com um domínio real. Carga de 10 a 200 conexões só no web e em `/health`: gargalo real no worker (~13 s por diagnóstico, ~270 por hora).
+  - Otimizações de 09/11 (painel em paralelo, skip link e acessibilidade, fila paralela, IP atrás de proxies, limite e agendador no banco, Turnstile desligado, tela de geração animada, aba de planos com preço) commitadas **com teste primeiro**. As páginas públicas foram conferidas ao vivo (skip link em todas, sem scroll horizontal).
+- **NÃO verificado (ainda não provado):**
+  - **Migrações `20261109*` (5 arquivos) NÃO aplicadas no remoto**: nada que dependa delas foi provado lá, inclusive a contratação de ponta a ponta.
+  - Coletor Windows com **envio real** e em **Windows 10** (só rodou `-DryRun` no Windows 11); coleta do **Maester** (M365) dentro do coletor.
+  - **Dossiê de ciberseguro e PDF completo** com dados reais (o teste de 04/11 abriu as telas pagas, mas não gerou nem conferiu esses arquivos).
+  - **SOS real**: WhatsApp da equipe e e-mail (provedor e número não configurados; o teste de 04/11 não disparou mensagem).
+  - **Turnstile no navegador** e o captcha ligado no Supabase Auth.
+  - **`pg_cron`**: o ramo `cron.schedule` não rodou (o Postgres local não tem a extensão).
+  - **Ganho de vazão** com 2 ou 3 threads e Chromium de verdade (a lógica foi provada com bancos e PDFs falsos); `TRUSTED_PROXY_COUNT` com proxies reais; imagem Docker do worker (nunca construída).
+  - A tela de geração animada e o foco dos diálogos no navegador logado e em celular real.
+- Arquivos: `docs/{HISTORICO,DECISOES,TAREFAS,OTIMIZACOES,PLANO-PROXIMA-FASE}.md`.
+- Decisões: D49 a D58. Pendências dentro delas: se o teste grátis renova a cada 3 meses (D52, configurável; padrão provisório de não renovar), mês calendário ou janela de 30 dias (D51), lista das 5 perguntas da Kovr (D58) e parecer sobre as regras da SUSEP (D54). As fontes da D56 foram informadas pelo Pedro e **não conferi o conteúdo oficial**.
+- Testes: ver "Verificado" acima. Nenhum teste novo nesta entrada (só documentação).
+- Próximo passo: o Pedro decide os itens da tabela de `PLANO-PROXIMA-FASE.md` (PDF por impressão, SOS curto, Turnstile, staging, onde rodar o worker, migrações, textos jurídicos, renovação do teste grátis, e-mail verificado, perguntas da Kovr); com o ok, aplicar as migrações `20261109*` uma por vez e então começar a **E0**.
+- Bloqueios: ok do Pedro para aplicar migrações no remoto e para o push; textos jurídicos finais; confirmação de renovação do teste grátis; lista das 5 perguntas da Kovr.
+
 ## 2026-11-09 (fim) — RESUMO PARA ABRIR OUTRO CHAT: onde estamos, o que ficou pendente e como retomar
 - **Onde estamos:** MVP completo e homologado no ambiente de teste (`sentinela-mvp`). Nesta rodada: teste ponta a ponta e de capacidade (04/11), auditoria de front, banco, segurança e escala, e implementação das otimizações, da tela de geração animada e da aba de planos com preços e contratação imediata. **Nada está publicado, não há cobrança, nada foi enviado ao GitHub.**
 - **Branch:** `release/prova-cyber-v1` (a base local é `master`; o CLAUDE.md fala em `main`). Commits da rodada, do mais novo ao mais antigo: `2eeb936` planos com preço e contratação, `adfed7f` tela de geração animada, `bc92aad` docs da auditoria, `bb9ac43` Turnstile e foco, `a6c5f17` limite e agendador no banco, `6b0d3cc` fila `claim_next_job` e índices, `dd8937f` fila paralela e IP atrás de proxies, `83fe959` painel em paralelo e acessibilidade.

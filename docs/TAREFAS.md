@@ -111,6 +111,49 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
 
 ---
 
+## Próxima fase: canal e crescimento (E0 a E5)
+> Plano completo em `docs/PLANO-PROXIMA-FASE.md`; decisões D49 a D58 em `docs/DECISOES.md`. Cada tarefa só está pronta com teste, registro no HISTORICO e, se tiver migração, o "ok" do Pedro antes de aplicar.
+
+- [ ] **E0 Biblioteca de referência** (D55, D56)
+  - `docs/referencias/` com INDEX, uma pasta por fonte, licença por fonte e `mapeamento.csv`; gerador de documentos sem fonte escreve "não está na biblioteca".
+  - Ordem: Plano de incidente, Política, Designação. Termos, Privacidade e DPA só no pago, após revisão jurídica.
+  - Aceite: pytest confere que cada linha do CSV aponta para arquivo e localizador existentes, que nenhuma citação dos modelos fica sem fonte e que nada marcado "só identificadores" traz texto copiado.
+  - `[!]` depende do Pedro: autorizar a coleta dos textos oficiais e enviar a lista das 5 perguntas da Kovr.
+- [ ] **E1 Perfis e páginas por destino** (D49)
+  - Arquivo de perfis (empresa direta, cliente de corretor, corretor, MSP) validado por Zod; página e textos por destino; padrão seguro = versão atual.
+  - Aceite: perfil inválido devolve a página de hoje; perguntas e nota idênticas em todos os perfis; sem palavra proibida (§5); heurística de acessibilidade verde.
+  - `[!]` depende do Pedro: aprovar os textos de cada destino.
+- [ ] **E2 Limites e análise de cliente** (D50, D51, D52)
+  - Limites por plano no banco (Grátis 1/1; Simples 10 por mês e 10; Médio 50 e 50; PRO sob consulta), contagem idempotente por cliente e mês; análise preenchida pelo parceiro ou por link; relatório do cliente (marca do parceiro) e ficha interna; teste grátis de 3 meses preso a CNPJ + e-mail verificado, com prazo e renovação configuráveis.
+  - Aceite: testes SQL de limite, idempotência, concorrência e RLS (cliente nunca lê a ficha interna); token de link só com hash, com validade e revogação.
+  - `[!]` depende do Pedro: aprovar o SQL; confirmar se o teste grátis renova; ligar confirmação de e-mail e coletar CNPJ (mexe em autenticação); mês calendário ou 30 dias.
+- [ ] **E3 Cliente monitorado e relatório mensal** (D53)
+  - Cota Simples 5 e Médio 25 (extra R$ 39 só registrado); relatório mensal automático; alerta só quando algo muda; autorização do cliente registrada; e-mail com opção de parar; teste grátis não vira monitoramento.
+  - Aceite: sem autorização não monitora; acima da cota registra o extra; sem mudança não alerta; link de parar interrompe; só consultas públicas.
+  - `[!]` depende do Pedro: e-mail transacional configurado e texto da autorização revisado pelo jurídico.
+- [ ] **E4 Kit de venda e extrato de indicações** (D54, D57, D58)
+  - Kit por perfil com escopo honesto das 6 verificações; topo do dossiê com as 5 perguntas da Kovr; extrato de indicações em CSV para pagar a comissão sobre serviços (~20%) à mão. Nada de comissão de apólice.
+  - Aceite: CSV confere centavo a centavo; parceiro só vê os próprios indicados; texto sem palavra proibida nem "varredura completa".
+  - `[!]` depende do Pedro: lista das 5 perguntas, tabela de atacado (55% a 65%), percentual de comissão e parecer do advogado sobre a SUSEP.
+- [ ] **E5 Medição por origem**
+  - Origem (parceiro, perfil, campanha) e funil agregado em `/staff`, sem dado pessoal.
+  - Aceite: nenhuma linha guarda e-mail, IP ou nome; origem desconhecida vira "direto"; só a equipe lê.
+  - `[!]` depende do Pedro: definir origens e eventos; decidir sobre aviso de cookies.
+
+## Pendências que dependem do Pedro (não dá para avançar sem uma decisão ou uma conta)
+- [!] PDF por impressão do navegador no plano grátis (cópia para leitura, sem hash): aceitar ou não.
+- [!] SOS curto no WhatsApp (só aviso e link do portal): aceitar ou não.
+- [!] Turnstile: criar o site na Cloudflare e ligar o captcha no Supabase Auth, nessa ordem (`DEPLOY.md`).
+- [!] Staging: Docker local ou projeto Supabase separado.
+- [!] Onde rodar o worker (Railway ou Fly) e com quantos GB.
+- [!] Aprovar e aplicar as migrações `20261109*` (5 arquivos) no remoto, uma por vez, e regenerar os tipos.
+- [!] Textos jurídicos finais (Termos, Privacidade, DPA, contratação, autorização de monitoramento).
+- [!] O teste grátis renova a cada 3 meses? (D52)
+- [!] Lista das 5 perguntas da Kovr e parecer da SUSEP.
+- [!] Política comercial: cancelamento, reembolso, fidelidade, preço do PRO e da auditoria.
+
+---
+
 ## Dívidas (recomendações médias/baixas do auditor-seguranca)
 > Preenchido pela skill `/proxima-issue` quando o auditor aprova uma tarefa mas aponta melhorias não bloqueantes.
 - 
