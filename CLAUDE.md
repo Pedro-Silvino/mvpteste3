@@ -102,6 +102,7 @@ O portal e os relatórios são lidos por clientes, corretores e seguradoras.
 - Rodapé de todo relatório: *"Retrato do ambiente na data da coleta. Não substitui análise jurídica nem garante aceitação ou indenização por seguradora. As declarações feitas à seguradora são de responsabilidade da empresa."*
 - DataDops **não é corretora nem seguradora**.
 - Grupo ProHD: "laboratório próprio", "no mercado desde 1999". **Nunca** citar credenciamento ou aceitação por tribunais. **Nunca** oferecer recuperação de celular.
+- **Citação jurídica ou de conformidade só do que está em `docs/referencias/`** (ver `INDEX.md`). Formato: `fonte: <ID>, <localizador>`. Se não estiver na biblioteca, escrever **"não está na biblioteca"**; nunca citar de memória, nem prazo, artigo ou número de item. Nos modelos use `{{ cite('REF-...', 'localizador') }}` (`worker/app/references.py`).
 - **Não exibir preços** no portal enquanto `docs/DECISOES.md` não definir. Usar "Proposta sob medida".
 
 ---

@@ -1,0 +1,45 @@
+controle,fonte_id,localizador,documento,status,nota
+C01,REF-CIS-V8-IG1,17.1,designacao,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C01,REF-LGPD,art. 41,designacao,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C01,REF-LGPD,art. 50,designacao,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C01,REF-SEG-FORM-1,pergunta 14,designacao,pendente_fonte,questionario real ainda nao esta na biblioteca
+C02,REF-CIS-V8-IG1,sem item direto no IG1 (conferir),politica,pendente_fonte,v8 nao tem item especifico de politica; conferir
+C02,REF-LGPD,art. 46,politica,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C02,REF-LGPD,art. 50,politica,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C03,REF-CIS-V8-IG1,6.3,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C03,REF-CIS-V8-IG1,6.5,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C03,REF-LGPD,art. 46,,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C03,REF-SEG-FORM-1,pergunta 19,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C04,REF-CIS-V8-IG1,10.1,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C04,REF-LGPD,art. 46,,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C04,REF-SEG-FORM-1,pergunta 15,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C05,REF-CIS-V8-IG1,7.3,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C05,REF-CIS-V8-IG1,7.4,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C05,REF-LGPD,art. 46,,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C05,REF-SEG-FORM-1,pergunta 17,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C06,REF-CIS-V8-IG1,11.2,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C06,REF-CIS-V8-IG1,11.4,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C06,REF-LGPD,art. 46,,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C06,REF-SEG-FORM-1,pergunta 16,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C06,REF-SEG-FORM-1,pergunta 21c,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C07,REF-CIS-V8-IG1,11.5,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8; no CIS v8 este item parece ser IG2, conferir"
+C07,REF-LGPD,art. 46,,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C07,REF-SEG-FORM-1,pergunta 16,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C07,REF-SEG-FORM-1,pergunta 21c,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C08,REF-CIS-V8-IG1,1.1,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C08,REF-LGPD,art. 46,,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C08,REF-SEG-FORM-1,pergunta 21a,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C09,REF-CIS-V8-IG1,5.4,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C09,REF-LGPD,art. 46,,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C09,REF-SEG-FORM-1,pergunta 21b,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C10,REF-CIS-V8-IG1,3.6,,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C10,REF-LGPD,art. 46,,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C10,REF-SEG-FORM-1,pergunta 20a,,pendente_fonte,questionario real ainda nao esta na biblioteca
+C11,REF-CIS-V8-IG1,14.1,politica,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C11,REF-LGPD,art. 46,politica,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C11,REF-LGPD,art. 50,politica,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C11,REF-SEG-FORM-1,pergunta 18,politica,pendente_fonte,questionario real ainda nao esta na biblioteca
+C12,REF-CIS-V8-IG1,17.2,plano_incidente,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C12,REF-CIS-V8-IG1,17.3,plano_incidente,pendente_fonte,"so identificador; id escrito de memoria, conferir contra o CIS v8"
+C12,REF-LGPD,art. 48,plano_incidente,pendente_fonte,texto da lei ainda nao esta na biblioteca
+C12,REF-SEG-FORM-1,pergunta 21c,plano_incidente,pendente_fonte,questionario real ainda nao esta na biblioteca

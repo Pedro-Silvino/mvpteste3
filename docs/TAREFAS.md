@@ -114,7 +114,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
 ## Próxima fase: canal e crescimento (E0 a E5)
 > Plano completo em `docs/PLANO-PROXIMA-FASE.md`; decisões D49 a D58 em `docs/DECISOES.md`. Cada tarefa só está pronta com teste, registro no HISTORICO e, se tiver migração, o "ok" do Pedro antes de aplicar.
 
-- [ ] **E0 Biblioteca de referência** (D55, D56)
+- [~] **E0 Biblioteca de referência** (D55, D56) — estrutura, teste de citação, `cite()` e spec do Plano de incidente prontos; **faltam os arquivos oficiais** (download negado nesta sessão): ver INDEX.md
   - `docs/referencias/` com INDEX, uma pasta por fonte, licença por fonte e `mapeamento.csv`; gerador de documentos sem fonte escreve "não está na biblioteca".
   - Ordem: Plano de incidente, Política, Designação. Termos, Privacidade e DPA só no pago, após revisão jurídica.
   - Aceite: pytest confere que cada linha do CSV aponta para arquivo e localizador existentes, que nenhuma citação dos modelos fica sem fonte e que nada marcado "só identificadores" traz texto copiado.

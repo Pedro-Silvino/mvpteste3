@@ -3,7 +3,10 @@ Modelos-base em templates/docs/, sempre marcados [REVISÃO JURÍDICA]."""
 
 from datetime import date
 
+from app import references
 from app.report import _env
+
+_env.globals["cite"] = references.cite
 
 DOC_TITLES = {
     "politica": "Política de Segurança da Informação",
