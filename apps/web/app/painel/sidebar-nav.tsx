@@ -90,7 +90,7 @@ export function SidebarNav({ variant, plan, isPartner = false }: { variant: "sid
   return (
     <nav aria-label="Painel" className="mt-4 flex-1 space-y-1 overflow-y-auto">
       <div>
-        <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-ice/50">{main.title}</p>
+        <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-widest text-ice/50">{main.title}</p>
         <div className="space-y-0.5">{main.items.map(link)}</div>
       </div>
 
@@ -103,7 +103,7 @@ export function SidebarNav({ variant, plan, isPartner = false }: { variant: "sid
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => toggle(g.title)}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-[11px] font-semibold uppercase tracking-widest text-ice/60 transition hover:bg-white/5 hover:text-white"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-widest text-ice/60 transition hover:bg-white/5 hover:text-white"
               >
                 {g.title}
                 <svg

@@ -113,7 +113,7 @@ export default function Home() {
           <Link href="/termos" className="tap hover:underline">
             Termos
           </Link>
-          <Link href="/privacidade" className="hover:underline">
+          <Link href="/privacidade" className="tap hover:underline">
             Privacidade
           </Link>
         </p>

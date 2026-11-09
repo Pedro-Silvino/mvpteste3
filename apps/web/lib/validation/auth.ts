@@ -26,6 +26,7 @@ export function authErrorMessage(code?: string, status?: number): string {
   }
   if (code === "weak_password") return "Senha fraca. Use pelo menos 8 caracteres e evite senhas comuns.";
   if (code === "same_password") return "Escolha uma senha diferente da anterior.";
+  if (code === "captcha_failed") return "Não conseguimos confirmar que você não é um robô. Atualize a verificação e tente de novo.";
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || status === 429) {
     return "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
   }

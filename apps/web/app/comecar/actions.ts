@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ORG_COOKIE } from "@/lib/org";
 import { normalizePartnerCode, PARTNER_COOKIE } from "@/lib/partner";
 import { clientIp, createOrgErrorMessage } from "@/lib/request";
+import { captchaOptions, CAPTCHA_REQUIRED_MESSAGE, missingCaptcha, TURNSTILE_FIELD } from "@/lib/turnstile";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage } from "@/lib/validation/auth";
 import { organizationSchema } from "@/lib/validation/organization";
@@ -39,7 +40,10 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   // the RPC work unchanged). It becomes a permanent account later, at /conta. Created only here,
   // after the form validated, so merely visiting /comecar never creates users.
   if (!user) {
-    const { error: anonError } = await supabase.auth.signInAnonymously();
+    const captchaToken = String(formData.get(TURNSTILE_FIELD) ?? "");
+    if (missingCaptcha(captchaToken)) return { error: CAPTCHA_REQUIRED_MESSAGE, values };
+    const options = captchaOptions(captchaToken);
+    const { error: anonError } = await supabase.auth.signInAnonymously(options && { options });
     if (anonError) {
       console.error("signInAnonymously failed", { code: anonError.code, status: anonError.status });
       return { error: authErrorMessage(anonError.code, anonError.status), values };

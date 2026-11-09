@@ -133,7 +133,7 @@ export default async function ExecutivoPage() {
           { l: "Checagem pública", v: scan10 ?? "—", s: scan10 ? "de 10 · e-mail e site" : "ainda não concluída" },
         ].map((k, i) => (
           <div key={k.l} className={`rounded-2xl border border-line bg-white p-5 shadow-md shadow-n3/5 ${RISE}`} style={rise(i + 3)}>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{k.l}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{k.l}</p>
             <p className="mt-1 font-display text-4xl font-extrabold text-n1">{k.v}</p>
             <p className="text-xs text-muted">{k.s}</p>
           </div>
@@ -156,11 +156,11 @@ export default async function ExecutivoPage() {
                 </div>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div>
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Como acontece</dt>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Como acontece</dt>
                     <dd className="mt-0.5 text-ink">{t.how}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Prejuízo possível</dt>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Prejuízo possível</dt>
                     <dd className="mt-0.5 text-ink">{t.loss}</dd>
                   </div>
                 </dl>
@@ -177,7 +177,7 @@ export default async function ExecutivoPage() {
             <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-white shadow-inner ring-8 ring-white/60">
               <p className="font-display text-3xl font-extrabold leading-none text-n1">
                 {scan10 ?? "—"}
-                {scan10 && <span className="block text-center text-[10px] font-semibold text-muted">de 10</span>}
+                {scan10 && <span className="block text-center text-xs font-semibold text-muted">de 10</span>}
               </p>
             </div>
             <div className="min-w-0 flex-1">
@@ -202,15 +202,15 @@ export default async function ExecutivoPage() {
                 </div>
                 <div className="grid gap-5 p-5 text-sm md:grid-cols-3">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-strong">O que fizemos</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-teal-strong">O que fizemos</p>
                     <p className="mt-1 text-ink">{f.did}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-strong">O que encontramos</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-teal-strong">O que encontramos</p>
                     <p className="mt-1 font-semibold text-n1">{f.found}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-strong">O que significa</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-teal-strong">O que significa</p>
                     <p className="mt-1 text-ink">{f.means}</p>
                   </div>
                 </div>

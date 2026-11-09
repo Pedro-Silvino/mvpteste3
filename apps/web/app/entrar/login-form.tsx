@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { buttonClass, fieldClass, PasswordField } from "@/app/_components/password-field";
+import { TurnstileWidget } from "@/app/_components/turnstile-widget";
 import { createClient } from "@/lib/supabase/client";
+import { captchaOptions, CAPTCHA_REQUIRED_MESSAGE, missingCaptcha } from "@/lib/turnstile";
 import { authErrorMessage, loginSchema } from "@/lib/validation/auth";
 
 export function LoginForm({ next }: { next: string }) {
@@ -13,16 +15,23 @@ export function LoginForm({ next }: { next: string }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) return setError(parsed.error.issues[0].message);
+    if (missingCaptcha(captcha)) return setError(CAPTCHA_REQUIRED_MESSAGE);
     setLoading(true);
-    const { error } = await createClient().auth.signInWithPassword(parsed.data);
+    const options = captchaOptions(captcha);
+    const { error } = await createClient().auth.signInWithPassword({ ...parsed.data, ...(options && { options }) });
     setLoading(false);
-    if (error) return setError(authErrorMessage(error.code, error.status));
+    if (error) {
+      setCaptchaReset((n) => n + 1); // o token vale uma vez só
+      return setError(authErrorMessage(error.code, error.status));
+    }
     router.replace(next);
     router.refresh();
   }
@@ -50,6 +59,7 @@ export function LoginForm({ next }: { next: string }) {
           Esqueci minha senha
         </Link>
       </p>
+      <TurnstileWidget onToken={setCaptcha} resetKey={captchaReset} />
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}

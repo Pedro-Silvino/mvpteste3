@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { TurnstileWidget } from "@/app/_components/turnstile-widget";
 import { createOrganization, type FormState } from "./actions";
 
 function FieldError({ id, messages }: { id: string; messages?: string[] }) {
@@ -45,7 +46,7 @@ export function OrgForm({ partnerName }: { partnerName?: string | null }) {
           <input
             type="checkbox"
             name="acceptTerms"
-            className="mt-0.5 h-5 w-5 accent-teal-strong"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-teal-strong"
             required
             aria-invalid={fe.acceptTerms ? true : undefined}
             aria-describedby={fe.acceptTerms ? "terms-error" : undefined}
@@ -71,6 +72,8 @@ export function OrgForm({ partnerName }: { partnerName?: string | null }) {
           <p className="mt-2 text-xs text-muted">Opcional. Sem marcar, a corretora só sabe que você começou o diagnóstico.</p>
         </div>
       )}
+
+      <TurnstileWidget key={String(pending)} /> {/* o token vale uma vez: cada envio pede um novo */}
 
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
 

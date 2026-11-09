@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { buttonClass, fieldClass, PasswordField } from "@/app/_components/password-field";
+import { TurnstileWidget } from "@/app/_components/turnstile-widget";
 import { createClient } from "@/lib/supabase/client";
+import { captchaOptions, CAPTCHA_REQUIRED_MESSAGE, missingCaptcha } from "@/lib/turnstile";
 import { authErrorMessage, signupSchema } from "@/lib/validation/auth";
 
 export function SignupForm() {
@@ -13,19 +15,25 @@ export function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     const parsed = signupSchema.safeParse({ email, password });
     if (!parsed.success) return setError(parsed.error.issues[0].message);
+    if (missingCaptcha(captcha)) return setError(CAPTCHA_REQUIRED_MESSAGE);
     setLoading(true);
     const { data, error } = await createClient().auth.signUp({
       ...parsed.data,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/corretor/novo` },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/corretor/novo`, ...captchaOptions(captcha) },
     });
     setLoading(false);
-    if (error) return setError(authErrorMessage(error.code, error.status));
+    if (error) {
+      setCaptchaReset((n) => n + 1); // o token vale uma vez só
+      return setError(authErrorMessage(error.code, error.status));
+    }
     // With e-mail confirmation on there is no session yet: the link in the e-mail brings the person to step 2.
     if (!data.session) return setSentTo(parsed.data.email);
     router.replace("/corretor/novo");
@@ -49,6 +57,7 @@ export function SignupForm() {
         <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} placeholder="voce@corretora.com.br" />
       </div>
       <PasswordField id="password" value={password} onChange={setPassword} autoComplete="new-password" hint="Mínimo de 8 caracteres." />
+      <TurnstileWidget onToken={setCaptcha} resetKey={captchaReset} />
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}

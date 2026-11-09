@@ -103,7 +103,7 @@ export function PlanCards({
                 <ul className="mt-5 flex-1 space-y-2 text-sm text-ink">
                   {p.includes.map((i) => (
                     <li key={i} className="flex gap-2.5">
-                      <span aria-hidden className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-ice text-[10px] font-bold text-teal-strong">✓</span>
+                      <span aria-hidden className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-ice text-xs font-bold text-teal-strong">✓</span>
                       {i}
                     </li>
                   ))}

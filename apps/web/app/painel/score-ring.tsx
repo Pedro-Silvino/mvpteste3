@@ -24,7 +24,7 @@ export function ScoreRing({ score, color, size = 120, stroke = 12 }: { score: nu
           <div className="font-display font-extrabold leading-none text-n1" style={{ fontSize: size * 0.3 }}>
             {score}
           </div>
-          <div className="mt-0.5 text-[10px] text-muted">de 100</div>
+          <div className="mt-0.5 text-xs text-muted">de 100</div>
         </div>
       </div>
     </div>

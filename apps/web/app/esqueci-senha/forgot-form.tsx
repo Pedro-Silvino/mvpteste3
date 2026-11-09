@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { buttonClass, fieldClass } from "@/app/_components/password-field";
+import { TurnstileWidget } from "@/app/_components/turnstile-widget";
 import { createClient } from "@/lib/supabase/client";
+import { captchaOptions, CAPTCHA_REQUIRED_MESSAGE, missingCaptcha } from "@/lib/turnstile";
 import { authErrorMessage, emailOnlySchema } from "@/lib/validation/auth";
 
 export function ForgotForm() {
@@ -10,19 +12,24 @@ export function ForgotForm() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     const parsed = emailOnlySchema.safeParse({ email });
     if (!parsed.success) return setError(parsed.error.issues[0].message);
+    if (missingCaptcha(captcha)) return setError(CAPTCHA_REQUIRED_MESSAGE);
     setLoading(true);
     const { error } = await createClient().auth.resetPasswordForEmail(parsed.data.email, {
       redirectTo: `${window.location.origin}/auth/callback?next=/redefinir-senha`,
+      ...captchaOptions(captcha),
     });
     setLoading(false);
-    // Rate limit is the only error worth showing: anything else would reveal if the e-mail exists.
-    if (error?.status === 429) return setError(authErrorMessage(error.code, error.status));
+    setCaptchaReset((n) => n + 1); // o token vale uma vez só
+    // Rate limit and a failed captcha are the only errors worth showing: anything else would reveal if the e-mail exists.
+    if (error?.status === 429 || error?.code === "captcha_failed") return setError(authErrorMessage(error.code, error.status));
     setSent(true);
   }
 
@@ -48,6 +55,9 @@ export function ForgotForm() {
         onChange={(e) => setEmail(e.target.value)}
         className={fieldClass}
       />
+      <div className="mt-3">
+        <TurnstileWidget onToken={setCaptcha} resetKey={captchaReset} />
+      </div>
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-700">
           {error}

@@ -42,7 +42,7 @@ describe("motion and touch targets", () => {
   });
 
   it.each([
-    ["page.tsx", ["Já tenho conta", "Saiba mais", "Já tenho acesso", "Entrar", "Termos"]],
+    ["page.tsx", ["Já tenho conta", "Saiba mais", "Já tenho acesso", "Entrar", "Termos", "Privacidade"]],
     ["corretores/page.tsx", ["Já tenho acesso"]],
     ["entrar/login-form.tsx", ["Esqueci minha senha", "Fazer o diagnóstico"]],
     ["esqueci-senha/page.tsx", ["Voltar para entrar"]],
@@ -57,7 +57,7 @@ describe("motion and touch targets", () => {
   });
 
   it("makes the terms checkbox bigger than 16 px", () => {
-    expect(read("comecar/org-form.tsx")).toMatch(/name="acceptTerms"[\s\S]{0,80}h-5 w-5/);
+    expect(read("comecar/org-form.tsx")).toMatch(/name="acceptTerms"[\s\S]{0,80}h-5 w-5 shrink-0/);
   });
 
   it("announces the SOS read-time as a status, not as an aria-label on a plain div", () => {

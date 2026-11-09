@@ -1,5 +1,6 @@
 "use client";
 
+import { useFocusTrap } from "@/app/_components/use-focus-trap";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { TourStep } from "@/lib/tour";
 
@@ -61,6 +62,7 @@ export function OnboardingTour({ storageKey, steps }: { storageKey: string; step
   const [clickable, setClickable] = useState(false);
   const primary = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(open, cardRef);
   const [cardH, setCardH] = useState(0);
   const s = TOUR_STEPS[step];
   const last = step === TOUR_STEPS.length - 1;

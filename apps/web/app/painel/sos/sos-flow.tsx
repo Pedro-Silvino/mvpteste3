@@ -12,6 +12,7 @@ import {
   SOS_WHEN,
   sosSchema,
 } from "@/lib/sos";
+import { useFocusTrap } from "@/app/_components/use-focus-trap";
 import { openIncidentGuided } from "./actions";
 import { SosIcon } from "./sos-icons";
 
@@ -43,6 +44,8 @@ export function SosFlow({ orgId, disabled, whatsapp }: { orgId: string; disabled
   const [chamado, setChamado] = useState("");
   const [pending, start] = useTransition();
   const nameRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(open, dialogRef);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
   const toggle = (k: "affected" | "done", v: string) => setD((x) => ({ ...x, [k]: x[k].includes(v) ? x[k].filter((i) => i !== v) : [...x[k], v] }));
   const isIncident = d.service === "incident";
@@ -136,7 +139,7 @@ export function SosFlow({ orgId, disabled, whatsapp }: { orgId: string; disabled
 
       {open && (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-n1/75 p-3 backdrop-blur-sm sm:p-4" role="presentation">
-          <div role="dialog" aria-modal="true" aria-labelledby="sos-title" className="w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="sos-title" className="w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-2xl">
             <div className="relative bg-gradient-to-br from-red-700 via-red-600 to-n3 px-6 py-5 text-white">
               <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-xl" />
               <div className="relative flex items-center gap-4">
@@ -144,7 +147,7 @@ export function SosFlow({ orgId, disabled, whatsapp }: { orgId: string; disabled
                   <SosIcon name={screen === "done" ? "check" : service ? service.value : "incident"} className="h-7 w-7" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-red-100">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-100">
                     {screen === "done" ? "Tudo certo" : `SOS · passo ${progress} de ${total}`}
                   </p>
                   <h2 id="sos-title" className="font-display text-xl font-extrabold leading-tight sm:text-2xl">
