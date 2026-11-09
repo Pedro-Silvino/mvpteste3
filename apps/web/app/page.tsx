@@ -90,7 +90,7 @@ export default function Home() {
 
       <section className="mx-auto w-full max-w-5xl px-6 py-10">
         <h2 className="text-2xl font-bold">Planos</h2>
-        <p className="mt-1 text-sm text-ice">Valores sob medida: você pede uma proposta dentro do painel.</p>
+        <p className="mt-1 text-sm text-ice">Veja os valores e contrate dentro do painel, logo depois do diagnóstico gratuito.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((p) => (
             <div key={p.id} className={`rounded-2xl p-5 ${p.comingSoon ? "bg-white/5 opacity-80" : "bg-white/10"}`}>

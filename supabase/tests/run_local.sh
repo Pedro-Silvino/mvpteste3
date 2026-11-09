@@ -124,3 +124,10 @@ JOBS="$(psql -d rls -q -At -c "select count(*) from public.jobs j join public.as
 echo "verificações mensais criadas: $MENSAIS, jobs: $JOBS (esperado: 1 e 1)"
 if [ "$MENSAIS" != "1" ] || [ "$JOBS" != "1" ]; then echo "FAIL: o agendador duplicou a verificação mensal sob concorrência"; exit 1; fi
 echo "ok: schedule_monthly não duplica sob concorrência"
+
+echo "===== 09_subscribe_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/09_subscribe_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DA CONTRATACAO FALHARAM"; exit 1; fi
+echo "Todos os testes da contratação passaram: $(echo "$OUT" | grep -c "^ok:")"

@@ -1,7 +1,8 @@
-// Plans for the launch. No prices on screen (CLAUDE.md §5, D10): "Proposta sob medida".
+// Plans for the launch. Prices are NOT here: they live in public.plan_prices (D48) so the amount charged never comes from
+// the browser and a price change is an UPDATE. Without a price row the screen falls back to "Proposta sob medida" (CLAUDE.md §5, D10).
 // express = free; core = Simples (monthly outside monitoring); pro = Médio (guided process: gaps and how to fix,
 // evidence, documents, collector, insurer dossier); scale = PRO, coming later (immutable vault, questionnaires, vendors).
-// Same ids as the database check on organizations.plan. The team activates paid plans after a proposal.
+// Same ids as the database check on organizations.plan. Simples and Médio are hired in the panel (subscribe_plan).
 export type PlanId = "express" | "core" | "pro" | "scale";
 export const PAID_PLANS = ["core", "pro", "scale"] as const;
 export const REQUESTABLE_PLANS = ["core", "pro"] as const;

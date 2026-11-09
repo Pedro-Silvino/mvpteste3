@@ -16,6 +16,18 @@ Memória entre conversas. **Entrada nova sempre no topo.** Curto e objetivo.
 
 ---
 
+## 2026-11-09 (tarde) — Tela de geração animada, planos com preço e contratação imediata, pendências de lançamento
+- Feito:
+  - **Tela de geração do relatório** (`ProcessingScreen` + `ProcessingGate`): 4 fases e 13 verificações explicadas em linguagem simples (SPF, DKIM, DMARC, certificado, HTTPS, cabeçalhos, respostas, nota, riscos, PDF), barra que fica em 95% até o relatório existir, dicas rotativas e estado final "Relatório pronto". Dura cerca de 15 s; o painel só abre quando o relatório está pronto **e** a animação terminou (nunca corta no meio). Visita normal, com o relatório já pronto, não espera nada. Não afirma resultado de nenhuma verificação.
+  - **Aba de planos:** preços na tela (Simples R$ 149, Médio P R$ 390, Médio M R$ 790; anual com 2 meses grátis; acima de 100 sob consulta), seletor mensal/anual e de tamanho da empresa, e **"Contratar agora"** com resumo e aceite dos termos no lugar de "pedido enviado". O preço vem do banco (`plan_prices`), nunca do navegador. Sem preço no banco, a tela cai para o fluxo de proposta.
+  - **Banco:** migração `20261109000400_subscribe_plan` (`plan_prices`, `plan_subscriptions`, `app_settings`, `subscribe_plan`): só o dono com conta, ativa na hora como `sem_cobranca`; `billing_required = 'true'` deixa `aguardando_pagamento` para o futuro Asaas.
+  - `docs/PENDENCIAS-LANCAMENTO.md` (27 itens: 10 bloqueiam, 10 importantes, 7 depois) e D48.
+- Arquivos: `apps/web/app/_components/{processing-screen,processing-gate}.tsx`, `app/painel/{layout,plan-cards}.tsx`, `app/painel/planos/{page,actions}.ts(x)`, `lib/{processing,pricing,pricing-data}.ts`, `supabase/migrations/20261109000400_subscribe_plan.sql`, `supabase/tests/09_subscribe_test.sql`.
+- Decisões: D48 (preços de hipótese; contratação sem cobrança por enquanto). A migração `20261027` tinha uma tabela `subscriptions`: a minha se chama `plan_subscriptions` para não colidir.
+- Testes: web 296 (typecheck, lint e build ok); banco local com 36 testes novos (contratação) e os anteriores, todos verdes. NÃO verificado: a animação no navegador (só o primeiro quadro e a lógica de tempo são testados), a contratação de ponta a ponta (a migração não está aplicada no remoto).
+- Próximo passo: Pedro aprova e aplica `20261109*` (SQL mostrado antes) e regenera os tipos; depois testar a contratação no navegador; decidir cancelamento, reembolso e texto jurídico; seguir a lista de pendências.
+- Bloqueios: ok do Pedro para aplicar a migração no remoto; textos jurídicos da contratação.
+
 ## 2026-11-09 — Auditoria e otimizações de escala (código e migrações prontos; nada aplicado no remoto, nada enviado ao GitHub)
 - Feito:
   - **Auditoria** (`docs/OTIMIZACOES.md`) com front, acessibilidade, banco, segurança do diff e escala; 18 skills de terceiros instaladas em `.claude/skills/` depois de leitura (Impeccable **não** instalado: hooks baixam e executam binário; Superpowers só as skills de processo, sem o hook de sessão). Pastas sem commit.
