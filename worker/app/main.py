@@ -17,6 +17,11 @@ logging.getLogger("httpx").setLevel(logging.WARNING)  # one INFO line per poll i
 log = logging.getLogger("sentinela.worker")
 
 
+def scheduler_in_worker() -> bool:
+    """SCHEDULER_IN_WORKER=0 desliga o agendador mensal do worker (use quando o pg_cron já agenda no banco)."""
+    return os.environ.get("SCHEDULER_IN_WORKER", "1") != "0"
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     env = load_env()
@@ -24,8 +29,9 @@ async def lifespan(_: FastAPI):
     if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_ROLE_KEY"):
         workers = concurrency_from_env()
         start_workers(SupabaseDb.from_env, concurrency=workers, warm=True)
-        threading.Thread(target=run_scheduler, args=(SupabaseDb.from_env(),), daemon=True).start()
-        log.info("fila de jobs (%d thread(s)) e agendador mensal LIGADOS", workers)
+        if scheduler_in_worker():
+            threading.Thread(target=run_scheduler, args=(SupabaseDb.from_env(),), daemon=True).start()
+        log.info("fila de jobs (%d thread(s)) LIGADA; agendador mensal no worker: %s", workers, "ligado" if scheduler_in_worker() else "desligado (pg_cron)")
     else:
         missing = [k for k in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY") if not os.environ.get(k)]
         log.warning(

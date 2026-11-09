@@ -18,7 +18,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.db import SupabaseDb
 from app.evidence import MAX_BYTES, detect_mime
-from app.ingest import AUTH_FAILURES_PER_WINDOW, RateLimiter, _client_address, get_db
+from app.ingest import AUTH_FAILURES_PER_WINDOW, HybridLimiter, _client_address, get_db
 from app.tprm import service
 
 log = logging.getLogger("sentinela.tprm")
@@ -30,8 +30,8 @@ _EXT = {"application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg"}
 MAX_FILES_PER_ASSESSMENT = 20
 REASSESS_DAYS = 90
 
-limiter = RateLimiter(max_events=20, window_seconds=3600)  # envios por token
-auth_failures = RateLimiter(max_events=AUTH_FAILURES_PER_WINDOW, window_seconds=600)  # token inválido por endereço
+limiter = HybridLimiter("vendor", max_events=20, window_seconds=3600)  # envios por token
+auth_failures = HybridLimiter("vendor-auth", max_events=AUTH_FAILURES_PER_WINDOW, window_seconds=600)  # token inválido por endereço
 
 
 def _reply(status: int, code: str) -> JSONResponse:

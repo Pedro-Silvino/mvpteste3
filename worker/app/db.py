@@ -71,6 +71,17 @@ class SupabaseDb:
         claimed = c.json()
         return claimed[0] if claimed else None
 
+    # ---- limite de envios no banco (migração 20261109000200_rate_limit_and_monthly)
+    def rate_hit(self, key: str, max_events: int, window_seconds: int) -> bool:
+        r = self.client.post("/rpc/rate_limit_hit", json={"p_key": key, "p_max": max_events, "p_window_seconds": window_seconds})
+        r.raise_for_status()
+        return bool(r.json())
+
+    def rate_blocked(self, key: str, max_events: int, window_seconds: int) -> bool:
+        r = self.client.post("/rpc/rate_limit_blocked", json={"p_key": key, "p_max": max_events, "p_window_seconds": window_seconds})
+        r.raise_for_status()
+        return bool(r.json())
+
     def org_domain(self, org_id: str) -> str | None:
         r = self.client.get("/organizations", params={"id": f"eq.{org_id}", "select": "domain"})
         r.raise_for_status()

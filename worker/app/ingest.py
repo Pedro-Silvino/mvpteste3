@@ -103,10 +103,47 @@ class RateLimiter:
         return True
 
 
-limiter = RateLimiter()
+class HybridLimiter(RateLimiter):
+    """RateLimiter que, com RATE_LIMIT_BACKEND=db, conta no banco (funções rate_limit_hit/rate_limit_blocked): o limite
+    vale para todas as instâncias do worker e sobrevive a deploy. Sem a variável, ou se o banco falhar, vale a janela em
+    memória (por instância): a proteção nunca some e o pedido nunca falha por causa do limitador.
+    A chave vai ao banco com hash (IP e token não ficam gravados em claro) e com o nome do limitador como prefixo."""
+
+    def __init__(self, name: str, max_events: int = 10, window_seconds: int = 3600, clock=time.monotonic, db_getter=None):
+        super().__init__(max_events, window_seconds, clock)
+        self.name = name
+        self._db_getter = db_getter
+
+    def _use_db(self) -> bool:
+        return os.environ.get("RATE_LIMIT_BACKEND") == "db"
+
+    def _db_key(self, key: str) -> str:
+        return f"{self.name}:{hashlib.sha256(key.encode()).hexdigest()[:32]}"
+
+    def _db(self):
+        return (self._db_getter or get_db)()
+
+    def blocked(self, key: str) -> bool:
+        if self._use_db():
+            try:
+                return bool(self._db().rate_blocked(self._db_key(key), self.max, self.window))
+            except Exception:  # noqa: BLE001 - banco fora do ar: segue com o limite em memória
+                log.warning("limite no banco indisponível; usando a janela em memória")
+        return super().blocked(key)
+
+    def allow(self, key: str) -> bool:
+        if self._use_db():
+            try:
+                return bool(self._db().rate_hit(self._db_key(key), self.max, self.window))
+            except Exception:  # noqa: BLE001
+                log.warning("limite no banco indisponível; usando a janela em memória")
+        return super().allow(key)
+
+
+limiter = HybridLimiter("ingest")
 # Tentativas com token inválido, por endereço: depois do limite o banco nem é consultado.
 AUTH_FAILURES_PER_WINDOW = 20
-auth_failures = RateLimiter(max_events=AUTH_FAILURES_PER_WINDOW, window_seconds=600)
+auth_failures = HybridLimiter("ingest-auth", max_events=AUTH_FAILURES_PER_WINDOW, window_seconds=600)
 
 
 def _trusted_proxies() -> int:

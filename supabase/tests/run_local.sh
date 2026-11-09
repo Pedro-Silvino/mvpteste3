@@ -90,3 +90,37 @@ rm -rf "$CLAIMS"
 echo "jobs pegos: $TOTAL, distintos: $UNIQUE (esperado: 40 e 40)"
 if [ "$TOTAL" != "40" ] || [ "$UNIQUE" != "40" ]; then echo "FAIL: claim_next_job entregou job repetido ou perdeu job"; exit 1; fi
 echo "ok: claim_next_job não repete job sob concorrência"
+
+echo "===== 08_rate_limit_monthly_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/08_rate_limit_monthly_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO LIMITE E DO AGENDADOR FALHARAM"; exit 1; fi
+echo "Todos os testes do limite e do agendador passaram: $(echo "$OUT" | grep -c "^ok:")"
+
+echo "===== concorrência do rate_limit_hit (12 sessões x 5 chamadas, limite 30)"
+HITS="$(mktemp -d)"
+for s in $(seq 1 12); do
+  (
+    for i in $(seq 1 5); do
+      psql -d rls -q -At -c "set role service_role; select public.rate_limit_hit('conc:x', 30, 86400)" >> "$HITS/s$s.txt" 2>/dev/null
+    done
+  ) &
+done
+wait
+PASSED="$(cat "$HITS"/s*.txt | grep -c '^t$' || true)"
+rm -rf "$HITS"
+echo "chamadas liberadas: $PASSED (esperado: 30 de 60)"
+if [ "$PASSED" != "30" ]; then echo "FAIL: o limite deixou passar mais (ou menos) que o máximo sob concorrência"; exit 1; fi
+echo "ok: rate_limit_hit respeita o máximo sob concorrência"
+
+echo "===== concorrência do schedule_monthly (6 sessões ao mesmo tempo, 1 empresa vencida)"
+for s in $(seq 1 6); do
+  psql -d rls -q -At -c "set role service_role; select public.schedule_monthly()" >/dev/null 2>&1 &
+done
+wait
+MENSAIS="$(psql -d rls -q -At -c "select count(*) from public.assessments where org_id = '00000000-0000-0000-0000-0000000000b6' and kind = 'mensal'")"
+JOBS="$(psql -d rls -q -At -c "select count(*) from public.jobs j join public.assessments a on a.id = j.assessment_id where a.org_id = '00000000-0000-0000-0000-0000000000b6' and j.kind = 'mensal'")"
+echo "verificações mensais criadas: $MENSAIS, jobs: $JOBS (esperado: 1 e 1)"
+if [ "$MENSAIS" != "1" ] || [ "$JOBS" != "1" ]; then echo "FAIL: o agendador duplicou a verificação mensal sob concorrência"; exit 1; fi
+echo "ok: schedule_monthly não duplica sob concorrência"
