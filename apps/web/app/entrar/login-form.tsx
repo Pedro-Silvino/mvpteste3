@@ -46,7 +46,7 @@ export function LoginForm({ next }: { next: string }) {
       </div>
       <PasswordField id="password" value={password} onChange={setPassword} autoComplete="current-password" />
       <p className="-mt-2 text-right">
-        <Link href="/esqueci-senha" className="link text-sm">
+        <Link href="/esqueci-senha" className="link tap text-sm">
           Esqueci minha senha
         </Link>
       </p>
@@ -59,7 +59,7 @@ export function LoginForm({ next }: { next: string }) {
         {loading ? "Entrando..." : "Entrar"}
       </button>
       <p className="pt-2 text-center text-sm text-muted">
-        <Link href="/comecar" className="text-teal-strong hover:underline">
+        <Link href="/comecar" className="tap text-teal-strong hover:underline">
           Fazer o diagnóstico
         </Link>
       </p>

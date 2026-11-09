@@ -15,12 +15,12 @@ const PARTNER_POINTS = [
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col bg-n1 text-white">
+    <main id="conteudo" className="flex flex-1 flex-col bg-n1 text-white">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
         <p className="font-display text-lg font-extrabold tracking-wide">
           SENTINELA <span className="ml-1 text-xs font-semibold text-sky">by DataDops</span>
         </p>
-        <Link href="/entrar" className="rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">
+        <Link href="/entrar" className="tap rounded-lg border border-white/30 px-4 text-sm font-semibold hover:bg-white/10">
           Entrar
         </Link>
       </header>
@@ -41,7 +41,7 @@ export default function Home() {
               <Link href="/comecar" className="btn-primary px-6 text-base">
                 Fazer o diagnóstico gratuito
               </Link>
-              <Link href="/entrar" className="link text-sm">
+              <Link href="/entrar" className="link tap text-sm">
                 Já tenho conta
               </Link>
             </div>
@@ -64,10 +64,10 @@ export default function Home() {
               <Link href="/corretor/cadastro" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-sky px-6 text-base font-semibold text-n1 transition hover:bg-ice">
                 Cadastrar minha carteira
               </Link>
-              <Link href="/corretores" className="font-semibold text-sky hover:underline">
+              <Link href="/corretores" className="tap font-semibold text-sky hover:underline">
                 Saiba mais
               </Link>
-              <Link href="/entrar?next=/corretor" className="text-sm text-ice hover:underline">
+              <Link href="/entrar?next=/corretor" className="tap text-sm text-ice hover:underline">
                 Já tenho acesso
               </Link>
             </div>
@@ -110,7 +110,7 @@ export default function Home() {
           aceitação ou indenização por seguradora.
         </p>
         <p className="mt-2 space-x-4">
-          <Link href="/termos" className="hover:underline">
+          <Link href="/termos" className="tap hover:underline">
             Termos
           </Link>
           <Link href="/privacidade" className="hover:underline">

@@ -16,7 +16,7 @@ type Assessment = { id: string; status: string; vendor_name: string; org_name: s
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex flex-1 flex-col bg-ice/40">
+    <main id="conteudo" className="flex flex-1 flex-col bg-ice/40">
       <div className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-widest text-teal-strong">Sentinela · DataDops</p>
         {children}

@@ -22,7 +22,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   // Right after the questionnaire the report is still being built: show the animation and refresh until ready.
   if (!p.ready) {
     return (
-      <main className="flex flex-1 items-center justify-center bg-surface px-4 py-12">
+      <main id="conteudo" className="flex flex-1 items-center justify-center bg-surface px-4 py-12">
         {!p.failed && <AutoRefresh everyMs={1500} />}
         {p.failed ? (
           <div className="w-full max-w-xl rounded-3xl bg-white p-8 text-center shadow-lg shadow-n3/10">
@@ -87,7 +87,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
           <SidebarNav variant="top" plan={p.org.plan} isPartner={p.isPartner} />
         </header>
 
-        <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+        <main id="conteudo" className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
           {actingAsClient && (
             <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-n1 px-4 py-3 text-sm text-white">
               <p>

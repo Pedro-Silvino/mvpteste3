@@ -36,12 +36,17 @@ export async function isPartnerUser(supabase: SupabaseClient, userId: string): P
 
 // The signed-in user's company: the one they chose (brokers), otherwise the most recent (regular users) or their own
 // (brokers). RLS also lets staff read every company, so "latest row" queries must always be pinned to this id.
-export async function currentOrgId(supabase: SupabaseClient, userId: string): Promise<string | null> {
-  const rows = await loadRows(supabase, userId);
-  const preferred = (await cookies()).get(ORG_COOKIE)?.value;
+// Memberships, the chosen-company cookie and broker status are independent: they load together, and the broker
+// flag is returned so callers (the dashboard) don't ask for it a second time.
+export async function resolveOrg(supabase: SupabaseClient, userId: string): Promise<{ orgId: string | null; isPartner: boolean }> {
+  const [rows, jar, isPartner] = await Promise.all([loadRows(supabase, userId), cookies(), isPartnerUser(supabase, userId)]);
+  const preferred = jar.get(ORG_COOKIE)?.value;
   const chosen = preferred && rows.some((r) => r.id === preferred) ? preferred : null;
-  const isPartner = chosen ? false : await isPartnerUser(supabase, userId);
-  return chooseOrgId(chosen, rows, isPartner);
+  return { orgId: chooseOrgId(chosen, rows, chosen ? false : isPartner), isPartner };
+}
+
+export async function currentOrgId(supabase: SupabaseClient, userId: string): Promise<string | null> {
+  return (await resolveOrg(supabase, userId)).orgId;
 }
 
 // A broker's own company (not a client), if it already created one.

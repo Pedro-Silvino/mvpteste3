@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { latestExternalScan } from "./assessment-data";
-import { currentOrgId, isPartnerUser } from "./org";
+import { resolveOrg } from "./org";
 import { isGuidedPlan, isPaidPlan, type PaidPlanId } from "./plans";
 import { evaluateReadiness, type ControlStatus } from "./readiness";
 import { createClient } from "./supabase/server";
@@ -16,33 +16,34 @@ export const getPainel = cache(async () => {
   } = await supabase.auth.getUser();
   if (!user) redirect("/comecar");
 
-  const orgId = await currentOrgId(supabase, user.id);
+  const { orgId, isPartner } = await resolveOrg(supabase, user.id);
   if (!orgId) redirect("/comecar");
 
-  const { data: org } = await supabase.from("organizations").select("id, name, domain, plan, cnpj, sector, employees_range, partner_id").eq("id", orgId).maybeSingle();
+  // The three lookups only need the company id: they run together (a redirect below still wins, in the same order as before).
+  // Collector data produces a "completo" assessment (answers + what the collector saw). When there is one, it is what the panel shows.
+  const [{ data: org }, { data: assessment }, { data: completo }] = await Promise.all([
+    supabase.from("organizations").select("id, name, domain, plan, cnpj, sector, employees_range, partner_id").eq("id", orgId).maybeSingle(),
+    supabase
+      .from("assessments")
+      .select("id, status, score, external_score, completed_at")
+      .eq("org_id", orgId)
+      .eq("kind", "express")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("assessments")
+      .select("id, score")
+      .eq("org_id", orgId)
+      .eq("kind", "completo")
+      .eq("status", "concluido")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
   if (!org) redirect("/comecar");
-
-  const { data: assessment } = await supabase
-    .from("assessments")
-    .select("id, status, score, external_score, completed_at")
-    .eq("org_id", orgId)
-    .eq("kind", "express")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
   if (!assessment) redirect("/comecar");
   if (assessment.status === "rascunho") redirect("/diagnostico");
-
-  // Collector data produces a "completo" assessment (answers + what the collector saw). When there is one, it is what the panel shows.
-  const { data: completo } = await supabase
-    .from("assessments")
-    .select("id, score")
-    .eq("org_id", orgId)
-    .eq("kind", "completo")
-    .eq("status", "concluido")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
   const shownId = completo?.id ?? assessment.id;
 
   const [{ data: report }, { data: answers }, { data: results }, { data: requests }, scan, { data: alerts }, { data: history }, { data: evidence }, { data: partnerStatus }] = await Promise.all([
@@ -74,7 +75,7 @@ export const getPainel = cache(async () => {
   );
   return {
     user: { id: user.id, anonymous: !!user.is_anonymous },
-    isPartner: await isPartnerUser(supabase, user.id),
+    isPartner,
     org,
     assessment,
     ready: assessment.status === "concluido" && assessment.score !== null && !!report,

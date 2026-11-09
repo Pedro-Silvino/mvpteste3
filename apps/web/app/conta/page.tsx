@@ -13,7 +13,7 @@ export default async function ContaPage() {
   if (!user.is_anonymous) redirect("/painel");
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-ice px-4 py-12">
+    <main id="conteudo" className="flex flex-1 items-center justify-center bg-ice px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-sm">
         <h1 className="text-2xl font-bold text-n1">Salve o seu diagnóstico</h1>
         <p className="mt-2 text-muted">

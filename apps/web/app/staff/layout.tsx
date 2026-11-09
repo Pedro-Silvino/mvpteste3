@@ -16,7 +16,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
           <p className="text-xs text-ice/70">Área interna DataDops</p>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">{children}</main>
+      <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">{children}</main>
     </div>
   );
 }

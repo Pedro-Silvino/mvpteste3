@@ -70,6 +70,22 @@ h3 {
   .link {
     @apply font-semibold text-teal-strong hover:underline;
   }
+  /* Link solto (fora de frase): área de toque de 44 px (WCAG 2.5.8). */
+  .tap {
+    @apply inline-flex min-h-11 items-center;
+  }
+}
+
+/* Quem pede menos movimento no sistema não vê animação nem transição (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Tutorial: destaque pulsante, entrada do cartão e confete final. */

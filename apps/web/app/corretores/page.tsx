@@ -14,7 +14,7 @@ const STEPS = [
 
 export default function CorretoresPage() {
   return (
-    <main className="flex flex-1 flex-col bg-n1 text-white">
+    <main id="conteudo" className="flex flex-1 flex-col bg-n1 text-white">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-8 px-6 py-16">
         <p className="text-sm font-semibold uppercase tracking-widest text-sky">Sentinela · Para corretores e MSPs</p>
         <h1 className="text-4xl font-bold leading-tight sm:text-5xl">Saiba quais clientes estão prontos para o questionário de ciberseguro.</h1>
@@ -36,7 +36,7 @@ export default function CorretoresPage() {
           <Link href="/corretor/cadastro" className="btn-primary px-6 text-base hover:bg-sky hover:text-n1">
             Cadastrar minha carteira
           </Link>
-          <Link href="/entrar?next=/corretor" className="font-semibold text-sky hover:underline">
+          <Link href="/entrar?next=/corretor" className="tap font-semibold text-sky hover:underline">
             Já tenho acesso
           </Link>
         </div>

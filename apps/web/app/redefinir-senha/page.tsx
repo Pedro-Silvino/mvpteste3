@@ -12,7 +12,7 @@ export default async function RedefinirSenhaPage() {
   if (!user || user.is_anonymous) redirect("/esqueci-senha");
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-ice px-4 py-12">
+    <main id="conteudo" className="flex flex-1 items-center justify-center bg-ice px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-sm">
         <h1 className="text-2xl font-bold text-n1">Criar nova senha</h1>
         <ResetForm />

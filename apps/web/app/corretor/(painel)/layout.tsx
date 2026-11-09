@@ -40,7 +40,7 @@ export default async function CorretorLayout({ children }: { children: ReactNode
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-10">
+      <main id="conteudo" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-10">
         {children}
         <p className="mt-10 text-center text-xs text-muted">
           Retrato do ambiente na data da coleta. Não substitui análise jurídica nem garante aceitação ou indenização por seguradora.

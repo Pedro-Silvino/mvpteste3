@@ -45,7 +45,7 @@ export function OrgForm({ partnerName }: { partnerName?: string | null }) {
           <input
             type="checkbox"
             name="acceptTerms"
-            className="mt-1 h-4 w-4 accent-teal-strong"
+            className="mt-0.5 h-5 w-5 accent-teal-strong"
             required
             aria-invalid={fe.acceptTerms ? true : undefined}
             aria-describedby={fe.acceptTerms ? "terms-error" : undefined}

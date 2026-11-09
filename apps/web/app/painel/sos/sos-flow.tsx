@@ -155,7 +155,8 @@ export function SosFlow({ orgId, disabled, whatsapp }: { orgId: string; disabled
                   </h2>
                 </div>
                 {screen === "start" && (
-                  <div className="relative grid h-14 w-14 shrink-0 place-items-center" aria-label={ready ? "Pronto" : `Leia em ${left} segundos`}>
+                  <div role="status" className="relative grid h-14 w-14 shrink-0 place-items-center">
+                    <span className="sr-only">{ready ? "Pronto para escolher." : "Leia com calma antes de escolher."}</span>
                     <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
                       <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="3" />
                       <circle
@@ -171,7 +172,7 @@ export function SosFlow({ orgId, disabled, whatsapp }: { orgId: string; disabled
                         style={{ transition: "stroke-dashoffset 1s linear" }}
                       />
                     </svg>
-                    <span className="relative font-display text-lg font-extrabold">{ready ? "✓" : left}</span>
+                    <span aria-hidden className="relative font-display text-lg font-extrabold">{ready ? "✓" : left}</span>
                   </div>
                 )}
               </div>

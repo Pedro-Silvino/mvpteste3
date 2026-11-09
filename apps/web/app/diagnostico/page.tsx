@@ -33,7 +33,7 @@ export default async function DiagnosticoPage() {
   const initialAnswers = Object.fromEntries((rows ?? []).map((r) => [r.question_id, r.value]));
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-ice px-4 py-8">
+    <main id="conteudo" className="flex flex-1 items-center justify-center bg-ice px-4 py-8">
       <Questionnaire assessmentId={assessment.id} steps={buildSteps()} initialAnswers={initialAnswers} />
     </main>
   );
