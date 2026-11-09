@@ -100,6 +100,17 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
 
 ---
 
+## Lançamento comercial (pós-MVP)
+> A lista completa, com prioridade, dono e esforço, está em `docs/PENDENCIAS-LANCAMENTO.md` (27 itens). Estado de cada otimização: `docs/OTIMIZACOES.md`.
+- [ ] Aplicar as migrações `20261109*` no remoto (com o ok do Pedro) e regenerar os tipos.
+- [ ] Política comercial e texto jurídico da contratação (cancelamento, reembolso, fidelidade).
+- [ ] Cobrança (Asaas): assinatura, webhook, atraso e suspensão, split de corretores.
+- [ ] Exclusão e exportação de dados do titular (LGPD).
+- [ ] Monitoramento e alertas; CI com testes web, worker e banco.
+- [ ] Staging (Docker ou projeto Supabase) para o E2E e a carga de verdade; primeiro deploy.
+
+---
+
 ## Dívidas (recomendações médias/baixas do auditor-seguranca)
 > Preenchido pela skill `/proxima-issue` quando o auditor aprova uma tarefa mas aponta melhorias não bloqueantes.
 - 
