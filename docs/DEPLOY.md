@@ -13,7 +13,8 @@ Nada daqui foi executado ainda: é o roteiro para quando o Pedro mandar subir. D
 - Authentication → Sign In / Providers: **Allow anonymous sign-ins** e **Allow manual linking** ligados.
 - Provedor E-mail: senha com mínimo de 8; **Confirm email** desligado (D16/D17: riscos aceitos, ver SEGURANCA.md).
 - URL Configuration: `Site URL` = endereço de produção; Redirect URLs com `https://app.datadops.com.br/auth/callback` e `http://localhost:3000/auth/callback`.
-- (Recomendado antes de abrir ao público) ligar captcha no Auth (Turnstile) para o login anônimo.
+- (Recomendado antes de abrir ao público) **captcha Turnstile**. O código já está pronto e desligado. Para ligar, nesta ordem: (1) criar o site no Cloudflare (Turnstile) e guardar a chave pública e a secreta; (2) no Supabase, Authentication → Attack Protection → Captcha protection: provedor Turnstile e a chave **secreta**; (3) no Vercel, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` com a chave **pública** e novo deploy. O captcha vale para login anônimo (`/comecar`), `/entrar`, `/corretor/cadastro` e `/esqueci-senha`. Ligar só o passo 2 derruba todos os logins; ligar só o 3 deixa o widget sem efeito. Testar antes com as chaves de teste da Cloudflare (`1x00000000000000000000AA` sempre passa; `2x00000000000000000000AB` sempre bloqueia). Se apertar a CSP no futuro, liberar `challenges.cloudflare.com` em `script-src` e `frame-src`.
+- Ligar também **Leaked password protection** (Authentication → Password security).
 
 ## 2. Worker (Railway ou Fly.io)
 Imagem: `worker/Dockerfile` (base oficial do Playwright, usuário sem root). **Build ainda não testado** (sem Docker na máquina de desenvolvimento): o primeiro deploy é o teste.
@@ -28,11 +29,12 @@ Variáveis de ambiente do serviço:
 | `STAFF_WHATSAPP_PROVIDER`, `STAFF_WHATSAPP_TO`, `CALLMEBOT_APIKEY` ou `ZAPI_INSTANCE`/`ZAPI_TOKEN`/`ZAPI_CLIENT_TOKEN` | opcional: o SOS manda a mensagem COMPLETA (respostas do questionário) para o WhatsApp da equipe. `callmebot` é grátis para o número de uma pessoa; `zapi` é pago. `NEXT_PUBLIC_SOS_WHATSAPP` (portal) mostra ao cliente um botão para também enviar pelo WhatsApp dele |
 
 Pontos de atenção:
-- **Uma única instância.** O limite de 10 envios/hora do coletor e o agendador mensal rodam em memória; duas instâncias duplicariam o agendamento e dobrariam o limite. (Se precisar escalar, mover o limite para o banco e travar o agendador.)
-- **Proxy na frente do worker:** o limite de tentativas com token inválido do `/ingest` usa o **último** valor de `X-Forwarded-For` (o que o proxy da hospedagem acrescenta). Confirmar no primeiro deploy que Railway/Fly acrescentam esse cabeçalho; sem isso o limite vale para o IP do proxy (todos juntos).
+- **Uma instância, ou várias com o banco no controle.** Por padrão o limite de envios e o agendador mensal rodam em memória no worker (uma instância só). Para escalar: aplique as migrações `20261109000000_claim_next_job`, `20261109000100_fk_indexes`, `20261109000200_rate_limit_and_monthly` e `20261109000300_schedule_cron` (com o ok do Pedro, mostrando o SQL antes), confira `select * from cron.job`, e então ligue `WORKER_CLAIM_RPC=1`, `RATE_LIMIT_BACKEND=db` e `SCHEDULER_IN_WORKER=0`. Reverter = voltar essas três variáveis ao padrão.
+- **Mais vazão na mesma instância:** `WORKER_CONCURRENCY` (threads de job, cada uma com o seu Chromium) e `PDF_CONCURRENCY` (impressões ao mesmo tempo). Memória aproximada: 512 MB por PDF em andamento + ~150 MB por Chromium aberto. Comece com 2 threads em 2 GB e meça.
+- **Proxy na frente do worker:** o limite de tentativas com token inválido (`/ingest` e upload de fornecedor) conta o endereço do **N-ésimo valor do fim** de `X-Forwarded-For`, com N = `TRUSTED_PROXY_COUNT` (padrão 1: só a hospedagem). Se houver Cloudflare na frente da hospedagem, use `TRUSTED_PROXY_COUNT=2`; com 1, todos os clientes dividem o IP da Cloudflare e 20 tentativas inválidas de uma pessoa bloqueiam todo mundo. Confirmar no primeiro deploy, com dois IPs diferentes, que cada um tem o seu contador.
 - Memória: o Chromium pede ~512 MB livres durante a geração de PDF.
 - Domínio público do worker (HTTPS) → vai em `WORKER_PUBLIC_URL` do web; é o endereço que o coletor usa (`/ingest`).
-- Teste de saúde: `GET /health` deve responder `{"status":"ok"}`. Nos logs deve aparecer `fila de jobs e agendador mensal LIGADOS`.
+- Teste de saúde: `GET /health` deve responder `{"status":"ok"}`. Nos logs deve aparecer `fila de jobs (N thread(s)) LIGADA; agendador mensal no worker: ligado`.
 
 ## 3. Web (Vercel)
 Projeto com raiz em `apps/web`. Variáveis: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_APP_URL`, `TERMS_VERSION`, `WORKER_PUBLIC_URL`. **Não** colocar a service role no Vercel.

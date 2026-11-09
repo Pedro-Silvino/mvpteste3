@@ -16,6 +16,18 @@ Memória entre conversas. **Entrada nova sempre no topo.** Curto e objetivo.
 
 ---
 
+## 2026-11-09 — Auditoria e otimizações de escala (código e migrações prontos; nada aplicado no remoto, nada enviado ao GitHub)
+- Feito:
+  - **Auditoria** (`docs/OTIMIZACOES.md`) com front, acessibilidade, banco, segurança do diff e escala; 18 skills de terceiros instaladas em `.claude/skills/` depois de leitura (Impeccable **não** instalado: hooks baixam e executam binário; Superpowers só as skills de processo, sem o hook de sessão). Pastas sem commit.
+  - **Painel:** `getPainel` em paralelo (`resolveOrg`), `app/loading.tsx` na raiz, skip link, alvos de toque, movimento reduzido, textos >= 12 px, contador do SOS com `role="status"`, foco preso no tutorial e no SOS.
+  - **Worker:** `WORKER_CONCURRENCY`, `PDF_CONCURRENCY`, claim por RPC (`WORKER_CLAIM_RPC`), limite de envios no banco (`RATE_LIMIT_BACKEND=db`, chave com hash), `SCHEDULER_IN_WORKER=0`, `TRUSTED_PROXY_COUNT`.
+  - **Turnstile** nos 4 pontos de entrada do Auth, desligado até `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+- Arquivos: `apps/web/{app,lib}` (`org.ts`, `painel-data.ts`, `turnstile.ts`, `focus-trap.ts`, widgets e formulários), `worker/app/{runner,report,db,ingest,main,tprm/api}.py`, `supabase/migrations/20261109000000..300` e `supabase/tests/07,08`, `.env.example`, `docs/{DEPLOY,DECISOES,OTIMIZACOES}.md`, `docs/propostas/e2e_fluxo_completo.py`.
+- Decisões: D46 e D47. Descartados de propósito: limite por IP em `partner_name_by_code` (IP único do servidor do Next); PDF por impressão (conflito com o hash do §4.5) e SOS curto (decisão de produto) aguardam o Pedro.
+- Testes: web 236 (typecheck, lint e build ok); worker 239; banco local 66 + 51 + 48 + 41 + 25 + 7 + 9 + 25, com concorrência real (12 sessões x 40 jobs = 40 distintos; limite 30 liberou exatamente 30; 6 sessões criaram 1 verificação mensal). Ao vivo (páginas públicas, 375 px e desktop): skip link em todas, sem scroll horizontal. NÃO verificado: widget do Turnstile no navegador, `cron.schedule` (Postgres local não tem `pg_cron`), foco dos diálogos no navegador logado, ganho real de vazão (precisa de staging).
+- Próximo passo: Pedro decide F1 (PDF por impressão) e E2 (SOS curto); aplicar as 4 migrações `20261109*` (mostrar o SQL antes) e só então ligar `WORKER_CLAIM_RPC=1`, `RATE_LIMIT_BACKEND=db`, `SCHEDULER_IN_WORKER=0`; criar o site Turnstile e ligar o captcha no Auth (ordem em `DEPLOY.md`); ligar "Leaked password protection"; Docker ou projeto de staging para o E2E e a carga de verdade.
+- Bloqueios: ok do Pedro para aplicar migrações no remoto e para o push; mudanças da Prova Cyber (`base12`, `questionnaire`, migração `20261027`) continuam sem commit, de propósito; branch base local é `master` (CLAUDE.md fala em `main`).
+
 ## 2026-11-04 — Homologação guiada: tutorial, perfil, parceiros, relatório executivo, SOS e menu (migrações aplicadas no `sentinela-mvp`)
 - Feito:
   - **Painel:** botão Sair e menu de perfil (☰); menu agrupado, com Principal sempre aberto e os outros em acordeão; SOS fixo; tutorial de primeiro acesso com destaque no item, clique para avançar e cartão sempre dentro da tela; aviso de demora quando o relatório trava.
