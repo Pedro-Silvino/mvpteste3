@@ -131,3 +131,10 @@ echo "$OUT" | grep -E "^(ok|FAIL):" || true
 echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DA CONTRATACAO FALHARAM"; exit 1; fi
 echo "Todos os testes da contratação passaram: $(echo "$OUT" | grep -c "^ok:")"
+
+echo "===== 10_profiles_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/10_profiles_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DOS PERFIS FALHARAM"; exit 1; fi
+echo "Todos os testes dos perfis passaram: $(echo "$OUT" | grep -c "^ok:")"

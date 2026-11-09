@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ORG_COOKIE } from "@/lib/org";
 import { normalizePartnerCode, PARTNER_COOKIE } from "@/lib/partner";
+import { resolveProfile } from "@/lib/profiles";
 import { clientIp, createOrgErrorMessage } from "@/lib/request";
 import { captchaOptions, CAPTCHA_REQUIRED_MESSAGE, missingCaptcha, TURNSTILE_FIELD } from "@/lib/turnstile";
 import { createClient } from "@/lib/supabase/server";
@@ -74,6 +75,13 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   if (partner && orgId && formData.get("sharePartner") === "on") {
     const { error: shareError } = await supabase.rpc("grant_partner_share", { p_org: orgId });
     if (shareError) console.error("grant_partner_share failed", { code: shareError.code, message: shareError.message });
+  }
+
+  // Destination profile chosen on /para/[perfil] (E1). Best effort: without it the product is the current version.
+  const profile = resolveProfile(formData.get("perfil"));
+  if (profile && orgId) {
+    const { error: profileError } = await supabase.rpc("set_org_profile", { p_org: orgId, p_profile: profile.id });
+    if (profileError) console.error("set_org_profile failed", { code: profileError.code, message: profileError.message });
   }
 
   cookieStore.delete(PARTNER_COOKIE);

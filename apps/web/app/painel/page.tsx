@@ -5,6 +5,7 @@ import { planName } from "@/lib/plans";
 import { attentionCount, externalScore10 } from "@/lib/executive";
 import { bandFor, countByStatus } from "@/lib/result";
 import { DownloadButton } from "../resultado/download-button";
+import { ProfileShortcuts } from "./profile-shortcuts";
 import { ReadinessCard } from "./readiness-card";
 import { ScoreRing } from "./score-ring";
 import { Card, CHIP, Icon, PageHeader } from "./ui";
@@ -60,6 +61,8 @@ export default async function VisaoGeralPage() {
         subtitle={`O retrato de segurança de ${p.org.domain ?? p.org.name}, com base nas suas respostas e na checagem pública.`}
         action={<DownloadButton compact />}
       />
+
+      <ProfileShortcuts orgId={p.org.id} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Nota de maturidade" hint="Autoavaliada, de 0 a 100">

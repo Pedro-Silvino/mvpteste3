@@ -14,13 +14,14 @@ function FieldError({ id, messages }: { id: string; messages?: string[] }) {
   );
 }
 
-export function OrgForm({ partnerName }: { partnerName?: string | null }) {
+export function OrgForm({ partnerName, profileId }: { partnerName?: string | null; profileId?: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createOrganization, {});
   const v = state.values ?? {};
   const fe = state.fieldErrors ?? {};
 
   return (
     <form action={action} className="mt-6 space-y-5" noValidate>
+      {profileId && <input type="hidden" name="perfil" value={profileId} />}
       <div>
         <label htmlFor="domain" className="block text-sm font-medium text-n1">Site ou domínio do e-mail da empresa</label>
         <input

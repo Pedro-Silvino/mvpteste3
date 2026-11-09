@@ -673,6 +673,7 @@ export type Database = {
           name: string
           partner_id: string | null
           plan: string
+          profile: string | null
           sector: string | null
         }
         Insert: {
@@ -685,6 +686,7 @@ export type Database = {
           name: string
           partner_id?: string | null
           plan?: string
+          profile?: string | null
           sector?: string | null
         }
         Update: {
@@ -697,6 +699,7 @@ export type Database = {
           name?: string
           partner_id?: string | null
           plan?: string
+          profile?: string | null
           sector?: string | null
         }
         Relationships: [
@@ -780,6 +783,9 @@ export type Database = {
       partners: {
         Row: {
           active: boolean
+          brand_authorized_at: string | null
+          brand_authorized_by: string | null
+          brand_name: string | null
           code: string
           created_at: string
           created_by: string | null
@@ -790,6 +796,9 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          brand_authorized_at?: string | null
+          brand_authorized_by?: string | null
+          brand_name?: string | null
           code: string
           created_at?: string
           created_by?: string | null
@@ -800,6 +809,9 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          brand_authorized_at?: string | null
+          brand_authorized_by?: string | null
+          brand_name?: string | null
           code?: string
           created_at?: string
           created_by?: string | null
@@ -1172,6 +1184,7 @@ export type Database = {
       org_partner_status: { Args: { p_org: string }; Returns: Json }
       partner_client_detail: { Args: { p_org: string }; Returns: Json }
       partner_client_snapshot: { Args: { p_org: string }; Returns: Json }
+      partner_brand_by_code: { Args: { p_code: string }; Returns: string }
       partner_name_by_code: { Args: { p_code: string }; Returns: string }
       partner_overview: { Args: never; Returns: Json }
       register_partner: {
@@ -1218,6 +1231,14 @@ export type Database = {
       }
       staff_set_partner_active: {
         Args: { p_active: boolean; p_partner: string }
+        Returns: undefined
+      }
+      set_org_profile: {
+        Args: { p_org: string; p_profile: string }
+        Returns: undefined
+      }
+      staff_set_partner_brand: {
+        Args: { p_authorized: boolean; p_brand: string; p_partner: string }
         Returns: undefined
       }
       staff_set_plan: {

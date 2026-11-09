@@ -119,7 +119,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
   - Ordem: Plano de incidente, Política, Designação. Termos, Privacidade e DPA só no pago, após revisão jurídica.
   - Aceite: pytest confere que cada linha do CSV aponta para arquivo e localizador existentes, que nenhuma citação dos modelos fica sem fonte e que nada marcado "só identificadores" traz texto copiado.
   - `[!]` depende do Pedro: autorizar a coleta dos textos oficiais e enviar a lista das 5 perguntas da Kovr.
-- [ ] **E1 Perfis e páginas por destino** (D49)
+- [~] **E1 Perfis e páginas por destino** (D49) — pronto e testado; falta o Pedro aprovar os textos e aplicar a migração `20261110000000` no remoto
   - Arquivo de perfis (empresa direta, cliente de corretor, corretor, MSP) validado por Zod; página e textos por destino; padrão seguro = versão atual.
   - Aceite: perfil inválido devolve a página de hoje; perguntas e nota idênticas em todos os perfis; sem palavra proibida (§5); heurística de acessibilidade verde.
   - `[!]` depende do Pedro: aprovar os textos de cada destino.

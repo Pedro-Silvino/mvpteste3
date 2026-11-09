@@ -2,12 +2,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isPartnerUser, ownOrgId } from "@/lib/org";
 import { normalizePartnerCode, PARTNER_COOKIE } from "@/lib/partner";
+import { resolveProfile } from "@/lib/profiles";
 import { createClient } from "@/lib/supabase/server";
 import { OrgForm } from "./org-form";
 
 export const metadata = { title: "Sua empresa — Sentinela" };
 
-export default async function ComecarPage() {
+export default async function ComecarPage({ searchParams }: { searchParams: Promise<{ perfil?: string }> }) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -38,7 +39,7 @@ export default async function ComecarPage() {
         <p className="mt-2 text-muted">
           Leva 10 segundos. Sem cadastro: você só cria e-mail e senha no final, para salvar o resultado.
         </p>
-        <OrgForm partnerName={partnerName} />
+        <OrgForm partnerName={partnerName} profileId={resolveProfile((await searchParams).perfil)?.id} />
       </div>
     </main>
   );
