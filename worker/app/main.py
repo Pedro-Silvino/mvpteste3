@@ -10,7 +10,7 @@ from app.db import SupabaseDb, load_env
 from app.ingest import router as ingest_router
 from app.tprm.api import router as tprm_router
 from app.monthly import run_scheduler
-from app.runner import run_forever
+from app.runner import concurrency_from_env, start_workers
 
 logging.basicConfig(level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)  # one INFO line per poll is noise
@@ -22,9 +22,10 @@ async def lifespan(_: FastAPI):
     env = load_env()
     # The job loop runs in a background thread; skipped when the service credentials aren't set (e.g. tests).
     if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_ROLE_KEY"):
-        threading.Thread(target=run_forever, args=(SupabaseDb.from_env(),), kwargs={"warm": True}, daemon=True).start()
+        workers = concurrency_from_env()
+        start_workers(SupabaseDb.from_env, concurrency=workers, warm=True)
         threading.Thread(target=run_scheduler, args=(SupabaseDb.from_env(),), daemon=True).start()
-        log.info("fila de jobs e agendador mensal LIGADOS")
+        log.info("fila de jobs (%d thread(s)) e agendador mensal LIGADOS", workers)
     else:
         missing = [k for k in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY") if not os.environ.get(k)]
         log.warning(

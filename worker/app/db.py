@@ -25,6 +25,9 @@ def load_env(path: Path = Path(__file__).resolve().parent.parent / ".env") -> di
     return status
 
 
+JOB_KINDS = ("scan_externo", "processar", "relatorio", "mensal", "evidencia", "aviso", "dossie")
+
+
 class SupabaseDb:
     def __init__(self, url: str, service_key: str):
         # System trust store (Windows/corporate proxies), not only the bundled certifi list.
@@ -33,6 +36,9 @@ class SupabaseDb:
         self.client = httpx.Client(base_url=f"{url.rstrip('/')}/rest/v1", headers=headers, timeout=20, verify=tls)
         self.auth_admin = httpx.Client(base_url=f"{url.rstrip('/')}/auth/v1", headers=headers, timeout=20, verify=tls)
         self.storage = httpx.Client(base_url=f"{url.rstrip('/')}/storage/v1", headers=headers, timeout=60, verify=tls)
+        # WORKER_CLAIM_RPC=1: pega o job com a função claim_next_job (uma viagem, FOR UPDATE SKIP LOCKED).
+        # Só ligar depois de a migração 20261109000000_claim_next_job estar aplicada.
+        self.claim_rpc = os.environ.get("WORKER_CLAIM_RPC") == "1"
 
     @classmethod
     def from_env(cls) -> "SupabaseDb":
@@ -40,9 +46,14 @@ class SupabaseDb:
         return cls(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
 
     def claim_job(self) -> dict | None:
+        if self.claim_rpc:
+            r = self.client.post("/rpc/claim_next_job", json={"p_kinds": list(JOB_KINDS)})
+            r.raise_for_status()
+            rows = r.json()
+            return rows[0] if isinstance(rows, list) and rows else None
         r = self.client.get(
             "/jobs",
-            params={"status": "eq.pendente", "kind": "in.(scan_externo,processar,relatorio,mensal,evidencia,aviso,dossie)", "order": "created_at", "limit": 1},
+            params={"status": "eq.pendente", "kind": f"in.({','.join(JOB_KINDS)})", "order": "created_at", "limit": 1},
         )
         r.raise_for_status()
         rows = r.json()

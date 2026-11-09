@@ -6,6 +6,7 @@ de tamanho e de frequência por token; erro genérico para quem chama, detalhe s
 
 import hashlib
 import logging
+import os
 import re
 import time
 from collections import defaultdict, deque
@@ -108,12 +109,27 @@ AUTH_FAILURES_PER_WINDOW = 20
 auth_failures = RateLimiter(max_events=AUTH_FAILURES_PER_WINDOW, window_seconds=600)
 
 
+def _trusted_proxies() -> int:
+    """Quantos proxies da nossa infraestrutura ficam entre o cliente e o worker (TRUSTED_PROXY_COUNT, 0 a 5; padrão 1)."""
+    raw = os.environ.get("TRUSTED_PROXY_COUNT", "")
+    return int(raw) if raw.isdigit() and int(raw) <= 5 else 1
+
+
 def _client_address(request: Request) -> str:
-    """O último valor do X-Forwarded-For é o que o proxy da hospedagem viu (o primeiro vem de quem chama e é forjável)."""
+    """Endereço do cliente para o limite de tentativas.
+
+    Cada proxy nosso acrescenta ao X-Forwarded-For o endereço que ele viu, no fim da lista. Com N proxies confiáveis, o
+    cliente real é o N-ésimo valor contado do fim; o que vem antes foi escrito por quem chama e é forjável. Se a lista
+    é mais curta que N, o pedido não passou por todos os proxies: o cabeçalho não vale e usamos o endereço da conexão.
+    """
+    peer = request.client.host if request.client else "unknown"
+    count = _trusted_proxies()
+    if count == 0:
+        return peer
     forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
-    if forwarded:
-        return forwarded[-1]
-    return request.client.host if request.client else "unknown"
+    if len(forwarded) < count:
+        return peer
+    return forwarded[-count]
 
 
 async def _read_limited(request: Request) -> bytes | None:

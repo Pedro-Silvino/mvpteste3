@@ -5,7 +5,9 @@ import hashlib
 import os
 from html import escape
 import logging
+import threading
 import time
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from typing import Protocol
 
@@ -343,15 +345,23 @@ def process_one(db: Db) -> bool:
 STALE_CHECK_EVERY = 60  # polls entre verificações de job travado
 
 
-def run_forever(db: Db, idle_seconds: float = 1.0, warm: bool = False) -> None:
+def concurrency_from_env() -> int:
+    """Threads de job (WORKER_CONCURRENCY, 1 a 8; padrão 1). Cada uma mantém o próprio Chromium aberto."""
+    raw = os.environ.get("WORKER_CONCURRENCY", "")
+    return min(8, max(1, int(raw))) if raw.isdigit() else 1
+
+
+def run_forever(
+    db: Db, idle_seconds: float = 1.0, warm: bool = False, stop: threading.Event | None = None, recover_stuck: bool = True
+) -> None:
     if warm:
         try:
             warm_up()
         except Exception:  # noqa: BLE001 - sem aquecimento o PDF só demora um pouco mais
             log.exception("falha ao aquecer o Chromium")
     polls = 0
-    while True:
-        if polls % STALE_CHECK_EVERY == 0:
+    while not (stop and stop.is_set()):
+        if recover_stuck and polls % STALE_CHECK_EVERY == 0:
             try:
                 db.requeue_stale_jobs()  # worker que caiu no meio de um job deixa ele em "rodando"
             except Exception:  # noqa: BLE001
@@ -364,3 +374,21 @@ def run_forever(db: Db, idle_seconds: float = 1.0, warm: bool = False) -> None:
             worked = False
         if not worked:
             time.sleep(idle_seconds)
+
+
+def start_workers(
+    make_db: Callable[[], Db], concurrency: int = 1, idle_seconds: float = 1.0, warm: bool = False, stop: threading.Event | None = None
+) -> list[threading.Thread]:
+    """Sobe `concurrency` threads de job, cada uma com o próprio cliente de banco. Só a primeira recupera jobs travados."""
+    threads = []
+    for n in range(concurrency):
+        t = threading.Thread(
+            target=run_forever,
+            args=(make_db(),),
+            kwargs={"idle_seconds": idle_seconds, "warm": warm, "stop": stop, "recover_stuck": n == 0},
+            name=f"job-worker-{n}",
+            daemon=True,
+        )
+        t.start()
+        threads.append(t)
+    return threads

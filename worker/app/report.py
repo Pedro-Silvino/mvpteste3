@@ -1,5 +1,6 @@
 """Relatório Express: contexto -> HTML (Jinja, autoescape) -> PDF (Playwright/Chromium)."""
 
+import os
 import threading
 from datetime import date
 from pathlib import Path
@@ -182,7 +183,27 @@ def _print(browser, html: str, footer: str | None = None) -> bytes:
         page.close()
 
 
+def pdf_concurrency_from_env() -> int:
+    """PDFs ao mesmo tempo (PDF_CONCURRENCY, 1 a 4; padrão 2). Cada Chromium pede ~512 MB durante a impressão."""
+    raw = os.environ.get("PDF_CONCURRENCY", "")
+    return min(4, max(1, int(raw))) if raw.isdigit() else 2
+
+
+_pdf_slots = threading.BoundedSemaphore(pdf_concurrency_from_env())
+
+
+def set_pdf_concurrency(n: int) -> None:
+    global _pdf_slots
+    _pdf_slots = threading.BoundedSemaphore(n)
+
+
 def render_pdf(html: str, footer: str | None = None) -> bytes:
+    """Imprime o HTML em PDF; com várias threads de job, no máximo PDF_CONCURRENCY impressões ao mesmo tempo."""
+    with _pdf_slots:
+        return _render_pdf(html, footer)
+
+
+def _render_pdf(html: str, footer: str | None = None) -> bytes:
     if getattr(_state, "browser", None) is not None:
         try:
             return _print(_state.browser, html, footer)
