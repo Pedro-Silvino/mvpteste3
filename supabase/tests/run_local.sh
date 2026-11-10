@@ -187,3 +187,48 @@ CLIENTS="$(psql -d rls -q -At -c "select count(*) from public.portfolio_clients 
 echo "clientes na carteira: $CLIENTS (esperado: 3)"
 if [ "$CLIENTS" != "3" ]; then echo "FAIL: o limite de clientes passou do máximo sob concorrência"; exit 1; fi
 echo "ok: limite de clientes respeita o máximo sob concorrência"
+
+echo "===== 12_monitoring_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/12_monitoring_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO MONITORAMENTO FALHARAM"; exit 1; fi
+echo "Todos os testes do monitoramento passaram: $(echo "$OUT" | grep -c "^ok:")"
+
+mid() { printf '00000000-0000-0000-0003-%012x' "$1"; }
+OWN_MA="00000000-0000-0000-0000-00000000d0a1"; OWN_MB="00000000-0000-0000-0000-00000000d0b1"; USER_M="00000000-0000-0000-0000-0000000000a9"
+
+echo "===== concorrência do monitoramento incluído no plano (4 ativos, incluído 5, 6 ligações ao mesmo tempo)"
+for n in $(seq 5 10); do
+  psql -d rls -q -At -c "$(as_user $USER_M) select public.enable_monitoring('$OWN_MA','$(mid $n)','',true,'v1','parceiro')" >/dev/null 2>&1 &
+done
+wait
+NOT_EXTRA="$(psql -d rls -q -At -c "select count(*) from public.monitored_clients where owner_org = '$OWN_MA' and status = 'ativo' and not is_extra")"
+ACTIVE="$(psql -d rls -q -At -c "select count(*) from public.monitored_clients where owner_org = '$OWN_MA' and status = 'ativo'")"
+echo "ativos: $ACTIVE (esperado: 10), dentro do incluído: $NOT_EXTRA (esperado: 5)"
+if [ "$ACTIVE" != "10" ] || [ "$NOT_EXTRA" != "5" ]; then echo "FAIL: o incluído do plano foi ultrapassado sob concorrência"; exit 1; fi
+echo "ok: o incluído do plano respeita o máximo sob concorrência"
+
+echo "===== concorrência do agendador de monitoramento (6 chamadas, 5 clientes ativos)"
+for s in $(seq 1 6); do
+  psql -d rls -q -At -c "set role service_role; select public.schedule_monitoring(30)" >/dev/null 2>&1 &
+done
+wait
+JOBS="$(psql -d rls -q -At -c "select count(*) from public.jobs where kind = 'monitor' and org_id in ('$(mid 11)','$(mid 12)','$(mid 13)','$(mid 14)','$(mid 15)')")"
+DISTINCT="$(psql -d rls -q -At -c "select count(distinct org_id) from public.jobs where kind = 'monitor' and org_id in ('$(mid 11)','$(mid 12)','$(mid 13)','$(mid 14)','$(mid 15)')")"
+echo "jobs de monitoramento: $JOBS, clientes distintos: $DISTINCT (esperado: 5 e 5)"
+if [ "$JOBS" != "5" ] || [ "$DISTINCT" != "5" ]; then echo "FAIL: o agendador duplicou o monitoramento sob concorrência"; exit 1; fi
+echo "ok: schedule_monitoring não duplica sob concorrência"
+
+echo "===== concorrência do alerta (6 rodadas ao mesmo tempo com o mesmo problema)"
+ALERTS="$(mktemp -d)"
+for s in $(seq 1 6); do
+  psql -d rls -q -At -c "set role service_role; select public.monitor_record_run('$(mid 15)', '{}'::jsonb, array['spf_removed'], '{}'::jsonb)" > "$ALERTS/s$s.txt" 2>/dev/null &
+done
+wait
+NOTIFIED="$(cat "$ALERTS"/s*.txt | grep -c 'spf_removed' || true)"
+REPORTS="$(psql -d rls -q -At -c "select count(*) from public.monitor_reports where client_org = '$(mid 15)'")"
+rm -rf "$ALERTS"
+echo "sessões que receberam o problema como novo: $NOTIFIED (esperado: 1), relatórios do mês: $REPORTS (esperado: 1)"
+if [ "$NOTIFIED" != "1" ] || [ "$REPORTS" != "1" ]; then echo "FAIL: o mesmo alerta foi enviado mais de uma vez sob concorrência"; exit 1; fi
+echo "ok: o alerta não se repete sob concorrência"

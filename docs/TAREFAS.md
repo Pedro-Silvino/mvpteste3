@@ -127,7 +127,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
   - Limites por plano no banco (Grátis 1/1; Simples 10 por mês e 10; Médio 50 e 50; PRO sob consulta), contagem idempotente por cliente e mês; análise preenchida pelo parceiro ou por link; relatório do cliente (marca do parceiro) e ficha interna; teste grátis de 3 meses preso a CNPJ + e-mail verificado, com prazo e renovação configuráveis.
   - Aceite: testes SQL de limite, idempotência, concorrência e RLS (cliente nunca lê a ficha interna); token de link só com hash, com validade e revogação.
   - `[!]` depende do Pedro: aprovar o SQL; confirmar se o teste grátis renova; ligar confirmação de e-mail e coletar CNPJ (mexe em autenticação); mês calendário ou 30 dias.
-- [ ] **E3 Cliente monitorado e relatório mensal** (D53)
+- [~] **E3 Cliente monitorado e relatório mensal** (D53) — banco, worker e telas prontos e testados; falta e-mail transacional configurado, texto da autorização revisado pelo jurídico e aplicar a migração `20261110000200`
   - Cota Simples 5 e Médio 25 (extra R$ 39 só registrado); relatório mensal automático; alerta só quando algo muda; autorização do cliente registrada; e-mail com opção de parar; teste grátis não vira monitoramento.
   - Aceite: sem autorização não monitora; acima da cota registra o extra; sem mudança não alerta; link de parar interrompe; só consultas públicas.
   - `[!]` depende do Pedro: e-mail transacional configurado e texto da autorização revisado pelo jurídico.

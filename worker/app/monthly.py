@@ -30,10 +30,19 @@ def schedule_monthly(db: SchedulerDb, now: datetime | None = None) -> list[str]:
     return created
 
 
+def schedule_monitoring(db: object) -> int:
+    """Cliente monitorado (E3): pede ao banco os jobs 'monitor' do ciclo. Banco sem a função (migração não aplicada) = 0."""
+    fn = getattr(db, "schedule_monitoring", None)
+    return int(fn() or 0) if fn else 0
+
+
 def run_scheduler(db: SchedulerDb) -> None:
     while True:
         try:
             made = schedule_monthly(db)
+            monitored = schedule_monitoring(db)
+            if monitored:
+                log.info("monitoramento agendado para %d cliente(s)", monitored)
             if made:
                 log.info("verificação mensal agendada para %d empresa(s)", len(made))
         except Exception:  # noqa: BLE001 - falha de rede não derruba o agendador

@@ -17,6 +17,7 @@ from app.engine.diff import diff_results, external_changes
 from app.evidence import MAX_BYTES as EVIDENCE_MAX_BYTES, detect_mime, path_belongs_to
 from app.documents import DOC_FOOTER, build_document_context, render_document_html
 from app.mailer import send_email
+from app.monitoring import detect_changes, notifications_for, take_snapshot
 from app.notifications.sos import sos_message
 from app.whatsapp import send_whatsapp
 from app.report import build_context, build_monthly_context, render_html, render_monthly_html, render_pdf, warm_up
@@ -67,6 +68,9 @@ class Db(Protocol):
     def has_active_scan_authorization(self, org_id: str) -> bool: ...
     def notification_targets(self, org_id: str) -> list[dict]: ...
     def evidence_rows(self, org_id: str) -> list[dict]: ...
+    def monitor_target(self, client_org: str) -> dict: ...
+    def monitor_snapshot(self, client_org: str) -> dict | None: ...
+    def monitor_record_run(self, client_org: str, snapshot: dict, present: list[str], summary: dict) -> dict: ...
 
 
 def _scan_externo(db: Db, job: dict) -> None:
@@ -280,6 +284,28 @@ def _mensal(db: Db, job: dict) -> None:
         send_email(to, "Sentinela: algo piorou na verificação do mês", body)
 
 
+def _monitor(db: Db, job: dict) -> None:
+    """Cliente monitorado (E3): foto pública do domínio, comparação com a anterior, registro atômico no banco (que decide o que
+    é problema NOVO e se o relatório do mês já saiu) e e-mails. Cliente parado ou pausado nem é consultado."""
+    client = job["org_id"]
+    target = db.monitor_target(client)
+    if target.get("status") != "ativo":
+        return
+    domain = target.get("domain") or ""
+    if not valid_domain(domain):
+        raise ValueError("invalid_domain")
+    prev = db.monitor_snapshot(client)
+    cur = take_snapshot(domain)
+    present = detect_changes(prev, cur)
+    res = db.monitor_record_run(client, cur, present, {"checks": cur["checks"], "changes": present, "date": date.today().isoformat()})
+    if res.get("skipped"):
+        return
+    full = {**target, "client_org": client, "checks": cur["checks"]}
+    owner = db.owner_email(target["owner_org"]) if target.get("owner_org") else None
+    for m in notifications_for(full, owner, res.get("new") or [], bool(res.get("report_id")), bool(res.get("first_run")), os.environ.get("APP_ORIGIN", "")):
+        send_email(m["to"], m["subject"], m["html"])  # falha de e-mail não derruba o job (o relatório já está no banco)
+
+
 def _dossie(db: Db, job: dict) -> None:
     """Dossiê de ciberseguro: respostas + coletor + evidências do cofre -> PDF em reports (kind 'dossie') com o SHA-256 do arquivo."""
     org_id, asmt = job["org_id"], job.get("assessment_id")
@@ -326,6 +352,8 @@ def process_one(db: Db) -> bool:
             _aviso(db, job)
         elif job["kind"] == "dossie":
             _dossie(db, job)
+        elif job["kind"] == "monitor":
+            _monitor(db, job)
         else:  # relatorio / mensal chegam nas tarefas T20+; devolve para a fila
             db.finish_job(job["id"], "pendente", "unsupported_kind")
             return True

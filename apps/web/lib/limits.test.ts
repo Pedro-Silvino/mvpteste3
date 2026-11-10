@@ -6,7 +6,7 @@ import { GENERIC_LIMIT_MESSAGE, limitErrorMessage, quotaSentence } from "./limit
 const banned = [...readFileSync(join(__dirname, "..", "..", "..", "docs", "referencias", "frases-proibidas.md"), "utf8").matchAll(/^- "(.+)"\s*$/gm)].map((m) =>
   m[1].toLowerCase(),
 );
-const CODES = ["config_required", "client_limit", "trial_exhausted", "monthly_limit", "consult_required", "client_authorization_required"];
+const CODES = ["trial_cannot_monitor", "client_opted_out", "email_required", "config_required", "client_limit", "trial_exhausted", "monthly_limit", "consult_required", "client_authorization_required"];
 
 describe("limit errors in the owner's words", () => {
   it("explains each code the database raises", () => {

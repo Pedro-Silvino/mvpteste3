@@ -6,6 +6,8 @@ import { formatDateTime } from "@/lib/assessment-data";
 import { externalScore10 } from "@/lib/executive";
 import { parseDetail } from "@/lib/partner-data";
 import { requirePartner } from "@/lib/partner-session";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { MonitorCard } from "./monitor-card";
 import base12 from "@/lib/base12.json";
 import { bandFor, STATUS_LABEL } from "@/lib/result";
 import { controlName, ESSENTIAL_CONTROLS, evaluateReadiness, LEVEL_CHIP, LEVEL_LABEL, REASON_LABEL, type ControlStatus } from "@/lib/readiness";
@@ -36,6 +38,8 @@ export default async function CorretorClientePage({ params }: { params: Promise<
         </Link>
       </p>
       <PageHeader title={d.domain ?? d.name} subtitle={`${d.sector ?? "Setor não informado"} · ${d.employees_range ?? "porte não informado"} funcionários · entrou em ${formatDateTime(d.created_at)}`} />
+
+      <MonitorCard supabase={supabase as unknown as SupabaseClient} clientOrg={id} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">

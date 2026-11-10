@@ -13,6 +13,11 @@ export type LimitCode =
   | "invalid_size"
   | "invalid_sector"
   | "account_required"
+  | "trial_cannot_monitor"
+  | "client_opted_out"
+  | "email_required"
+  | "invalid_email"
+  | "invalid_mode"
   | "forbidden";
 
 const MESSAGES: Record<LimitCode, string> = {
@@ -28,6 +33,11 @@ const MESSAGES: Record<LimitCode, string> = {
   invalid_size: "Escolha a faixa de funcionários.",
   invalid_sector: "Escolha o setor.",
   account_required: "Crie a sua conta para continuar.",
+  trial_cannot_monitor: "O teste gratuito não inclui monitoramento mensal. Escolha um plano para monitorar clientes.",
+  client_opted_out: "Este cliente pediu para parar de receber o monitoramento. Só ele pode voltar a autorizar.",
+  email_required: "Para enviar o relatório direto ao cliente, informe o e-mail dele.",
+  invalid_email: "E-mail inválido. Confira o endereço.",
+  invalid_mode: "Escolha como o relatório será enviado.",
   forbidden: "Você não tem permissão para esta ação.",
 };
 

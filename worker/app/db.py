@@ -25,7 +25,7 @@ def load_env(path: Path = Path(__file__).resolve().parent.parent / ".env") -> di
     return status
 
 
-JOB_KINDS = ("scan_externo", "processar", "relatorio", "mensal", "evidencia", "aviso", "dossie")
+JOB_KINDS = ("scan_externo", "processar", "relatorio", "mensal", "evidencia", "aviso", "dossie", "monitor")
 
 
 class SupabaseDb:
@@ -350,6 +350,33 @@ class SupabaseDb:
         if u.status_code != 200:
             return None
         return u.json().get("email") or None  # sessão anônima não tem e-mail
+
+    # ---- cliente monitorado (migração 20261110000200_monitoring)
+    def schedule_monitoring(self) -> int:
+        r = self.client.post("/rpc/schedule_monitoring", json={})
+        if r.status_code == 404:  # migração ainda não aplicada
+            return 0
+        r.raise_for_status()
+        return int(r.json() or 0)
+
+    def monitor_target(self, client_org: str) -> dict:
+        r = self.client.post("/rpc/monitor_target", json={"p_client": client_org})
+        r.raise_for_status()
+        return r.json() or {"status": "none"}
+
+    def monitor_snapshot(self, client_org: str) -> dict | None:
+        r = self.client.get("/monitor_snapshots", params={"client_org": f"eq.{client_org}", "select": "snapshot", "limit": 1})
+        r.raise_for_status()
+        rows = r.json()
+        return rows[0]["snapshot"] if rows else None
+
+    def monitor_record_run(self, client_org: str, snapshot: dict, present: list[str], summary: dict) -> dict:
+        r = self.client.post(
+            "/rpc/monitor_record_run",
+            json={"p_client": client_org, "p_snapshot": snapshot, "p_present": present, "p_summary": summary},
+        )
+        r.raise_for_status()
+        return r.json()
 
     # ---- robustez
     def mark_assessment_error(self, assessment_id: str) -> None:

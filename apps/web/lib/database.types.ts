@@ -1204,6 +1204,12 @@ export type Database = {
         Args: { p_auth_version: string; p_client: string; p_client_authorized: boolean; p_mode: string; p_owner: string }
         Returns: Json
       }
+      disable_monitoring: { Args: { p_client: string; p_owner: string }; Returns: undefined }
+      enable_monitoring: {
+        Args: { p_auth_version: string; p_authorized: boolean; p_client: string; p_email: string; p_owner: string; p_report_mode?: string }
+        Returns: Json
+      }
+      stop_monitoring_by_link: { Args: { p_client: string; p_sig: string }; Returns: string }
       is_valid_cnpj: { Args: { p: string }; Returns: boolean }
       register_client: { Args: { p_client: string; p_owner: string }; Returns: undefined }
       register_single_analysis: { Args: { p_client: string; p_owner: string }; Returns: string }
