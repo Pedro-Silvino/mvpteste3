@@ -3,7 +3,9 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { ORG_COOKIE } from "@/lib/org";
+import { precheckClientAnalysis } from "@/lib/client-analysis";
+import { limitErrorMessage } from "@/lib/limits";
+import { ORG_COOKIE, ownOrgId } from "@/lib/org";
 import { requirePartner } from "@/lib/partner-session";
 import { clientIp, createOrgErrorMessage } from "@/lib/request";
 import { createClient } from "@/lib/supabase/server";
@@ -19,9 +21,16 @@ export async function startClientDiagnostic(_prev: ClientFormState, formData: Fo
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   if (formData.get("authorized") !== "on") return { fieldErrors: { authorized: ["Confirme que o cliente autorizou."] }, values };
 
-  const { overview } = await requirePartner();
+  const { overview, user } = await requirePartner();
   const ip = clientIp(await headers());
   const supabase = await createClient(ip ? { "x-forwarded-for": ip } : undefined);
+
+  // Limits first (E2): creating the client company enqueues a public scan, so refuse BEFORE creating it. The database still
+  // counts under a lock in register_client and generate_client_analysis, so a race cannot pass the limit.
+  const ownerOrg = await ownOrgId(supabase, user.id);
+  if (!ownerOrg) redirect("/comecar");
+  const pre = await precheckClientAnalysis((name, args) => supabase.rpc(name as never, args as never), ownerOrg);
+  if (pre.error) return { error: pre.error, values };
   const { data: orgId, error } = await supabase.rpc("create_organization", {
     p_name: parsed.data.domain,
     p_cnpj: "",
@@ -34,6 +43,24 @@ export async function startClientDiagnostic(_prev: ClientFormState, formData: Fo
   if (error || !orgId) {
     console.error("partner create_organization failed", { code: error?.code, message: error?.message });
     return { error: createOrgErrorMessage(error?.message), values };
+  }
+  const termsVersion = process.env.TERMS_VERSION ?? "1.0";
+  const { error: registerError } = await supabase.rpc("register_client", { p_owner: ownerOrg, p_client: orgId });
+  if (registerError) {
+    console.error("register_client failed", { code: registerError.code, message: registerError.message });
+    return { error: limitErrorMessage(registerError.message), values };
+  }
+  // The broker declares that the client authorized the analysis (checkbox above); the database records who, when and which text version.
+  const { error: generateError } = await supabase.rpc("generate_client_analysis", {
+    p_owner: ownerOrg,
+    p_client: orgId,
+    p_mode: "parceiro",
+    p_client_authorized: true,
+    p_auth_version: termsVersion,
+  });
+  if (generateError) {
+    console.error("generate_client_analysis failed", { code: generateError.code, message: generateError.message });
+    return { error: limitErrorMessage(generateError.message), values };
   }
   const { error: shareError } = await supabase.rpc("grant_partner_share", { p_org: orgId });
   if (shareError) console.error("grant_partner_share failed", { code: shareError.code, message: shareError.message });

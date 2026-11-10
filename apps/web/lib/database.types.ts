@@ -665,9 +665,12 @@ export type Database = {
       organizations: {
         Row: {
           cnpj: string | null
+          cnpj_root: string | null
+          configured_at: string | null
           created_at: string
           created_by: string
           domain: string | null
+          legal_name: string | null
           employees_range: string | null
           id: string
           name: string
@@ -678,9 +681,12 @@ export type Database = {
         }
         Insert: {
           cnpj?: string | null
+          cnpj_root?: string | null
+          configured_at?: string | null
           created_at?: string
           created_by: string
           domain?: string | null
+          legal_name?: string | null
           employees_range?: string | null
           id?: string
           name: string
@@ -691,9 +697,12 @@ export type Database = {
         }
         Update: {
           cnpj?: string | null
+          cnpj_root?: string | null
+          configured_at?: string | null
           created_at?: string
           created_by?: string
           domain?: string | null
+          legal_name?: string | null
           employees_range?: string | null
           id?: string
           name?: string
@@ -1184,6 +1193,27 @@ export type Database = {
       org_partner_status: { Args: { p_org: string }; Returns: Json }
       partner_client_detail: { Args: { p_org: string }; Returns: Json }
       partner_client_snapshot: { Args: { p_org: string }; Returns: Json }
+      analysis_link_state: { Args: { p_token: string }; Returns: string }
+      analysis_quota: { Args: { p_owner: string }; Returns: Json }
+      configure_organization: {
+        Args: { p_cnpj: string; p_employees_range: string; p_legal_name: string; p_org: string; p_sector: string }
+        Returns: undefined
+      }
+      create_analysis_link: { Args: { p_analysis: string; p_days?: number }; Returns: string }
+      generate_client_analysis: {
+        Args: { p_auth_version: string; p_client: string; p_client_authorized: boolean; p_mode: string; p_owner: string }
+        Returns: Json
+      }
+      is_valid_cnpj: { Args: { p: string }; Returns: boolean }
+      register_client: { Args: { p_client: string; p_owner: string }; Returns: undefined }
+      register_single_analysis: { Args: { p_client: string; p_owner: string }; Returns: string }
+      request_client_report: { Args: { p_analysis: string }; Returns: undefined }
+      revoke_analysis_link: { Args: { p_link: string }; Returns: undefined }
+      save_internal_sheet: {
+        Args: { p_analysis: string; p_est_monthly_cents: number; p_notes: string; p_opportunities: Json }
+        Returns: undefined
+      }
+      staff_reset_trial: { Args: { p_cnpj_root: string; p_reason: string }; Returns: undefined }
       partner_brand_by_code: { Args: { p_code: string }; Returns: string }
       partner_name_by_code: { Args: { p_code: string }; Returns: string }
       partner_overview: { Args: never; Returns: Json }

@@ -41,7 +41,7 @@ describe("painel navigation", () => {
     expect(clients.items.map((i) => i.href)).toEqual(["/corretor", "/corretor/cliente/novo"]);
   });
   it("moves company data and answers to the profile menu", () => {
-    expect(PROFILE_LINKS.map((l) => l.href)).toEqual(["/painel/empresa", "/painel/respostas"]);
+    expect(PROFILE_LINKS.map((l) => l.href)).toEqual(["/painel/empresa", "/painel/configuracao", "/painel/respostas"]);
   });
 });
 

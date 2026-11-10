@@ -123,7 +123,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
   - Arquivo de perfis (empresa direta, cliente de corretor, corretor, MSP) validado por Zod; página e textos por destino; padrão seguro = versão atual.
   - Aceite: perfil inválido devolve a página de hoje; perguntas e nota idênticas em todos os perfis; sem palavra proibida (§5); heurística de acessibilidade verde.
   - `[!]` depende do Pedro: aprovar os textos de cada destino.
-- [ ] **E2 Limites e análise de cliente** (D50, D51, D52)
+- [~] **E2 Limites e análise de cliente** (D50, D51, D52, D59, D60) — banco e telas de configuração e limites prontos e testados; faltam a página do link do cliente, o PDF com marca e fechar `create_organization` (ver D60)
   - Limites por plano no banco (Grátis 1/1; Simples 10 por mês e 10; Médio 50 e 50; PRO sob consulta), contagem idempotente por cliente e mês; análise preenchida pelo parceiro ou por link; relatório do cliente (marca do parceiro) e ficha interna; teste grátis de 3 meses preso a CNPJ + e-mail verificado, com prazo e renovação configuráveis.
   - Aceite: testes SQL de limite, idempotência, concorrência e RLS (cliente nunca lê a ficha interna); token de link só com hash, com validade e revogação.
   - `[!]` depende do Pedro: aprovar o SQL; confirmar se o teste grátis renova; ligar confirmação de e-mail e coletar CNPJ (mexe em autenticação); mês calendário ou 30 dias.

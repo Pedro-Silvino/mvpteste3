@@ -26,49 +26,49 @@ psql -d rls -f "$ROOT/supabase/tests/01_rls_test.sql"
 echo "===== 02_features_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/02_features_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DE FUNCIONALIDADES FALHARAM"; exit 1; fi
 echo "Todos os testes de funcionalidades passaram: $(echo "$OUT" | grep -c '^ok:')"
 
 echo "===== 03_partners_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/03_partners_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DE CORRETORES FALHARAM"; exit 1; fi
 echo "Todos os testes de corretores passaram: $(echo "$OUT" | grep -c '^ok:')"
 
 echo "===== 03_worm_vault_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/03_worm_vault_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO COFRE/TPRM FALHARAM"; exit 1; fi
 echo "Todos os testes do cofre e do TPRM passaram: $(echo "$OUT" | grep -c '^ok:')"
 
 echo "===== 04_wiring_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/04_wiring_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DA AMARRACAO FALHARAM"; exit 1; fi
 echo "Todos os testes da amarração passaram: $(echo "$OUT" | grep -c '^ok:')"
 
 echo "===== 05_launch_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/05_launch_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO LANCAMENTO FALHARAM"; exit 1; fi
 echo "Todos os testes do lançamento passaram: $(echo "$OUT" | grep -c '^ok:')"
 
 echo "===== 06_partner_clients_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/06_partner_clients_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DOS CLIENTES DO CORRETOR FALHARAM"; exit 1; fi
 echo "Todos os testes dos clientes do corretor passaram: $(echo "$OUT" | grep -c "^ok:")"
 
 echo "===== 07_queue_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/07_queue_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DA FILA FALHARAM"; exit 1; fi
 echo "Todos os testes da fila passaram: $(echo "$OUT" | grep -c "^ok:")"
 
@@ -94,7 +94,7 @@ echo "ok: claim_next_job não repete job sob concorrência"
 echo "===== 08_rate_limit_monthly_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/08_rate_limit_monthly_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO LIMITE E DO AGENDADOR FALHARAM"; exit 1; fi
 echo "Todos os testes do limite e do agendador passaram: $(echo "$OUT" | grep -c "^ok:")"
 
@@ -128,13 +128,62 @@ echo "ok: schedule_monthly não duplica sob concorrência"
 echo "===== 09_subscribe_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/09_subscribe_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DA CONTRATACAO FALHARAM"; exit 1; fi
 echo "Todos os testes da contratação passaram: $(echo "$OUT" | grep -c "^ok:")"
 
 echo "===== 10_profiles_test.sql"
 OUT="$(psql -d rls -f "$ROOT/supabase/tests/10_profiles_test.sql" 2>&1)"
 echo "$OUT" | grep -E "^(ok|FAIL):" || true
-echo "$OUT" | grep -iE "ERROR|FATAL" | grep -v "should have errored" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DOS PERFIS FALHARAM"; exit 1; fi
 echo "Todos os testes dos perfis passaram: $(echo "$OUT" | grep -c "^ok:")"
+
+echo "===== 11_limits_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/11_limits_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DE LIMITES E ANALISE DE CLIENTE FALHARAM"; exit 1; fi
+echo "Todos os testes de limites e análise de cliente passaram: $(echo "$OUT" | grep -c "^ok:")"
+
+cid() { printf '00000000-0000-0000-0001-%012x' "$1"; }
+as_user() { echo "select public.t_as('$1'); set role authenticated;"; }
+
+echo "===== concorrência do teste grátis (8 sessões, 1 geração restante)"
+OWN_A="00000000-0000-0000-0000-00000000ca01"; USER_A="00000000-0000-0000-0000-0000000000a1"
+GENS="$(mktemp -d)"
+for n in $(seq 1 8); do
+  psql -d rls -q -At -c "$(as_user $USER_A) select public.generate_client_analysis('$OWN_A','$(cid $n)','parceiro',true,'v1')" > "$GENS/s$n.txt" 2>/dev/null &
+done
+wait
+OKS="$(cat "$GENS"/s*.txt | grep -c '^{"id"' || true)"
+USED="$(psql -d rls -q -At -c "select generations_used from public.trial_usage where cnpj_root = '31000001'")"
+rm -rf "$GENS"
+echo "gerações liberadas: $OKS (esperado: 1), contador: $USED (esperado: 3)"
+if [ "$OKS" != "1" ] || [ "$USED" != "3" ]; then echo "FAIL: o teste grátis passou do limite sob concorrência"; exit 1; fi
+echo "ok: teste grátis respeita o limite sob concorrência"
+
+echo "===== concorrência do limite mensal do Simples (6 clientes diferentes, 1 vaga)"
+OWN_B="00000000-0000-0000-0000-00000000cb02"; USER_B="00000000-0000-0000-0000-0000000000b1"
+GENS="$(mktemp -d)"
+for n in $(seq 9 14); do
+  psql -d rls -q -At -c "$(as_user $USER_B) select public.generate_client_analysis('$OWN_B','$(cid $n)','parceiro',true,'v1')" > "$GENS/s$n.txt" 2>/dev/null &
+done
+wait
+OKS="$(cat "$GENS"/s*.txt | grep -c '^{"id"' || true)"
+COUNTED="$(psql -d rls -q -At -c "select count(*) from public.client_analyses where owner_org = '$OWN_B' and counted")"
+rm -rf "$GENS"
+echo "análises liberadas: $OKS (esperado: 1), contadas no mês: $COUNTED (esperado: 3)"
+if [ "$OKS" != "1" ] || [ "$COUNTED" != "3" ]; then echo "FAIL: o limite mensal passou do máximo sob concorrência"; exit 1; fi
+echo "ok: limite mensal respeita o máximo sob concorrência"
+
+echo "===== concorrência do limite de clientes do grátis (6 registros, 1 vaga)"
+OWN_C="00000000-0000-0000-0000-00000000cc03"; USER_C="00000000-0000-0000-0000-0000000000c1"
+for n in $(seq 17 22); do
+  psql -d rls -q -At -c "$(as_user $USER_C) select public.register_client('$OWN_C','$(cid $n)')" >/dev/null 2>&1 &
+done
+wait
+CLIENTS="$(psql -d rls -q -At -c "select count(*) from public.portfolio_clients where owner_org = '$OWN_C'")"
+echo "clientes na carteira: $CLIENTS (esperado: 3)"
+if [ "$CLIENTS" != "3" ]; then echo "FAIL: o limite de clientes passou do máximo sob concorrência"; exit 1; fi
+echo "ok: limite de clientes respeita o máximo sob concorrência"

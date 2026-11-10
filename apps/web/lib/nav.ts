@@ -49,6 +49,7 @@ export const SOS_ITEM: NavItem = { href: "/painel/sos", label: "SOS", icon: "ale
 
 export const PROFILE_LINKS = [
   { href: "/painel/empresa", label: "Dados da empresa" },
+  { href: "/painel/configuracao", label: "Configuração" },
   { href: "/painel/respostas", label: "Minhas respostas" },
 ] as const;
 

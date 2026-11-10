@@ -9,6 +9,7 @@ import { buildAccounts, filterAccounts, parseFilters, portfolioSummary, sortByAt
 import { ownOrgId } from "@/lib/org";
 import { appUrl, requirePartner } from "@/lib/partner-session";
 import { LEVEL_CHIP, LEVEL_LABEL } from "@/lib/readiness";
+import { QuotaCard } from "./quota-card";
 
 const FILTERS = [
   { value: null, label: "Todos" },
@@ -21,7 +22,8 @@ const FILTERS = [
 export default async function CorretorHomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { overview, supabase, user } = await requirePartner();
   const { data: mine } = await supabase.from("memberships").select("org_id").eq("user_id", user.id);
-  const hasOwnCompany = !!(await ownOrgId(supabase, user.id));
+  const ownerOrg = await ownOrgId(supabase, user.id);
+  const hasOwnCompany = !!ownerOrg;
   const ownedOrgs = new Set((mine ?? []).map((m) => m.org_id as string));
   const filters = parseFilters(await searchParams);
   const link = partnerLink(await appUrl(), overview.partner.code);
@@ -47,6 +49,7 @@ export default async function CorretorHomePage({ searchParams }: { searchParams:
           </Link>
         }
       />
+      <QuotaCard supabase={supabase} ownerOrg={ownerOrg} />
 
       <Card tour="partner:minha-empresa">
         <h2 className="text-lg font-bold text-n1">{hasOwnCompany ? "Sua própria empresa" : "Primeiro passo: o diagnóstico da sua empresa"}</h2>
