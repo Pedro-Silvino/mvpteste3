@@ -131,7 +131,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
   - Cota Simples 5 e Médio 25 (extra R$ 39 só registrado); relatório mensal automático; alerta só quando algo muda; autorização do cliente registrada; e-mail com opção de parar; teste grátis não vira monitoramento.
   - Aceite: sem autorização não monitora; acima da cota registra o extra; sem mudança não alerta; link de parar interrompe; só consultas públicas.
   - `[!]` depende do Pedro: e-mail transacional configurado e texto da autorização revisado pelo jurídico.
-- [ ] **E4 Kit de venda e extrato de indicações** (D54, D57, D58)
+- [~] **E4 Kit de venda e extrato de indicações** (D54, D57, D58) — kit, extrato em CSV e topo do dossiê prontos e testados; faltam as 5 perguntas reais (hoje marcador de posição), o parecer sobre a SUSEP, os percentuais finais e aplicar a migração `20261110000300`
   - Kit por perfil com escopo honesto das 6 verificações; topo do dossiê com as 5 perguntas da Kovr; extrato de indicações em CSV para pagar a comissão sobre serviços (~20%) à mão. Nada de comissão de apólice.
   - Aceite: CSV confere centavo a centavo; parceiro só vê os próprios indicados; texto sem palavra proibida nem "varredura completa".
   - `[!]` depende do Pedro: lista das 5 perguntas, tabela de atacado (55% a 65%), percentual de comissão e parecer do advogado sobre a SUSEP.

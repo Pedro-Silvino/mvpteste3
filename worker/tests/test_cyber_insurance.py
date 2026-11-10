@@ -102,3 +102,43 @@ def test_generate_dossier_returns_pdf_and_both_hashes():
     assert out["pdf_sha256"] == hashlib.sha256(out["pdf"]).hexdigest()
     assert out["content_sha256"] == content_sha256(c)
     assert len(re.findall(rb"/Type\s*/Page(?![s])", out["pdf"])) == 2
+
+
+# ---------------------------------------------------------------- as 5 perguntas essenciais no topo (E4, D58)
+def test_dossier_answers_the_five_essential_questions_at_the_top():
+    c = ctx()
+    assert [q["id"] for q in c["respostas_essenciais"]] == ["Q1", "Q2", "Q3", "Q4", "Q5"]
+    assert all(q["resposta"] == "Sim" for q in c["respostas_essenciais"])
+    html = render_dossier_html(c, content_sha256(c))
+    assert html.index("perguntas essenciais") < html.index("Situação por tema")
+
+
+def test_essential_answers_follow_the_mapped_controls():
+    c = ctx({**{k: "sim" for k in ALL}, "C03": "nao", "C06": "sim", "C07": "nao"})
+    by = {q["id"]: q["resposta"] for q in c["respostas_essenciais"]}
+    assert by["Q1"] == "Não" and by["Q2"] == "Não" and by["Q3"] == "Sim"
+
+
+def test_the_five_questions_are_placeholders_until_the_real_ones_arrive_and_say_so():
+    c = ctx()
+    assert all(q["placeholder"] for q in c["respostas_essenciais"])
+    html = render_dossier_html(c, content_sha256(c))
+    assert "PERGUNTA 1" in html and "ainda será substituído" in html
+
+
+def test_a_changed_question_file_changes_the_dossier(tmp_path, monkeypatch):
+    import json
+
+    from app.reports import cyber_insurance as ci
+
+    f = tmp_path / "q.json"
+    f.write_text(json.dumps({"perguntas": [{"id": "Q1", "tema": "T", "texto": "Pergunta real?", "controles": ["C03"], "placeholder": False}]}), encoding="utf-8")
+    monkeypatch.setattr(ci, "QUESTIONS_FILE", f)
+    c = ci.build_dossier_context("E", "e.com.br", compute_control_results({k: "sim" for k in ALL}), [], TODAY)
+    assert [q["texto"] for q in c["respostas_essenciais"]] == ["Pergunta real?"]
+    assert "ainda será substituído" not in ci.render_dossier_html(c, "h")
+
+
+def test_dossier_hash_still_covers_the_essential_answers():
+    a, b = ctx(), ctx({**{k: "sim" for k in ALL}, "C03": "nao"})
+    assert content_sha256(a) != content_sha256(b)

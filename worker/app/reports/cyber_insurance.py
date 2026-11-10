@@ -39,6 +39,8 @@ def items_from_evidence(rows: list[dict]) -> list[dict]:
         if r.get("control_id") in CONTROL_THEME
     ]
 MAX_EVIDENCE_SHOWN = 3
+# As 5 perguntas essenciais das seguradoras (D58). MARCADOR DE POSIÇÃO configurável: o arquivo é trocado quando as reais chegarem.
+QUESTIONS_FILE = Path(__file__).resolve().parent.parent / "engine" / "perguntas-seguradora.json"
 _RANK = {"nao_atende": 0, "sem_dado": 1, "parcial": 2, "atende": 3}
 
 _env = Environment(
@@ -49,6 +51,23 @@ _env = Environment(
 
 def _br_date(iso: str) -> str:
     return datetime.fromisoformat(iso).strftime("%d/%m/%Y")
+
+
+def essential_answers(by_control: dict[str, str]) -> list[dict]:
+    """Resposta de cada pergunta essencial a partir dos controles ligados a ela: Não se algum não atende, Sim se todos atendem."""
+    out = []
+    for q in json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))["perguntas"]:
+        st = [by_control.get(c, "sem_dado") for c in q["controles"]]
+        if "nao_atende" in st:
+            resposta = "Não"
+        elif all(s == "atende" for s in st):
+            resposta = "Sim"
+        elif all(s == "sem_dado" for s in st):
+            resposta = "Sem dado"
+        else:
+            resposta = "Parcial"
+        out.append({"id": q["id"], "tema": q["tema"], "texto": q["texto"], "resposta": resposta, "placeholder": bool(q.get("placeholder"))})
+    return out
 
 
 def build_dossier_context(empresa: str, dominio: str, results: list[dict], vault: list[dict], today: date, verified: bool = False) -> dict:
@@ -85,6 +104,7 @@ def build_dossier_context(empresa: str, dominio: str, results: list[dict], vault
         "nota": nota,
         "faixa": band(nota),
         "verificado": verified,
+        "respostas_essenciais": essential_answers(by_control),
         "secoes": secoes,
         "prontidao": {"em_dia": em_dia, "total": len(secoes)},
         "rodape": FOOTER_REST,

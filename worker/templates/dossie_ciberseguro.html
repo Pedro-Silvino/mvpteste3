@@ -33,6 +33,17 @@
       </div>
     </div>
 
+    <h2>As perguntas essenciais da seguradora</h2>
+    <table>
+      <thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead>
+      <tbody>
+      {% for q in respostas_essenciais %}
+        <tr><td><b>{{ q.tema }}</b><br><span class="q">{{ q.texto }}</span></td><td>{{ q.resposta }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if respostas_essenciais and respostas_essenciais[0].placeholder %}<p class="q">O texto das perguntas é de referência e ainda será substituído pelo da seguradora. A resposta vem dos controles do diagnóstico.</p>{% endif %}
+
     <h2>Situação por tema</h2>
     <table>
       <thead><tr><th>Tema</th><th>Situação</th></tr></thead>

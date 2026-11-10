@@ -9,7 +9,7 @@ import { buildSteps } from "@/lib/questionnaire";
 import { STATUS_LABEL } from "@/lib/result";
 import { requireStaff } from "@/lib/staff";
 import { Card, CHIP, PageHeader } from "../../../painel/ui";
-import { resolveAlert, reviewControl, setPlan } from "../../actions";
+import { registerServiceOrder, resolveAlert, reviewControl, setPlan } from "../../actions";
 
 const field = "field mt-0 px-3 py-2 text-sm";
 
@@ -172,6 +172,22 @@ export default async function StaffOrgPage({ params }: { params: Promise<{ id: s
               ))}
             </ul>
           )}
+        </Card>
+        <Card>
+          <h2 className="text-lg font-bold text-n1">Serviço vendido (indicação)</h2>
+          <p className="mt-1 text-xs text-muted">Só registro, sem cobrança. Entra no extrato do parceiro que indicou esta empresa (comissão só sobre serviços).</p>
+          <form action={registerServiceOrder} className="mt-3 space-y-3">
+            <input type="hidden" name="orgId" value={id} />
+            <label className="block text-sm font-semibold text-n1">
+              Serviço
+              <input name="service" required maxLength={80} className="field mt-1" />
+            </label>
+            <label className="block text-sm font-semibold text-n1">
+              Valor em reais
+              <input name="amountReais" required inputMode="decimal" placeholder="1500,00" className="field mt-1" />
+            </label>
+            <button type="submit" className="btn-primary px-6">Registrar serviço</button>
+          </form>
         </Card>
       </div>
     </>

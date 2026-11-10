@@ -232,3 +232,10 @@ rm -rf "$ALERTS"
 echo "sessões que receberam o problema como novo: $NOTIFIED (esperado: 1), relatórios do mês: $REPORTS (esperado: 1)"
 if [ "$NOTIFIED" != "1" ] || [ "$REPORTS" != "1" ]; then echo "FAIL: o mesmo alerta foi enviado mais de uma vez sob concorrência"; exit 1; fi
 echo "ok: o alerta não se repete sob concorrência"
+
+echo "===== 13_referrals_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/13_referrals_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO EXTRATO DE INDICACOES FALHARAM"; exit 1; fi
+echo "Todos os testes do extrato de indicações passaram: $(echo "$OUT" | grep -c "^ok:")"

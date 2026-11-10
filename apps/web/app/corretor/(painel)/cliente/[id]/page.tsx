@@ -8,6 +8,7 @@ import { parseDetail } from "@/lib/partner-data";
 import { requirePartner } from "@/lib/partner-session";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { MonitorCard } from "./monitor-card";
+import { SalesCard } from "./sales-card";
 import base12 from "@/lib/base12.json";
 import { bandFor, STATUS_LABEL } from "@/lib/result";
 import { controlName, ESSENTIAL_CONTROLS, evaluateReadiness, LEVEL_CHIP, LEVEL_LABEL, REASON_LABEL, type ControlStatus } from "@/lib/readiness";
@@ -17,7 +18,7 @@ export const metadata = { title: "Cliente — Sentinela" };
 export default async function CorretorClientePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const { supabase } = await requirePartner();
+  const { supabase, overview } = await requirePartner();
 
   // The database refuses (and writes nothing) when the client did not authorize sharing or is not this broker's.
   const { data, error } = await supabase.rpc("partner_client_detail", { p_org: id });
@@ -38,6 +39,8 @@ export default async function CorretorClientePage({ params }: { params: Promise<
         </Link>
       </p>
       <PageHeader title={d.domain ?? d.name} subtitle={`${d.sector ?? "Setor não informado"} · ${d.employees_range ?? "porte não informado"} funcionários · entrou em ${formatDateTime(d.created_at)}`} />
+
+      <SalesCard kind={overview.partner.kind} partnerName={overview.partner.name} clientName={d.domain ?? d.name} controls={d.controls as Record<string, ControlStatus>} evidenceControls={d.evidence.map((e) => e.control_id)} />
 
       <MonitorCard supabase={supabase as unknown as SupabaseClient} clientOrg={id} />
 

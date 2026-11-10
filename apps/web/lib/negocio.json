@@ -1,0 +1,54 @@
+{
+  "aviso": "TODOS os valores abaixo são HIPÓTESES de negócio (D48, D54, D59). Este é o único lugar para mudá-los. O banco guarda uma cópia semeada pela migração 20261110000100; o teste apps/web/lib/negocio-config.test.ts falha se as duas divergirem. Depois de aplicadas, mudar um valor é um UPDATE em business_config / plan_limits, sem deploy. As estimativas de receita mensal por serviço (MSP) também são hipóteses e só aparecem na ficha interna do parceiro.",
+  "teste_gratis": {
+    "geracoes_vitalicias": 3,
+    "refazer_mesmo_cliente_conta": true,
+    "clientes_cadastrados": 3
+  },
+  "limites_por_plano": {
+    "express": {
+      "analises_por_mes": null,
+      "clientes": 3,
+      "monitorados_incluidos": 0
+    },
+    "core": {
+      "analises_por_mes": 10,
+      "clientes": 10,
+      "monitorados_incluidos": 5
+    },
+    "pro": {
+      "analises_por_mes": 50,
+      "clientes": 50,
+      "monitorados_incluidos": 25
+    },
+    "scale": {
+      "analises_por_mes": null,
+      "clientes": null,
+      "monitorados_incluidos": null
+    }
+  },
+  "precos_centavos": {
+    "analise_avulsa": 5900,
+    "monitorado_extra_por_mes": 3900
+  },
+  "comissao_servicos_percentual": 20,
+  "atacado_percentual_da_lista": {
+    "minimo": 55,
+    "maximo": 65
+  },
+  "observacao_precos_dos_planos": "Simples R$ 149, Médio P R$ 390 e Médio M R$ 790 continuam em public.plan_prices (D48).",
+  "receita_mensal_estimada_msp_centavos": {
+    "C01": 15000,
+    "C02": 10000,
+    "C03": 30000,
+    "C04": 25000,
+    "C05": 35000,
+    "C06": 40000,
+    "C07": 20000,
+    "C08": 15000,
+    "C09": 20000,
+    "C10": 25000,
+    "C11": 20000,
+    "C12": 15000
+  }
+}

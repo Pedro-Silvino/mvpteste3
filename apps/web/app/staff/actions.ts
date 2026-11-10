@@ -55,3 +55,27 @@ export async function reviewControl(formData: FormData) {
   if (error) console.error("staff_review_control failed", { code: error.code, message: error.message });
   revalidatePath(`/staff/org/${parsed.data.orgId}`);
 }
+
+const serviceSchema = z.object({
+  orgId: z.uuid(),
+  service: z.string().trim().min(2).max(80),
+  amountReais: z.string().regex(/^\d{1,7}(,\d{1,2})?$/, "valor em reais, ex.: 1500 ou 1500,50"),
+  note: z.string().trim().max(300).optional(),
+});
+
+// Only a record of a service sold to a referred company (D54): no charge is made. The commission shows up in the partner statement.
+export async function registerServiceOrder(formData: FormData) {
+  const { supabase } = await requireStaff();
+  const parsed = serviceSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const [reais, cents = "0"] = parsed.data.amountReais.split(",");
+  const amountCents = Number(reais) * 100 + Number(cents.padEnd(2, "0"));
+  const { error } = await supabase.rpc("staff_register_service_order", {
+    p_org: parsed.data.orgId,
+    p_service: parsed.data.service,
+    p_amount_cents: amountCents,
+    p_note: parsed.data.note ?? undefined,
+  });
+  if (error) console.error("staff_register_service_order failed", { code: error.code, message: error.message });
+  revalidatePath(`/staff/org/${parsed.data.orgId}`);
+}

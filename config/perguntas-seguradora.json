@@ -1,0 +1,51 @@
+{
+  "aviso": "MARCADOR DE POSIÇÃO. As 5 perguntas essenciais reais das seguradoras ainda não foram enviadas pelas corretoras (docs/referencias, REF-SEG-FORM-1). Troque o texto e o mapeamento aqui quando chegarem; o dossiê e o resumo do corretor leem este arquivo. Há cópias idênticas em apps/web/lib e worker/app/engine, conferidas por teste.",
+  "perguntas": [
+    {
+      "id": "Q1",
+      "tema": "Verificação em duas etapas (MFA)",
+      "texto": "[PERGUNTA 1: substituir pela pergunta real da seguradora]",
+      "controles": [
+        "C03"
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "Q2",
+      "tema": "Backup e teste de restauração",
+      "texto": "[PERGUNTA 2: substituir pela pergunta real da seguradora]",
+      "controles": [
+        "C06",
+        "C07"
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "Q3",
+      "tema": "Proteção dos computadores (antivírus)",
+      "texto": "[PERGUNTA 3: substituir pela pergunta real da seguradora]",
+      "controles": [
+        "C04"
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "Q4",
+      "tema": "Atualizações de segurança em dia",
+      "texto": "[PERGUNTA 4: substituir pela pergunta real da seguradora]",
+      "controles": [
+        "C05"
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "Q5",
+      "tema": "Plano de resposta a incidentes",
+      "texto": "[PERGUNTA 5: substituir pela pergunta real da seguradora]",
+      "controles": [
+        "C12"
+      ],
+      "placeholder": true
+    }
+  ]
+}
