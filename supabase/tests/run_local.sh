@@ -239,3 +239,10 @@ echo "$OUT" | grep -E "^(ok|FAIL):" || true
 echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO EXTRATO DE INDICACOES FALHARAM"; exit 1; fi
 echo "Todos os testes do extrato de indicações passaram: $(echo "$OUT" | grep -c "^ok:")"
+
+echo "===== 14_funnel_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/14_funnel_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DA MEDICAO FALHARAM"; exit 1; fi
+echo "Todos os testes da medição passaram: $(echo "$OUT" | grep -c "^ok:")"

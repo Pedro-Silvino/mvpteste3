@@ -1224,6 +1224,7 @@ export type Database = {
       partner_referral_statement: { Args: { p_month: string }; Returns: Json }
       staff_cancel_service_order: { Args: { p_id: string }; Returns: undefined }
       staff_referral_statement: { Args: { p_month: string; p_partner: string }; Returns: Json }
+      staff_funnel: { Args: { p_from: string; p_to: string }; Returns: Json }
       staff_register_service_order: {
         Args: { p_amount_cents: number; p_note?: string; p_org: string; p_service: string }
         Returns: string

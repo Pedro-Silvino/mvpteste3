@@ -10,6 +10,32 @@ Data: 2026-11-09 · Base: decisões D48 a D58 (`docs/DECISOES.md`), pendências 
 
 ---
 
+## Estado da entrega (atualizado em 2026-11-12)
+
+**Tudo foi implementado e testado só no ambiente local. Nada foi aplicado no Supabase remoto, nada foi enviado ao GitHub, nenhum deploy.** Um commit por etapa na branch `release/prova-cyber-v1` (`1b5aec5` E0, `8aefa7b` E1, `7a5798d` E2, `c689857` E3, `0785658` E4 e o commit da E5).
+
+| Etapa | Entregue | Falta |
+|---|---|---|
+| **E0** biblioteca | Estrutura `docs/referencias/`, `INDEX`, glossário, frases proibidas, mapeamento Base 12 (44 linhas), spec do Plano de incidente, `cite()` que diz "não está na biblioteca", `scripts/ref_ingest.py`, regra no CLAUDE.md, 19 testes | **Os arquivos oficiais** (o download foi negado e eu não contornei): você coloca e roda o `ref_ingest.py`. IDs do CIS escritos de memória, marcados "conferir". Política e Designação ainda sem spec |
+| **E1** perfis | 4 perfis validados, `/para/[perfil]`, `/p/CODIGO`, perfil guardado com a empresa, atalhos no painel, marca do parceiro só com autorização registrada | Você aprovar os textos; ver as páginas no navegador |
+| **E2** limites | Configuração (CNPJ com dígitos), teste grátis de 3 gerações por CNPJ raiz, limites por plano no banco com trava, análise avulsa (registro), carteira, ficha interna, link com token, reset pelo staff, 91 testes e 3 concorrências exatas | **Fechar `create_organization`** (D60: quem chama o RPC direto passa dos limites); página em que o cliente responde pelo link; PDF do cliente com a marca; telas da avulsa e da ficha |
+| **E3** monitorado | Tabelas, agendador, job `monitor`, relatório mensal por e-mail, alerta só em mudança, opt-out por link assinado, cota incluída e extra registrado, 51 testes e 3 concorrências | E-mail transacional configurado; texto da autorização revisado; ver o fluxo com e-mail e DNS reais; o relatório do monitorado é e-mail, não PDF |
+| **E4** kit e extrato | Kit do MSP e do corretor, 5 perguntas no topo do dossiê (marcador), extrato CSV de comissão sobre serviços, 21 testes | As 5 perguntas reais; parecer da SUSEP; tabela de atacado sem tela; textos de venda sem revisão |
+| **E5** medição | Funil por parceiro e perfil, triggers, `/staff/medicao`, 18 testes | Decidir sobre aviso de cookies (não há cookie novo) |
+
+**Números finais (rodados em 2026-11-12):** web **374 testes** (eram 296), `typecheck`, `lint` e `build` sem erro; worker **308** (eram 239); banco local **508 testes SQL nomeados** (eram 308) e **9 verificações de concorrência** (eram 3), 0 falhas.
+
+## O que depende de você (lista consolidada)
+
+1. **Aplicar as migrações no remoto**, uma por vez, na ordem, com `get_advisors` e regeneração dos tipos depois de cada uma. Os 5 arquivos `20261109*` (já eram pendentes) e os 5 novos: `20261110000000_profiles.sql`, `20261110000100_limits_and_client_analysis.sql`, `20261110000200_monitoring.sql`, `20261110000300_referrals.sql`, `20261110000400_funnel.sql`. Cada um traz o "como desfazer" no topo. **Nunca aplicar** a `20261027000000_prova_cyber_commercial.sql`. Eu mostro o SQL de cada uma antes (estão em `supabase/migrations/`). Os tipos em `apps/web/lib/database.types.ts` foram editados à mão e devem ser regenerados.
+2. **Push** e qualquer deploy.
+3. **Fontes oficiais** para a E0 (lista no `docs/referencias/INDEX.md`) e a conferência dos IDs do CIS IG1.
+4. **Textos jurídicos finais**: Termos, Privacidade, DPA, contratação e a **autorização do monitoramento** (hoje a versão é a dos Termos, `TERMS_VERSION`), todos como rascunho `[REVISÃO JURÍDICA]`.
+5. **Questionários das corretoras**: as 5 perguntas reais (trocar `config/perguntas-seguradora.json` e as duas cópias) e o **parecer sobre a SUSEP**.
+6. **Turnstile** (Cloudflare + captcha no Supabase Auth), **e-mail transacional** (Resend e `MAIL_FROM`, `APP_ORIGIN`, domínio com SPF, DKIM e DMARC), **staging** e **onde rodar o worker**.
+7. **Validar os preços e limites** (todos hipóteses em `config/negocio.json`: planos, R$ 59, R$ 39, 3 gerações, 3 clientes, 20% de comissão, estimativas de receita do MSP, 55 a 65% de atacado).
+8. **Decisões que ficaram abertas:** alterar ou não `create_organization` para impor os limites (D60); ligar a confirmação de e-mail (a D59 aceitou o risco); aviso de cookies; o teste grátis não renova (foi o que a sua instrução disse e o que entrou).
+
 ## Ordem e dependências
 
 ```

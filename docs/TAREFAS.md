@@ -135,7 +135,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
   - Kit por perfil com escopo honesto das 6 verificações; topo do dossiê com as 5 perguntas da Kovr; extrato de indicações em CSV para pagar a comissão sobre serviços (~20%) à mão. Nada de comissão de apólice.
   - Aceite: CSV confere centavo a centavo; parceiro só vê os próprios indicados; texto sem palavra proibida nem "varredura completa".
   - `[!]` depende do Pedro: lista das 5 perguntas, tabela de atacado (55% a 65%), percentual de comissão e parecer do advogado sobre a SUSEP.
-- [ ] **E5 Medição por origem**
+- [~] **E5 Medição por origem** — funil por origem pronto e testado (migração `20261110000400`, painel `/staff/medicao`); falta aplicar no remoto e você decidir sobre aviso de cookies (hoje não há cookie novo)
   - Origem (parceiro, perfil, campanha) e funil agregado em `/staff`, sem dado pessoal.
   - Aceite: nenhuma linha guarda e-mail, IP ou nome; origem desconhecida vira "direto"; só a equipe lê.
   - `[!]` depende do Pedro: definir origens e eventos; decidir sobre aviso de cookies.
