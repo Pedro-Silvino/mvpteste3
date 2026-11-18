@@ -7,6 +7,7 @@ import { externalScore10 } from "@/lib/executive";
 import { parseDetail } from "@/lib/partner-data";
 import { requirePartner } from "@/lib/partner-session";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { InsurerCard } from "./insurer-card";
 import { MonitorCard } from "./monitor-card";
 import { SalesCard } from "./sales-card";
 import base12 from "@/lib/base12.json";
@@ -39,6 +40,8 @@ export default async function CorretorClientePage({ params }: { params: Promise<
         </Link>
       </p>
       <PageHeader title={d.domain ?? d.name} subtitle={`${d.sector ?? "Setor não informado"} · ${d.employees_range ?? "porte não informado"} funcionários · entrou em ${formatDateTime(d.created_at)}`} />
+
+      <InsurerCard input={{ name: d.name, domain: d.domain, sector: d.sector, employeesRange: d.employees_range, score: d.score, completedAt: d.completed_at, controls: d.controls as Record<string, ControlStatus>, evidenceControls: d.evidence.map((e) => e.control_id), externalChecks: d.external_checks }} />
 
       <SalesCard kind={overview.partner.kind} partnerName={overview.partner.name} clientName={d.domain ?? d.name} controls={d.controls as Record<string, ControlStatus>} evidenceControls={d.evidence.map((e) => e.control_id)} />
 

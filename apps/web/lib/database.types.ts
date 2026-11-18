@@ -1222,6 +1222,10 @@ export type Database = {
       staff_reset_trial: { Args: { p_cnpj_root: string; p_reason: string }; Returns: undefined }
       partner_brand_by_code: { Args: { p_code: string }; Returns: string }
       partner_referral_statement: { Args: { p_month: string }; Returns: Json }
+      submit_manual_snapshot: {
+        Args: { p_collected_at: string; p_collector_version: string; p_device_ref: string; p_org: string; p_summary_text: string }
+        Returns: undefined
+      }
       staff_cancel_service_order: { Args: { p_id: string }; Returns: undefined }
       staff_referral_statement: { Args: { p_month: string; p_partner: string }; Returns: Json }
       staff_funnel: { Args: { p_from: string; p_to: string }; Returns: Json }

@@ -4,25 +4,16 @@ export type IconName = "home" | "shield" | "report" | "plans" | "kits" | "eviden
 export type NavItem = { href: string; label: string; icon: IconName; only?: "guided" | "scale" };
 export type NavGroup = { title: string; items: readonly NavItem[]; only?: "scale" };
 
-// Painel menu, grouped so the sidebar stays short. SOS is pinned apart; company data and answers live in the profile menu.
+// Painel menu: four entries here plus the SOS button pinned apart = five. The pages that left the menu (Riscos, Respostas,
+// Relatório, Evidências, Planos...) still exist and are reached by shortcuts inside these pages and by the profile menu.
 const GROUPS: readonly NavGroup[] = [
   {
     title: "Principal",
     items: [
-      { href: "/painel", label: "Visão geral", icon: "home" },
-      { href: "/executivo", label: "Relatório executivo", icon: "report" },
-      { href: "/painel/riscos", label: "Riscos", icon: "shield" },
-      { href: "/painel/relatorio", label: "Relatório", icon: "report" },
-      { href: "/painel/planos", label: "Planos", icon: "plans" },
-    ],
-  },
-  {
-    title: "Provas e documentos",
-    items: [
-      { href: "/painel/evidencias", label: "Evidências", icon: "evidence" },
-      { href: "/painel/documentos", label: "Documentos", icon: "kits" },
-      { href: "/painel/dossie", label: "Dossiê", icon: "report", only: "guided" },
-      { href: "/painel/agente", label: "Coletor", icon: "agent" },
+      { href: "/painel", label: "Prontidão Cyber", icon: "home" },
+      { href: "/painel/agente", label: "Verificação Técnica", icon: "agent" },
+      { href: "/painel/documentos", label: "Dossiê & Documentos", icon: "kits" },
+      { href: "/painel/empresa", label: "Empresa & Plano", icon: "building" },
     ],
   },
   {
@@ -48,13 +39,13 @@ const CLIENTS_GROUP: NavGroup = {
 export const SOS_ITEM: NavItem = { href: "/painel/sos", label: "SOS", icon: "alert" };
 
 export const PROFILE_LINKS = [
-  { href: "/painel/empresa", label: "Dados da empresa" },
   { href: "/painel/configuracao", label: "Configuração" },
   { href: "/painel/respostas", label: "Minhas respostas" },
+  { href: "/painel/planos", label: "Planos e assinatura" },
 ] as const;
 
 export function visibleGroups(plan: string, isPartner = false): NavGroup[] {
-  const groups = isPartner ? [...GROUPS.slice(0, 2), CLIENTS_GROUP, ...GROUPS.slice(2)] : GROUPS;
+  const groups = isPartner ? [GROUPS[0], CLIENTS_GROUP, ...GROUPS.slice(1)] : GROUPS;
   return groups.filter((g) => !g.only || plan === "scale")
     .map((g) => ({
       ...g,
@@ -82,3 +73,24 @@ export function openSecondary(groups: readonly NavGroup[], path: string, saved: 
 export function toggleSecondary(open: string | null, title: string): string | null {
   return open === title ? null : title;
 }
+
+// Shortcuts inside the five entries: the pages that left the sidebar stay one click away.
+export type Shortcut = { href: string; label: string; hint: string };
+
+export const READINESS_SHORTCUTS: readonly Shortcut[] = [
+  { href: "/painel/riscos", label: "Riscos", hint: "O que mais pede atenção e como resolver." },
+  { href: "/painel/respostas", label: "Questionário Base 12", hint: "Revise as suas respostas." },
+  { href: "/executivo", label: "Relatório executivo", hint: "Nota, riscos e checagem externa explicados." },
+  { href: "/painel/relatorio", label: "Relatório", hint: "O resumo em PDF." },
+];
+
+export const DOCUMENT_SHORTCUTS: readonly Shortcut[] = [
+  { href: "/painel/relatorio/arquivo", label: "Baixar o relatório completo em PDF", hint: "Retrato na data da checagem." },
+  { href: "/painel/evidencias", label: "Cofre de evidências", hint: "Prints e arquivos com data e código de verificação." },
+  { href: "/painel/dossie", label: "Dossiê para a seguradora", hint: "Resumo dos controles que a seguradora costuma perguntar." },
+];
+
+export const COMPANY_SHORTCUTS: readonly Shortcut[] = [
+  { href: "/painel/planos", label: "Gerenciar assinatura e plano", hint: "Ver o plano atual e as opções." },
+  { href: "/painel/configuracao", label: "Configuração da empresa", hint: "CNPJ, porte e setor." },
+];

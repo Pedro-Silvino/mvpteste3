@@ -5,7 +5,9 @@ import { planName } from "@/lib/plans";
 import { attentionCount, externalScore10 } from "@/lib/executive";
 import { bandFor, countByStatus } from "@/lib/result";
 import { DownloadButton } from "../resultado/download-button";
+import { READINESS_SHORTCUTS } from "@/lib/nav";
 import { ProfileShortcuts } from "./profile-shortcuts";
+import { ShortcutLinks } from "./shortcut-links";
 import { ReadinessCard } from "./readiness-card";
 import { ScoreRing } from "./score-ring";
 import { Card, CHIP, Icon, PageHeader } from "./ui";
@@ -57,11 +59,12 @@ export default async function VisaoGeralPage() {
   return (
     <>
       <PageHeader
-        title="Visão geral"
+        title="Prontidão Cyber"
         subtitle={`O retrato de segurança de ${p.org.domain ?? p.org.name}, com base nas suas respostas e na checagem pública.`}
         action={<DownloadButton compact />}
       />
 
+      <ShortcutLinks title="Prontidão Cyber: ir direto para" items={READINESS_SHORTCUTS} />
       <ProfileShortcuts orgId={p.org.id} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

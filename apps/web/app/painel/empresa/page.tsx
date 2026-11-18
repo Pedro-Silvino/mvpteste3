@@ -2,7 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatDateTime } from "@/lib/assessment-data";
 import { getPainel } from "@/lib/painel-data";
 import { createClient } from "@/lib/supabase/server";
+import { COMPANY_SHORTCUTS } from "@/lib/nav";
 import { Card, PageHeader } from "../ui";
+import { ShortcutLinks } from "../shortcut-links";
 import { CompanyForm } from "./company-form";
 import { PartnerShareCard } from "./partner-share";
 import { ScanAuthorizationCard } from "./scan-authorization";
@@ -24,9 +26,10 @@ export default async function EmpresaPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Dados da empresa"
+        title="Empresa & Plano"
         subtitle="Complete os dados quando quiser. Eles aparecem nos relatórios e nos documentos que a equipe prepara para você."
       />
+      <ShortcutLinks title="Empresa & Plano" items={COMPANY_SHORTCUTS} />
       <Card className="max-w-2xl">
         <CompanyForm
           orgId={p.org.id}

@@ -246,3 +246,25 @@ echo "$OUT" | grep -E "^(ok|FAIL):" || true
 echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DA MEDICAO FALHARAM"; exit 1; fi
 echo "Todos os testes da medição passaram: $(echo "$OUT" | grep -c "^ok:")"
+
+echo "===== 15_manual_snapshot_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/15_manual_snapshot_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO COLETOR SEM INSTALACAO FALHARAM"; exit 1; fi
+echo "Todos os testes do coletor sem instalação passaram: $(echo "$OUT" | grep -c "^ok:")"
+
+echo "===== concorrência do envio manual (6 sessões ao mesmo tempo, mesma empresa)"
+SN_ORG="00000000-0000-0000-0000-0000000f00c1"; SN_USER="00000000-0000-0000-0000-0000000f0001"
+SN_REF="e07a8fabfcf3f1639864377557ed36209f6eb0a7b0db5f6721beca684ec43c26"
+SN_SUM='{"machine":{"av_active":true,"av_age_days":0,"bitlocker":null,"is_laptop":true,"last_update_days":3,"os_supported":true,"user_is_local_admin":false}}'
+for s in $(seq 1 6); do
+  psql -d rls -q -At -c "$(as_user $SN_USER) select public.submit_manual_snapshot('$SN_ORG','1.0.0-clip','$SN_REF',now(),'$SN_SUM')" >/dev/null 2>&1 &
+done
+wait
+SN_ROWS="$(psql -d rls -q -At -c "select count(*) from public.scan_results where org_id = '$SN_ORG'")"
+SN_COMPL="$(psql -d rls -q -At -c "select count(*) from public.assessments where org_id = '$SN_ORG' and kind = 'completo'")"
+SN_JOBS="$(psql -d rls -q -At -c "select count(*) from public.jobs where org_id = '$SN_ORG' and kind = 'processar' and status = 'pendente'")"
+echo "envios gravados: $SN_ROWS (esperado: 6), avaliações completo: $SN_COMPL (esperado: 1), jobs pendentes: $SN_JOBS (esperado: 1)"
+if [ "$SN_ROWS" != "6" ] || [ "$SN_COMPL" != "1" ] || [ "$SN_JOBS" != "1" ]; then echo "FAIL: o envio manual duplicou a avaliação ou o job sob concorrência"; exit 1; fi
+echo "ok: o envio manual não duplica avaliação nem job sob concorrência"

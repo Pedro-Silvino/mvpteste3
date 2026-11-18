@@ -25,6 +25,8 @@ Data: 2026-11-09 · Base: decisões D48 a D58 (`docs/DECISOES.md`), pendências 
 
 **Números finais (rodados em 2026-11-12):** web **374 testes** (eram 296), `typecheck`, `lint` e `build` sem erro; worker **308** (eram 239); banco local **508 testes SQL nomeados** (eram 308) e **9 verificações de concorrência** (eram 3), 0 falhas.
 
+**Atualização de 18/11:** entrou também a migração `20261118000000_manual_snapshot.sql` (coletor sem instalação); some-a à lista de migrações do item 1 abaixo. Pendência nova que depende de você: **hash do nome da máquina com sal** (M2 da auditoria, ver D61 e o HISTORICO).
+
 ## O que depende de você (lista consolidada)
 
 1. **Aplicar as migrações no remoto**, uma por vez, na ordem, com `get_advisors` e regeneração dos tipos depois de cada uma. Os 5 arquivos `20261109*` (já eram pendentes) e os 5 novos: `20261110000000_profiles.sql`, `20261110000100_limits_and_client_analysis.sql`, `20261110000200_monitoring.sql`, `20261110000300_referrals.sql`, `20261110000400_funnel.sql`. Cada um traz o "como desfazer" no topo. **Nunca aplicar** a `20261027000000_prova_cyber_commercial.sql`. Eu mostro o SQL de cada uma antes (estão em `supabase/migrations/`). Os tipos em `apps/web/lib/database.types.ts` foram editados à mão e devem ser regenerados.

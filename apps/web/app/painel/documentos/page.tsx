@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { formatDateTime } from "@/lib/assessment-data";
+import { DOCUMENT_SHORTCUTS } from "@/lib/nav";
 import { getPainel } from "@/lib/painel-data";
 import { createClient } from "@/lib/supabase/server";
 import { AutoRefresh } from "../../resultado/auto-refresh";
@@ -29,6 +31,12 @@ export default async function DocumentosPage() {
       ])
     : [{ data: [] }, { data: [] }];
 
+  // Complete report on guided plans (signed link by id); on the other plans, the free PDF.
+  const completo = p.guided ? p.history.find((h) => h.kind === "completo") : undefined;
+  const pdf = completo
+    ? { href: `${DOCUMENT_SHORTCUTS[0].href}?id=${completo.id}`, label: DOCUMENT_SHORTCUTS[0].label }
+    : { href: "/resultado/pdf", label: "Baixar o resumo gratuito em PDF" };
+
   const latest = new Map<string, NonNullable<typeof docs>[number]>();
   for (const d of docs ?? []) if (!latest.has(d.kind)) latest.set(d.kind, d);
   const generating = new Set((jobs ?? []).map((j) => (j.payload as { document?: string } | null)?.document));
@@ -40,6 +48,23 @@ export default async function DocumentosPage() {
         title="Documentos e orientações"
         subtitle="Modelos para ajustar e aprovar, orientações para a TI, o coletor que confere os computadores e as evidências de cada controle."
       />
+      <Card className="border-teal/40 bg-ice/50">
+        <h2 className="text-lg font-bold text-n1">Dossiê para Seguradora (Relatório Completo)</h2>
+        <p className="mt-1 text-sm text-muted">
+          O relatório completo da sua empresa em PDF, com a nota de maturidade e os controles verificados na data da checagem. Não substitui análise jurídica nem garante
+          aceitação ou indenização por seguradora.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <a href={pdf.href} className="btn-primary">
+            {pdf.label}
+          </a>
+          {DOCUMENT_SHORTCUTS.slice(1).map((s) => (
+            <Link key={s.href} href={s.href} className="link tap text-sm font-semibold">
+              {s.label}
+            </Link>
+          ))}
+        </div>
+      </Card>
       {!p.guided && (
         <LockedCard
           title="Kits de documentos, orientações e coletor"
