@@ -32,6 +32,7 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage("invalid_credentials")).toMatch(/e-mail ou senha/i);
     expect(authErrorMessage("email_exists")).toMatch(/já tem conta/i);
     expect(authErrorMessage("weak_password")).toMatch(/senha/i);
+    expect(authErrorMessage("weak_password", 422, "Password is known to be weak and easy to guess, or is a pwned password")).toMatch(/vazamento/);
     expect(authErrorMessage("over_request_rate_limit")).toMatch(/tentativas/i);
     expect(authErrorMessage(undefined, 429)).toMatch(/tentativas/i);
   });

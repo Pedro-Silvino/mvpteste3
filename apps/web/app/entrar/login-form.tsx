@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { buttonClass, fieldClass, PasswordField } from "@/app/_components/password-field";
+import { TurnstileField } from "@/app/_components/turnstile-field";
+import { captchaMissing, captchaOptions } from "@/lib/auth/captcha";
 import { createClient } from "@/lib/supabase/client";
 import { authErrorMessage, loginSchema } from "@/lib/validation/auth";
 
@@ -11,6 +13,7 @@ export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [captcha, setCaptcha] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -19,8 +22,9 @@ export function LoginForm({ next }: { next: string }) {
     setError(null);
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) return setError(parsed.error.issues[0].message);
+    if (captchaMissing(captcha)) return setError("Confirme que você não é um robô.");
     setLoading(true);
-    const { error } = await createClient().auth.signInWithPassword(parsed.data);
+    const { error } = await createClient().auth.signInWithPassword({ ...parsed.data, options: captchaOptions(captcha) });
     setLoading(false);
     if (error) return setError(authErrorMessage(error.code, error.status));
     router.replace(next);
@@ -50,6 +54,7 @@ export function LoginForm({ next }: { next: string }) {
           Esqueci minha senha
         </Link>
       </p>
+      <TurnstileField onToken={setCaptcha} />
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
