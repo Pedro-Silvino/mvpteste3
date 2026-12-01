@@ -52,7 +52,7 @@ export default async function FornecedoresPage() {
       {!allowed ? (
         <LockedCard
           title="Acompanhe a segurança de quem trabalha com você"
-          text="A gestão de fornecedores faz parte do plano com cadeia de terceiros. Fale com a DataDops para uma proposta sob medida."
+          text="A gestão de fornecedores fica fora deste lançamento."
         />
       ) : (
         <>

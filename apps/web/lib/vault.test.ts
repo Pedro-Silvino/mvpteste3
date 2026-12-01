@@ -45,8 +45,8 @@ describe("vaultInputSchema", () => {
 });
 
 describe("canUseVault", () => {
-  it("mirrors org_can_use_vault", () => {
-    expect(canUseVault("scale")).toBe(true);
+  it("stays off at launch, including the PRO plan id", () => {
+    expect(canUseVault("scale")).toBe(false);
     for (const p of ["express", "core", "pro", "dossie", "360", "", null, undefined]) expect(canUseVault(p)).toBe(false);
   });
 });

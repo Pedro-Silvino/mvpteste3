@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { PLANS, REQUESTABLE_PLANS, type PaidPlanId, type ProposalChoice } from "@/lib/plans";
+import { PLANS, plansOnOffer, REQUESTABLE_PLANS, type PaidPlanId, type ProposalChoice } from "@/lib/plans";
 import { requestPlan } from "../resultado/actions";
 
 const isRequestable = (id: string): id is PaidPlanId => (REQUESTABLE_PLANS as readonly string[]).includes(id);
@@ -81,7 +81,7 @@ export function PlanCards({
       <section id="planos" aria-labelledby="planos-titulo">
         <h2 id="planos-titulo" className="text-lg font-bold text-n1">Planos da plataforma</h2>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
-          {PLANS.map((p) => {
+          {plansOnOffer().map((p) => {
             const current = p.id === currentPlan;
             const wanted = requested === p.id;
             return (

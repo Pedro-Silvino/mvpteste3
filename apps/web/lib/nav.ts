@@ -1,4 +1,4 @@
-import { isGuidedPlan } from "./plans";
+import { isGuidedPlan, PRO_OFFERED } from "./plans";
 
 export type IconName = "home" | "shield" | "report" | "plans" | "kits" | "evidence" | "answers" | "building" | "agent" | "alert";
 export type NavItem = { href: string; label: string; icon: IconName; only?: "guided" | "scale" };
@@ -54,10 +54,11 @@ export const PROFILE_LINKS = [
 
 export function visibleGroups(plan: string, isPartner = false): NavGroup[] {
   const groups = isPartner ? [...GROUPS.slice(0, 2), CLIENTS_GROUP, ...GROUPS.slice(2)] : GROUPS;
-  return groups.filter((g) => !g.only || plan === "scale")
+  const scaleOn = PRO_OFFERED && plan === "scale";
+  return groups.filter((g) => !g.only || (g.only === "scale" && scaleOn))
     .map((g) => ({
       ...g,
-      items: g.items.filter((i) => !i.only || (i.only === "guided" ? isGuidedPlan(plan) : plan === "scale")),
+      items: g.items.filter((i) => !i.only || (i.only === "guided" ? isGuidedPlan(plan) : scaleOn)),
     }))
     .filter((g) => g.items.length > 0);
 }

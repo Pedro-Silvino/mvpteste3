@@ -5,7 +5,7 @@ from app.engine.scoring import CONTROLS, compute_control_results
 from app.report import FOOTER_REST, build_context, render_html, render_pdf
 
 ALL = [f"C{i:02d}" for i in range(1, 13)]
-BANNED = ["empresa segura", "100% seguro", "risco zero", "certificação", "empresa certificada", "garantia de aceitação", "blindagem"]
+BANNED = ["empresa segura", "100% seguro", "risco zero", "certificação", "empresa certificada", "garantia de aceitação", "blindagem", "provimento", "cnj"]
 EXTERNAL = {
     "domain": "exemplo.com.br",
     "score": 60,
@@ -43,6 +43,8 @@ def test_free_html_does_not_reveal_which_controls_or_how_to_fix():
             assert step not in html, step
     assert "E-mail com DMARC" not in html  # nem o resultado de cada checagem externa
     assert "planos" in html and "R$" not in html
+    for word in ("provimento", "cnj"):
+        assert word not in html.lower()
     assert "Retrato do ambiente na data da coleta." in html and FOOTER_REST in html
 
 

@@ -48,8 +48,8 @@ describe("workerEvidenceUrl", () => {
 import { canUseTprm, chainScore, inviteLink, vendorFormSchema } from "./vendor";
 
 describe("canUseTprm", () => {
-  it("mirrors org_can_use_tprm", () => {
-    expect(canUseTprm("scale")).toBe(true);
+  it("stays off at launch, including the PRO plan id", () => {
+    expect(canUseTprm("scale")).toBe(false);
     for (const p of ["express", "core", "pro", "360", null, undefined]) expect(canUseTprm(p)).toBe(false);
   });
 });

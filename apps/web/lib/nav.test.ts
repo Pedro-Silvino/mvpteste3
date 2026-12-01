@@ -19,12 +19,12 @@ describe("painel navigation", () => {
     expect(hrefs("core")).not.toContain("/painel/dossie");
     expect(hrefs("pro")).toContain("/painel/dossie");
   });
-  it("shows vault, questionnaires and vendors only on the future PRO plan", () => {
+  it("hides vault, questionnaires and vendors at launch, even on the PRO plan id", () => {
     for (const h of ["/painel/cofre", "/painel/questionarios", "/painel/fornecedores"]) {
       expect(hrefs("pro")).not.toContain(h);
-      expect(hrefs("scale")).toContain(h);
+      expect(hrefs("scale")).not.toContain(h);
     }
-    expect(visibleGroups("scale").map((g) => g.title)).toContain("Cadeia de fornecedores");
+    expect(visibleGroups("scale").map((g) => g.title)).not.toContain("Cadeia de fornecedores");
   });
   it("does not repeat an item in two places", () => {
     const all = [...hrefs("scale"), SOS_ITEM.href, ...PROFILE_LINKS.map((l) => l.href)];

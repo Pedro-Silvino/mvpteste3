@@ -30,7 +30,7 @@ export default async function QuestionariosPage() {
         subtitle="Cole as perguntas (JSON ou CSV). O Sentinela sugere a resposta com base nas evidências do cofre, mostra qual evidência usou e você aprova cada uma com um clique."
       />
       {!allowed ? (
-        <LockedCard title="Responda questionários com as suas provas" text="A resposta assistida usa o cofre de evidências, que faz parte dos planos com cofre. Fale com a DataDops para uma proposta sob medida." />
+        <LockedCard title="Responda questionários com as suas provas" text="A resposta assistida de questionários fica fora deste lançamento." />
       ) : (
         <QuestionnaireTool vault={vault} />
       )}
