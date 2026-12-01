@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isGuidedPlan, isPaidPlan, PAID_PLANS, PLANS, planName, REQUESTABLE_PLANS } from "./plans";
+import { isGuidedPlan, isPaidPlan, PAID_PLANS, PLANS, planName, plansOnOffer, PRO_OFFERED, REQUESTABLE_PLANS } from "./plans";
 
 describe("plans", () => {
   it("has the free tier plus Simples, Médio and the future PRO, matching the database check constraint", () => {
@@ -11,6 +11,13 @@ describe("plans", () => {
     expect(REQUESTABLE_PLANS).toEqual(["core", "pro"]);
     expect(PLANS.find((p) => p.id === "scale")?.comingSoon).toBe(true);
     expect(PLANS.filter((p) => p.comingSoon)).toHaveLength(1);
+  });
+
+  it("hides PRO from the launch offer", () => {
+    expect(PRO_OFFERED).toBe(false);
+    expect(plansOnOffer().map((p) => p.id)).toEqual(["express", "core", "pro"]);
+    const text = JSON.stringify(plansOnOffer());
+    expect(text).not.toMatch(/Provimento|CNJ|"name":"PRO"/);
   });
 
   it("paid is Simples or above; the guided process is Médio or above (mirrors org_is_pro)", () => {

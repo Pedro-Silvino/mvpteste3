@@ -34,7 +34,7 @@ export default async function CofrePage() {
       {!allowed ? (
         <LockedCard
           title="Guarde as provas num cofre que não se altera"
-          text="O cofre e a resposta assistida de questionários fazem parte dos planos com cofre. Fale com a DataDops para uma proposta sob medida."
+          text="O cofre imutável fica fora deste lançamento. No plano Médio, as provas seguem em Evidências."
         />
       ) : (
         <>

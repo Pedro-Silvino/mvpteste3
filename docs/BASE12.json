@@ -3,8 +3,7 @@
   "data": "2026-10-21",
   "observacoes": [
     "Fonte única da verdade para perguntas, pesos e mapeamentos. O seed do banco e o motor de nota leem este arquivo.",
-    "Mapeamento para seguradora usa apenas o NÚMERO e o tema das perguntas do questionário de referência (AIG CyberEdge). Não copiar o texto da seguradora para o produto.",
-    "Mapeamentos LGPD e Provimento 213 são indicativos e precisam de revisão jurídica antes de aparecerem em material de venda ([REVISAR])."
+    "Mapeamento para seguradora usa apenas o NÚMERO e o tema das perguntas do questionário de referência (AIG CyberEdge). Não copiar o texto da seguradora para o produto."
   ],
   "escala_respostas": {
     "sim": 1,
@@ -79,8 +78,7 @@
         "lgpd": [
           "art. 41 (encarregado)",
           "art. 50 (governança)"
-        ],
-        "prov213": "governança/responsável técnico [REVISAR]"
+        ]
       }
     },
     {
@@ -109,8 +107,7 @@
         "lgpd": [
           "art. 46",
           "art. 50"
-        ],
-        "prov213": "política de segurança [REVISAR]"
+        ]
       }
     },
     {
@@ -149,8 +146,7 @@
         ],
         "lgpd": [
           "art. 46"
-        ],
-        "prov213": "controle de acesso [REVISAR]"
+        ]
       }
     },
     {
@@ -185,8 +181,7 @@
         ],
         "lgpd": [
           "art. 46"
-        ],
-        "prov213": "proteção contra código malicioso [REVISAR]"
+        ]
       }
     },
     {
@@ -221,8 +216,7 @@
         ],
         "lgpd": [
           "art. 46"
-        ],
-        "prov213": "sistemas com suporte do fabricante [REVISAR]"
+        ]
       }
     },
     {
@@ -253,8 +247,7 @@
         ],
         "lgpd": [
           "art. 46"
-        ],
-        "prov213": "backup e continuidade [REVISAR]"
+        ]
       }
     },
     {
@@ -284,8 +277,7 @@
         ],
         "lgpd": [
           "art. 46"
-        ],
-        "prov213": "testes de restauração [REVISAR]"
+        ]
       }
     },
     {
@@ -320,8 +312,7 @@
         ],
         "lgpd": [
           "art. 46"
-        ],
-        "prov213": "inventário de ativos [REVISAR]"
+        ]
       }
     },
     {
@@ -360,8 +351,7 @@
         ],
         "lgpd": [
           "art. 46"
-        ],
-        "prov213": "gestão de acessos privilegiados [REVISAR]"
+        ]
       }
     },
     {
@@ -396,8 +386,7 @@
         ],
         "lgpd": [
           "art. 46"
-        ],
-        "prov213": "criptografia [REVISAR]"
+        ]
       }
     },
     {
@@ -428,8 +417,7 @@
         "lgpd": [
           "art. 46",
           "art. 50"
-        ],
-        "prov213": "capacitação [REVISAR]"
+        ]
       }
     },
     {
@@ -459,8 +447,7 @@
         ],
         "lgpd": [
           "art. 48 (comunicação de incidente)"
-        ],
-        "prov213": "plano de resposta e continuidade [REVISAR]"
+        ]
       }
     }
   ],

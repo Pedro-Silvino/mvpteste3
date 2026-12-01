@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRO_OFFERED } from "./plans";
 
 // Same list as the check on public.evidence_vault.category.
 export const VAULT_CATEGORIES = ["politica", "backup", "mfa", "patch", "continuidade", "treinamento", "contrato", "laudo", "outro"] as const;
@@ -18,7 +19,7 @@ export const VAULT_CATEGORY_LABEL: Record<VaultCategory, string> = {
 
 // Mirrors public.org_can_use_vault (the database is the real gate; this only decides what the screen shows).
 export function canUseVault(plan: string | null | undefined): boolean {
-  return plan === "scale";
+  return PRO_OFFERED && plan === "scale";
 }
 
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {

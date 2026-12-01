@@ -11,6 +11,13 @@ export type ProposalChoice = PaidPlanId | "auditoria";
 
 export type Plan = { id: PlanId; name: string; forWho: string; includes: string[]; comingSoon?: boolean };
 
+// Launch sells Grátis, Simples and Médio. PRO stays in the database constraint but is not offered.
+export const PRO_OFFERED = false;
+
+export function plansOnOffer(): Plan[] {
+  return PLANS.filter((p) => PRO_OFFERED || p.id !== "scale");
+}
+
 export const PLANS: Plan[] = [
   {
     id: "express",

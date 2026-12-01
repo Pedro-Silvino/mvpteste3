@@ -1,6 +1,7 @@
 import { z } from "zod";
 import base12 from "./base12.json";
 import { isValidCnpj, onlyDigits } from "./cnpj";
+import { PRO_OFFERED } from "./plans";
 
 export const VENDOR_TOKEN_RE = /^vnd_[a-f0-9]{64}$/;
 export const isVendorToken = (t: string) => VENDOR_TOKEN_RE.test(t);
@@ -39,7 +40,7 @@ export function workerEvidenceUrl(base: string | undefined, token: string, contr
 }
 
 // Mirrors public.org_can_use_tprm (the database is the real gate).
-export const canUseTprm = (plan: string | null | undefined) => plan === "scale";
+export const canUseTprm = (plan: string | null | undefined) => PRO_OFFERED && plan === "scale";
 
 export const CRITICALITY = ["baixa", "media", "alta"] as const;
 export const CRITICALITY_LABEL = { baixa: "Baixa", media: "Média", alta: "Alta" } as const;

@@ -55,6 +55,7 @@ export function CompanyForm({
             ))}
           </select>
           <FieldError id="sector-error" messages={fe.sector} />
+          <p className="mt-1 text-xs text-muted">O diagnóstico de segurança é o mesmo para qualquer setor.</p>
         </div>
         <div>
           <label htmlFor="employeesRange" className="block text-sm font-semibold text-n1">Funcionários</label>

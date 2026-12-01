@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PLANS } from "@/lib/plans";
+import { plansOnOffer } from "@/lib/plans";
 
 const STEPS = [
   ["Responda 12 perguntas", "Em linguagem de dono, sem jargão. Leva cerca de 15 minutos."],
@@ -91,8 +91,8 @@ export default function Home() {
       <section className="mx-auto w-full max-w-5xl px-6 py-10">
         <h2 className="text-2xl font-bold">Planos</h2>
         <p className="mt-1 text-sm text-ice">Valores sob medida: você pede uma proposta dentro do painel.</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((p) => (
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          {plansOnOffer().map((p) => (
             <div key={p.id} className={`rounded-2xl p-5 ${p.comingSoon ? "bg-white/5 opacity-80" : "bg-white/10"}`}>
               <p className="flex items-center gap-2 font-semibold">
                 {p.name}
