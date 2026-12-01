@@ -1,11 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { PLANS, plansOnOffer, REQUESTABLE_PLANS, type PaidPlanId, type ProposalChoice } from "@/lib/plans";
+import { useActionState, useState, useTransition } from "react";
+import { formatBrl, PLACEHOLDER_PRICE_NOTE, PRICES_ARE_PLACEHOLDERS, priceBrl, type BillablePlan } from "@/lib/billing/prices";
+import { PLANS, plansOnOffer, type PaidPlanId, type ProposalChoice } from "@/lib/plans";
 import { requestPlan } from "../resultado/actions";
+import { startCheckout, type CheckoutState } from "./planos/actions";
 
-const isRequestable = (id: string): id is PaidPlanId => (REQUESTABLE_PLANS as readonly string[]).includes(id);
+function CheckoutButton({ orgId, plan }: { orgId: string; plan: BillablePlan }) {
+  const [state, action, pending] = useActionState<CheckoutState, FormData>(startCheckout, {});
+  return (
+    <form action={action} className="mt-3">
+      <input type="hidden" name="orgId" value={orgId} />
+      <input type="hidden" name="plan" value={plan} />
+      <button type="submit" disabled={pending} className="btn-primary w-full">
+        {pending ? "Abrindo pagamento…" : `Assinar ${formatBrl(priceBrl(plan))} por mês`}
+      </button>
+      {state.error && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {state.error}
+        </p>
+      )}
+    </form>
+  );
+}
 
 export function PlanCards({
   orgId,
@@ -80,6 +98,7 @@ export function PlanCards({
 
       <section id="planos" aria-labelledby="planos-titulo">
         <h2 id="planos-titulo" className="text-lg font-bold text-n1">Planos da plataforma</h2>
+        {PRICES_ARE_PLACEHOLDERS && <p className="mt-2 text-sm text-muted">{PLACEHOLDER_PRICE_NOTE}</p>}
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           {plansOnOffer().map((p) => {
             const current = p.id === currentPlan;
@@ -109,8 +128,20 @@ export function PlanCards({
                   ))}
                 </ul>
                 <div className="mt-6 border-t border-line pt-4">
-                  <p className="text-sm font-semibold text-n3">{p.id === "express" ? "Sem custo" : p.comingSoon ? "Lançamento futuro" : "Proposta sob medida"}</p>
-                  {isRequestable(p.id) && !current && <div className="mt-3">{action(p.id, "Quero este plano")}</div>}
+                  <p className="text-sm font-semibold text-n3">
+                    {p.id === "express" ? "Sem custo" : p.id === "core" || p.id === "pro" ? `${formatBrl(priceBrl(p.id))} por mês` : "Fora deste lançamento"}
+                  </p>
+                  {(p.id === "core" || p.id === "pro") && !current && (
+                    anonymous ? (
+                      <div className="mt-3">
+                        <Link href="/conta" className="btn-secondary">
+                          Criar conta para assinar
+                        </Link>
+                      </div>
+                    ) : (
+                      <CheckoutButton orgId={orgId} plan={p.id} />
+                    )
+                  )}
                 </div>
               </article>
             );

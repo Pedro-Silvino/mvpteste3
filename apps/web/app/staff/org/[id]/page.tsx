@@ -3,13 +3,12 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { formatDateTime } from "@/lib/assessment-data";
 import { externalScore10 } from "@/lib/executive";
-import { PLANS } from "@/lib/plans";
 import base12 from "@/lib/base12.json";
 import { buildSteps } from "@/lib/questionnaire";
 import { STATUS_LABEL } from "@/lib/result";
 import { requireStaff } from "@/lib/staff";
 import { Card, CHIP, PageHeader } from "../../../painel/ui";
-import { resolveAlert, reviewControl, setPlan } from "../../actions";
+import { resolveAlert, reviewControl } from "../../actions";
 
 const field = "field mt-0 px-3 py-2 text-sm";
 
@@ -68,16 +67,8 @@ export default async function StaffOrgPage({ params }: { params: Promise<{ id: s
 
         <Card>
           <h2 className="text-lg font-bold text-n1">Plano</h2>
-          <form action={setPlan} className="mt-3 space-y-3">
-            <input type="hidden" name="orgId" value={org.id} />
-            <select name="plan" aria-label="Plano da empresa" defaultValue={org.plan} className={`${field} w-full`}>
-              {PLANS.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-            <button className="btn-primary w-full">Ativar plano</button>
-            <p className="text-xs text-muted">Resolve o pedido de proposta aberto e registra na auditoria.</p>
-          </form>
+          <p className="mt-3 text-sm text-n1">Plano atual: <b>{org.plan}</b></p>
+          <p className="mt-2 text-sm text-muted">O plano muda quando o Asaas confirma o pagamento, e volta para o grátis se a cobrança atrasa ou a assinatura acaba. Não há ativação manual.</p>
         </Card>
 
         <Card>
