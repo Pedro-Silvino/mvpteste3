@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { TurnstileField } from "@/app/_components/turnstile-field";
 import { createOrganization, type FormState } from "./actions";
 
 function FieldError({ id, messages }: { id: string; messages?: string[] }) {
@@ -71,6 +72,8 @@ export function OrgForm({ partnerName }: { partnerName?: string | null }) {
           <p className="mt-2 text-xs text-muted">Opcional. Sem marcar, a corretora só sabe que você começou o diagnóstico.</p>
         </div>
       )}
+
+      <TurnstileField />
 
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
 
