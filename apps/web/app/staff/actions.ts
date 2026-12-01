@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "@/lib/staff";
 
-const planSchema = z.object({ orgId: z.uuid(), plan: z.enum(["express", "core", "pro", "scale"]) });
 const alertSchema = z.object({ alertId: z.uuid() });
 const partnerSchema = z.object({ partnerId: z.uuid(), active: z.enum(["true", "false"]) });
 const reviewSchema = z.object({
@@ -14,15 +13,6 @@ const reviewSchema = z.object({
   status: z.enum(["atende", "parcial", "nao_atende", "sem_dado"]),
   note: z.string().trim().max(500),
 });
-
-export async function setPlan(formData: FormData) {
-  const { supabase } = await requireStaff();
-  const parsed = planSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return;
-  const { error } = await supabase.rpc("staff_set_plan", { p_org: parsed.data.orgId, p_plan: parsed.data.plan });
-  if (error) console.error("staff_set_plan failed", { code: error.code, message: error.message });
-  revalidatePath("/staff", "layout");
-}
 
 export async function setPartnerActive(formData: FormData) {
   const { supabase } = await requireStaff();
