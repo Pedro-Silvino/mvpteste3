@@ -1,4 +1,4 @@
--- Testes da migração 20261103000000_partner_client_orgs.sql: o corretor roda o diagnóstico em nome de vários clientes.
+-- Testes da migração 20261104142120_partner_client_orgs.sql: o corretor roda o diagnóstico em nome de vários clientes.
 -- Roda depois do 05_launch_test.sql, no mesmo banco.
 \set ON_ERROR_STOP 0
 \pset tuples_only on
