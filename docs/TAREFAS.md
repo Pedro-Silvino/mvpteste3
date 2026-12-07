@@ -6,6 +6,56 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito · `[!]` bloqueado (
 
 ---
 
+## SPRINT DE LANÇAMENTO (montada em 07/12/2026) — vale na frente do resto do arquivo
+
+**Meta:** empresa se cadastra, faz o diagnóstico, baixa o relatório e paga (Pix ou cartão), no domínio de produção.
+**Congelado:** nada de funcionalidade nova até o lançamento. Quem faz: **[P]** Pedro · **[C]** Claude.
+
+### Dia 0 — pedir já (têm fila de terceiros)
+- [ ] **L01 [P]** Conta Asaas: sandbox e abertura da conta de produção (há análise de documentos).
+- [ ] **L02 [P]** Escolher o domínio do portal e do worker; ter acesso ao DNS.
+- [ ] **L03 [P]** Enviar ao advogado: Termos, Privacidade (citar Asaas e a guarda de 90 dias), contratação, cancelamento e reembolso, DPA.
+- [ ] **L04 [P]** Criar conta no Resend e verificar o domínio de envio.
+- [ ] **L05 [P]** Confirmar preços, R$ 39,90 do avulso e os 90 dias de guarda.
+- [ ] **L06 [P]** Escolher onde roda o worker (Railway ou Fly), com 2 GB.
+
+### Dia 1 — Banco
+- [ ] **L07 [P]** Reconectar o Supabase (a ferramenta teve a senha recusada).
+- [ ] **L08 [C]** Listar o que já está aplicado no `sentinela-mvp`. *Aceite:* lista conferida, ref `gcysfzzpiwospnmwkcar`.
+- [ ] **L09 [C+P]** Aplicar as pendentes uma a uma, SQL mostrado e "ok" antes. **Sem** `db push`; **nunca** a `20261027`. *Aceite:* `get_advisors` sem alerta de segurança novo; tipos regenerados; testes passando.
+
+### Dia 2 — Ajustes de código antes de publicar
+- [ ] **L10 [C]** Tirar da porta MSP o que não existe (link para o cliente responder, ficha interna). *Aceite:* nenhum texto promete tela inexistente.
+- [ ] **L11 [C]** Botão "Pedir cancelamento" da assinatura (gera alerta para a equipe).
+- [ ] **L12 [C]** Percorrer no navegador todas as portas e o painel, no computador e a 375 px; corrigir o que quebrar. *Aceite:* prints dos fluxos.
+- [ ] **L13 [C]** Auditoria de segurança do que mudou desde `304ccf5` (cobrança, service role no web, RLS). *Aceite:* sem achado crítico ou alto.
+- [ ] **L14 [C]** Atualizar `DEPLOY.md` (está desatualizado: lista de migrações, service role no web, Asaas).
+- [ ] **L15 [C]** `build` do web e testes web, worker e banco passando.
+
+### Dia 3 — Publicar
+- [ ] **L16 [P]** Pedir `push` e deploy (só com o seu comando).
+- [ ] **L17 [C+P]** Worker no ar (imagem Docker nunca foi testada: reservar tempo). *Aceite:* `/health` ok e um PDF gerado.
+- [ ] **L18 [C+P]** Portal na Vercel (`gru1`) e DNS. *Aceite:* HTTPS no domínio.
+- [ ] **L19 [P]** Supabase Auth: login anônimo, URLs de retorno, proteção de senha vazada e Turnstile.
+- [ ] **L20 [P]** Variáveis do Resend e e-mail de SOS.
+
+### Dia 4 — Cobrança e teste de ponta a ponta
+- [ ] **L21 [P]** Chaves do sandbox e webhook do Asaas apontando para produção.
+- [ ] **L22 [C+P]** `billing_required = 'true'`. *Aceite:* não dá para ativar plano sem pagar.
+- [ ] **L23 [C+P]** Pagar no sandbox: Pix anual, relatório avulso, cartão mensal, cobrança vencida e cancelamento. *Aceite:* plano muda sozinho nos cinco casos.
+- [ ] **L24 [P]** Roteiro com empresa de teste: cadastro, diagnóstico, relatório, plano, documentos, evidência, coletor, SOS, celular. Coletor em Windows 10.
+
+### Dia 5 — Lançar
+- [ ] **L25 [P]** Textos jurídicos aprovados publicados (**sem isso não lança**).
+- [ ] **L26 [P+C]** Chaves de produção do Asaas e **uma compra real de valor baixo**, depois estornada.
+- [ ] **L27 [C]** Conferir logs (sem segredo nem dado pessoal), `get_advisors`, backup do banco e como voltar atrás.
+- [ ] **L28 [P]** Liberar para 3 a 5 empresas convidadas por uma semana, antes de divulgar.
+
+### Fica para depois do lançamento
+Página do cliente por link e PDF com a marca do corretor · análise avulsa e ficha interna · rotina que apaga dados após 90 dias (fazer **antes** de a primeira conta completar 90 dias) · selo "Verificado" · página por controle · cancelamento automático · fontes oficiais da biblioteca e perguntas reais das seguradoras · PDF com a identidade nova · hash do nome da máquina com sal.
+
+---
+
 ## Semana 1 — Diagnóstico Express vendável
 
 - [x] **T01 Repositório e ferramentas**
