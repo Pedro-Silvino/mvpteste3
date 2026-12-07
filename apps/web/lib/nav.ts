@@ -36,7 +36,7 @@ const CLIENTS_GROUP: NavGroup = {
   ],
 };
 
-export const SOS_ITEM: NavItem = { href: "/painel/sos", label: "SOS", icon: "alert" };
+export const SOS_ITEM: NavItem = { href: "/painel/sos", label: "SOS - Incidente cibernético", icon: "alert" };
 
 export const PROFILE_LINKS = [
   { href: "/painel/configuracao", label: "Configuração" },
@@ -77,18 +77,20 @@ export function toggleSecondary(open: string | null, title: string): string | nu
 // Shortcuts inside the five entries: the pages that left the sidebar stay one click away.
 export type Shortcut = { href: string; label: string; hint: string };
 
-export const READINESS_SHORTCUTS: readonly Shortcut[] = [
-  { href: "/painel/riscos", label: "Riscos", hint: "O que mais pede atenção e como resolver." },
-  { href: "/painel/respostas", label: "Questionário Base 12", hint: "Revise as suas respostas." },
+// Só o que serve de verdade: cada item some quando a pessoa ainda não pode usá-lo (veja usefulShortcuts).
+export type ShortcutNeed = "evidence" | "guided";
+export type DocShortcut = Shortcut & { needs?: ShortcutNeed };
+export const DOCUMENT_SHORTCUTS: readonly DocShortcut[] = [
+  { href: "/painel/relatorio/arquivo", label: "Baixar o relatório completo em PDF", hint: "Retrato na data da coleta." },
+  { href: "/painel/evidencias", label: "Cofre de evidências", hint: "Prints e arquivos com data e código de verificação.", needs: "evidence" },
+  { href: "/painel/dossie", label: "Dossiê para a seguradora", hint: "Resumo dos controles que a seguradora costuma perguntar.", needs: "guided" },
+  { href: "/painel/relatorio", label: "Relatório e histórico", hint: "O seu diagnóstico guardado e os relatórios anteriores." },
   { href: "/executivo", label: "Relatório executivo", hint: "Nota, riscos e checagem externa explicados." },
-  { href: "/painel/relatorio", label: "Relatório", hint: "O resumo em PDF." },
 ];
 
-export const DOCUMENT_SHORTCUTS: readonly Shortcut[] = [
-  { href: "/painel/relatorio/arquivo", label: "Baixar o relatório completo em PDF", hint: "Retrato na data da checagem." },
-  { href: "/painel/evidencias", label: "Cofre de evidências", hint: "Prints e arquivos com data e código de verificação." },
-  { href: "/painel/dossie", label: "Dossiê para a seguradora", hint: "Resumo dos controles que a seguradora costuma perguntar." },
-];
+export function usefulShortcuts<T extends DocShortcut>(items: readonly T[], can: { guided: boolean; evidence: boolean }): T[] {
+  return items.filter((s) => !s.needs || (s.needs === "guided" ? can.guided : can.evidence));
+}
 
 export const COMPANY_SHORTCUTS: readonly Shortcut[] = [
   { href: "/painel/planos", label: "Gerenciar assinatura e plano", hint: "Ver o plano atual e as opções." },

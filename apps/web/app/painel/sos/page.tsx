@@ -28,7 +28,7 @@ export default async function SosPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="SOS" subtitle="Aconteceu um incidente cibernético? Acione a equipe especializada da DataDops." />
+      <PageHeader title="SOS - Incidente cibernético" subtitle="Aconteceu um incidente cibernético? Acione a equipe especializada da DataDops." />
 
       <div role="note" className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
         <span aria-hidden className="text-xl">⚠️</span>

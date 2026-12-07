@@ -16,8 +16,8 @@ function allText(p: Profile): string {
 }
 
 describe("profiles (D49)", () => {
-  it("has the four destinations", () => {
-    expect([...PROFILE_IDS].sort()).toEqual(["cliente-corretor", "corretor", "empresa", "msp"]);
+  it("has the five destinations", () => {
+    expect([...PROFILE_IDS].sort()).toEqual(["cartorio", "cliente-corretor", "corretor", "empresa", "msp"]);
     expect(Object.keys(PROFILES).sort()).toEqual([...PROFILE_IDS].sort());
   });
 
@@ -70,5 +70,27 @@ describe("profiles (D49)", () => {
       expect(allText(p)).not.toContain('"peso"');
     }
     expect(base12.controles).toHaveLength(12);
+  });
+});
+
+describe("journey by need (LGPD is the base of everyone)", () => {
+  it("gives every profile LGPD as the base need", () => {
+    for (const p of Object.values(PROFILES)) expect(p.needs, p.id).toContain("lgpd");
+  });
+
+  it("adds the specific need of each door", () => {
+    expect(PROFILES["cliente-corretor"].needs).toContain("ciberseguro");
+    expect(PROFILES.cartorio.needs).toContain("provimento_cnj");
+    expect(PROFILES.empresa.needs).toEqual(["lgpd"]);
+  });
+
+  it("splits the doors in two groups: one company or multiplier", () => {
+    expect(["empresa", "cliente-corretor", "cartorio"].every((id) => !PROFILES[id as keyof typeof PROFILES].isPartner)).toBe(true);
+    expect(PROFILES.corretor.isPartner && PROFILES.msp.isPartner).toBe(true);
+  });
+
+  it("never cites an article, deadline or number of the CNJ rule (it is not in the library yet)", () => {
+    const t = allText(PROFILES.cartorio);
+    expect(t).not.toMatch(/art\.?\s*\d|artigo\s*\d|prazo de \d|\d+ dias/);
   });
 });

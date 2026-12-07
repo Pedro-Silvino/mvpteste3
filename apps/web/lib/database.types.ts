@@ -1281,6 +1281,10 @@ export type Database = {
         Args: { p_active: boolean; p_partner: string }
         Returns: undefined
       }
+      set_org_frameworks: {
+        Args: { p_frameworks: string[]; p_org: string }
+        Returns: undefined
+      }
       set_org_profile: {
         Args: { p_org: string; p_profile: string }
         Returns: undefined

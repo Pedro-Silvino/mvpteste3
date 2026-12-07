@@ -254,6 +254,13 @@ echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || tru
 if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DO COLETOR SEM INSTALACAO FALHARAM"; exit 1; fi
 echo "Todos os testes do coletor sem instalação passaram: $(echo "$OUT" | grep -c "^ok:")"
 
+echo "===== 16_billing_test.sql"
+OUT="$(psql -d rls -f "$ROOT/supabase/tests/16_billing_test.sql" 2>&1)"
+echo "$OUT" | grep -E "^(ok|FAIL):" || true
+echo "$OUT" | grep -iE "ERROR|ERRO|FATAL" | grep -v "should have errored" || true
+if echo "$OUT" | grep -q "^FAIL:"; then echo "TESTES DE COBRANCA FALHARAM"; exit 1; fi
+echo "Todos os testes de cobrança passaram: $(echo "$OUT" | grep -c "^ok:")"
+
 echo "===== concorrência do envio manual (6 sessões ao mesmo tempo, mesma empresa)"
 SN_ORG="00000000-0000-0000-0000-0000000f00c1"; SN_USER="00000000-0000-0000-0000-0000000f0001"
 SN_REF="e07a8fabfcf3f1639864377557ed36209f6eb0a7b0db5f6721beca684ec43c26"

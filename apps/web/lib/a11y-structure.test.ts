@@ -42,7 +42,8 @@ describe("motion and touch targets", () => {
   });
 
   it.each([
-    ["page.tsx", ["Já tenho conta", "Saiba mais", "Já tenho acesso", "Entrar", "Termos", "Privacidade"]],
+    ["page.tsx", ["Já tenho conta", "Saiba mais", "Já tenho acesso"]],
+    ["_components/marketing.tsx", ["Entrar", "Termos", "Privacidade"]],
     ["corretores/page.tsx", ["Já tenho acesso"]],
     ["entrar/login-form.tsx", ["Esqueci minha senha", "Fazer o diagnóstico"]],
     ["esqueci-senha/page.tsx", ["Voltar para entrar"]],

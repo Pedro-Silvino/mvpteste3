@@ -1,3 +1,5 @@
+import { FREE_RETENTION_DAYS } from "./offer";
+
 // Plans for the launch. Prices are NOT here: they live in public.plan_prices (D48) so the amount charged never comes from
 // the browser and a price change is an UPDATE. Without a price row the screen falls back to "Proposta sob medida" (CLAUDE.md §5, D10).
 // express = free; core = Simples (monthly outside monitoring); pro = Médio (guided process: gaps and how to fix,
@@ -21,7 +23,7 @@ export const PLANS: Plan[] = [
       "Nota de maturidade em segurança",
       "Checagem pública do e-mail e do site",
       "Relatório gratuito em PDF",
-      "Relatório e respostas guardados no painel",
+      `Relatório e respostas guardados por ${FREE_RETENTION_DAYS} dias`,
     ],
   },
   {

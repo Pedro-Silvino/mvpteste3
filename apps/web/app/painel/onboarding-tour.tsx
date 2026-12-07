@@ -48,7 +48,7 @@ function cardPosition(box: Box | null, h: number): React.CSSProperties {
   return { top: top(below), left, width: w };
 }
 
-const CONFETTI = ["#4290AE", "#89D1E2", "#D8EEF5", "#12324A", "#F5B942", "#7BD389"];
+const CONFETTI = ["#224FE6", "#A9BCF5", "#E6EBF7", "#1736BA", "#F5B942", "#7BD389"];
 
 // First-access tour: a spotlight on the menu item being explained. Clicking the highlighted item or "Próximo"
 // moves on. Skipping or finishing is remembered per company in this browser only.

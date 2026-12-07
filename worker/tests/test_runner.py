@@ -288,3 +288,52 @@ def test_loop_requeues_stale_jobs_periodically(monkeypatch):
     except KeyboardInterrupt:
         pass
     assert db.requeues >= 2  # na partida e depois de cada bloco de polls
+
+
+class ScanOnDemandDb(ProcDb):
+    """Banco em que o resultado do scan só aparece depois de gravado (como no real)."""
+
+    def save_scan_result(self, **kw):
+        super().save_scan_result(**kw)
+        if kw["module"] == "externo":
+            self._external = kw["summary"]
+
+
+def test_processar_runs_the_public_check_itself_when_it_is_missing(monkeypatch):
+    """O relatório nunca sai sem a checagem pública: se ela ainda não existe, o job a faz antes de montar a nota."""
+    monkeypatch.setattr("app.runner.render_pdf", lambda html: b"%PDF-fake")
+    calls = []
+
+    def fake_scan(domain):
+        calls.append(domain)
+        return {"X01": "ok", "X02": "ok"}
+
+    monkeypatch.setattr("app.runner.run_external_scan", fake_scan)
+    db = ScanOnDemandDb(PROC, external=None)
+    assert process_one(db) is True
+    assert calls == ["exemplo.com.br"]
+    assert [r["module"] for r in db.saved] == ["externo"]
+    assert db.completed is not None
+    assert db.finished == [("j2", "ok", None)]
+
+
+def test_processar_does_not_repeat_the_public_check_when_it_already_exists(monkeypatch):
+    monkeypatch.setattr("app.runner.render_pdf", lambda html: b"%PDF-fake")
+
+    def boom(_):
+        raise AssertionError("must not scan again")
+
+    monkeypatch.setattr("app.runner.run_external_scan", boom)
+    db = ScanOnDemandDb(PROC, external={"domain": "exemplo.com.br", "score": 80, "checks": {"X01": "ok"}})
+    assert process_one(db) is True
+    assert db.saved == []
+
+
+def test_processar_still_finishes_when_the_public_check_cannot_run(monkeypatch):
+    """Domínio inválido não trava a nota: o relatório sai sem a parte externa (o painel mostra \"sem leitura\")."""
+    monkeypatch.setattr("app.runner.render_pdf", lambda html: b"%PDF-fake")
+    db = ScanOnDemandDb(PROC, external=None)
+    db.domain = "10.0.0.1"
+    assert process_one(db) is True
+    assert db.saved == []
+    assert db.completed is not None

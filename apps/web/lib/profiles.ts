@@ -4,7 +4,10 @@ import type { PlanId } from "./plans";
 // Destination profiles (D49): same product, four doors. Texts only: questions and score are identical for everyone.
 // Unknown, absent or invalid profile => null => the current version of the product (safe default).
 // Honest scope (D57): 6 public checks. No prices here (D48 owns prices). Forbidden phrases: docs/referencias/frases-proibidas.md.
-export const PROFILE_IDS = ["empresa", "cliente-corretor", "corretor", "msp"] as const;
+export const PROFILE_IDS = ["empresa", "cliente-corretor", "cartorio", "corretor", "msp"] as const;
+// Necessidade de cada porta. LGPD é a base de todos; as outras dependem de quem a pessoa é.
+export const NEED_IDS = ["lgpd", "ciberseguro", "provimento_cnj"] as const;
+export type NeedId = (typeof NEED_IDS)[number];
 export type ProfileId = (typeof PROFILE_IDS)[number];
 
 const internalHref = z.string().regex(/^\/[A-Za-z0-9/_?=&.-]*$/, "internal link only");
@@ -18,6 +21,7 @@ export const profileSchema = z.object({
   bullets: z.array(z.string().min(1).max(200)).min(2).max(5),
   cta: link,
   isPartner: z.boolean(),
+  needs: z.array(z.enum(NEED_IDS)).min(1).max(3),
   tutorial: z.array(z.object({ title: z.string().min(1).max(80), text: z.string().min(1).max(220) })).min(3).max(6),
   shortcuts: z.array(link).max(5),
   highlightedPlan: z.enum(["express", "core", "pro", "scale"] satisfies PlanId[]),
@@ -39,6 +43,7 @@ export const PROFILES: Record<ProfileId, Profile> = {
     ],
     cta: { label: "Fazer o diagnóstico gratuito", href: "/comecar?perfil=empresa" },
     isPartner: false,
+    needs: ["lgpd"],
     tutorial: [
       { title: "Informe o seu domínio", text: "É o endereço do seu site ou do seu e-mail. Usamos só consultas públicas." },
       { title: "Responda às perguntas", text: "Em linguagem de dono, sem jargão. Leva cerca de 15 minutos." },
@@ -50,6 +55,31 @@ export const PROFILES: Record<ProfileId, Profile> = {
       { label: "Planos", href: "/painel/planos" },
     ],
     highlightedPlan: "core",
+  },
+  cartorio: {
+    id: "cartorio",
+    label: "Cartório",
+    title: "Veja como o seu cartório está em segurança da informação e em proteção de dados.",
+    intro: "O mesmo diagnóstico gratuito, com o painel voltado ao que o cartório precisa organizar: a LGPD, que vale para todos, e o provimento do CNJ sobre segurança da informação.",
+    bullets: [
+      "Diagnóstico gratuito, sem cartão, com nota de maturidade e relatório em PDF.",
+      "Painel com a LGPD e o provimento do CNJ lado a lado; o texto oficial ainda não está na nossa biblioteca de referência.",
+      SCOPE_NOTE,
+    ],
+    cta: { label: "Fazer o diagnóstico do cartório", href: "/comecar?perfil=cartorio" },
+    isPartner: false,
+    needs: ["lgpd", "provimento_cnj"],
+    tutorial: [
+      { title: "Informe o domínio do cartório", text: "É o endereço do site ou do e-mail do cartório. Usamos só consultas públicas." },
+      { title: "Responda às perguntas", text: "Em linguagem direta, sem jargão. Leva cerca de 15 minutos." },
+      { title: "Veja o que organizar primeiro", text: "O painel separa o que é LGPD e o que é do provimento, com as provas que você pode guardar." },
+    ],
+    shortcuts: [
+      { label: "Relatório", href: "/painel/relatorio" },
+      { label: "Documentos", href: "/painel/documentos" },
+      { label: "Evidências", href: "/painel/evidencias" },
+    ],
+    highlightedPlan: "pro",
   },
   "cliente-corretor": {
     id: "cliente-corretor",
@@ -63,6 +93,7 @@ export const PROFILES: Record<ProfileId, Profile> = {
     ],
     cta: { label: "Fazer o diagnóstico gratuito", href: "/comecar?perfil=cliente-corretor" },
     isPartner: false,
+    needs: ["lgpd", "ciberseguro"],
     tutorial: [
       { title: "Informe o seu domínio", text: "É o endereço do seu site ou do seu e-mail." },
       { title: "Decida o que compartilhar", text: "Quem indicou só vê o resultado se você autorizar." },
@@ -87,6 +118,7 @@ export const PROFILES: Record<ProfileId, Profile> = {
     ],
     cta: { label: "Cadastrar minha carteira", href: "/corretor/cadastro" },
     isPartner: true,
+    needs: ["lgpd", "ciberseguro"],
     tutorial: [
       { title: "Cadastre a carteira", text: "Em dois passos, sem custo, e receba o seu link de indicação." },
       { title: "Faça o diagnóstico da sua empresa", text: "Você também recebe o relatório da sua corretora." },
@@ -111,6 +143,7 @@ export const PROFILES: Record<ProfileId, Profile> = {
     ],
     cta: { label: "Cadastrar minha carteira", href: "/corretor/cadastro" },
     isPartner: true,
+    needs: ["lgpd"],
     tutorial: [
       { title: "Cadastre a carteira", text: "Em dois passos, sem custo." },
       { title: "Analise um cliente", text: "Você preenche ou envia um link para o cliente responder." },

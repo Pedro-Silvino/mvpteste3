@@ -1,3 +1,4 @@
+import { billingEnabled } from "@/lib/billing/env";
 import { getPainel } from "@/lib/painel-data";
 import { loadPrices } from "@/lib/pricing-data";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +22,7 @@ export default async function PlanosPage() {
         requestedAudit={p.requestedAudit}
         anonymous={p.user.anonymous}
         prices={prices}
+        billing={{ card: billingEnabled(), pix: billingEnabled() }}
       />
     </div>
   );

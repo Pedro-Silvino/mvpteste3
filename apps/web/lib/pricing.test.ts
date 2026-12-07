@@ -99,3 +99,27 @@ describe("subscribeErrorMessage", () => {
     expect(msg).not.toMatch(/relation|plan_prices|does not exist/i);
   });
 });
+
+describe("launch prices (D48, hypothesis) shown before the database answers", () => {
+  it("match the D48 table", async () => {
+    const { LAUNCH_PRICES } = await import("./pricing");
+    const get = (plan: "core" | "pro", tier: "simples" | "medio_p" | "medio_m", period: "mensal" | "anual") => priceFor(LAUNCH_PRICES, plan, tier, period)?.price_cents;
+    expect([get("core", "simples", "mensal"), get("core", "simples", "anual")]).toEqual([14900, 149000]);
+    expect([get("pro", "medio_p", "mensal"), get("pro", "medio_p", "anual")]).toEqual([39000, 390000]);
+    expect([get("pro", "medio_m", "mensal"), get("pro", "medio_m", "anual")]).toEqual([79000, 790000]);
+  });
+
+  it("uses the database when it has prices and the launch table when it does not", async () => {
+    const { effectivePrices, LAUNCH_PRICES } = await import("./pricing");
+    expect(effectivePrices([])).toEqual(LAUNCH_PRICES);
+    const db = [{ plan: "core" as const, tier: "simples" as const, period: "mensal" as const, price_cents: 9900 }];
+    expect(effectivePrices(db)).toEqual(db);
+  });
+});
+
+describe("starting price line", () => {
+  it("shows the launch prices when the database has none", async () => {
+    const { startingPriceLine } = await import("./pricing");
+    expect(startingPriceLine([]).replaceAll(" ", " ")).toBe("Simples R$ 149/mês · Médio a partir de R$ 390/mês");
+  });
+});

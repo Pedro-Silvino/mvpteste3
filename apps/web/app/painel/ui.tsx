@@ -1,24 +1,64 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
+// Design System do portal: peças base usadas por todas as telas do painel. Cores e formas vêm de globals.css.
 export const CHIP: Record<string, string> = {
-  atende: "bg-green-100 text-green-800",
-  parcial: "bg-amber-100 text-amber-800",
-  nao_atende: "bg-red-100 text-red-800",
-  sem_dado: "bg-slate-100 text-slate-600",
+  atende: "tone-ok",
+  parcial: "tone-warn",
+  nao_atende: "tone-bad",
+  sem_dado: "tone-neutral",
 };
 
-export function Card({ children, className = "", tour }: { children: ReactNode; className?: string; tour?: string }) {
-  return <section data-tour={tour} className={`rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 ${className}`}>{children}</section>;
+/** Rótulo técnico "01 // TÍTULO" (padrão do site DataDops). */
+export function Eyebrow({ n, children }: { n?: number | string; children: ReactNode }) {
+  const num = typeof n === "number" ? String(n).padStart(2, "0") : n;
+  return <p className="eyebrow">{num ? `${num} // ` : ""}{children}</p>;
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function Card({ children, className = "", tour }: { children: ReactNode; className?: string; tour?: string }) {
+  return <section data-tour={tour} className={`rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6 ${className}`}>{children}</section>;
+}
+
+export function PageHeader({ title, subtitle, action, eyebrow }: { title: ReactNode; subtitle?: string; action?: ReactNode; eyebrow?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
+        <div className="mb-1">{eyebrow ?? <p className="eyebrow">Sentinela // DataDops</p>}</div>
         <h1 className="text-2xl font-bold tracking-tight text-n1 sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 max-w-2xl text-sm text-muted">{subtitle}</p>}
       </div>
       {action}
+    </div>
+  );
+}
+
+/** Área vazia útil: diz o que é, por que está vazia e qual é o próximo passo. */
+export function EmptyState({ title, text, href, cta }: { title: string; text: string; href?: string; cta?: string }) {
+  return (
+    <div className="rounded-xl border border-dashed border-line bg-surface px-5 py-6 text-center">
+      <p className="font-semibold text-n1">{title}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-muted">{text}</p>
+      {href && cta && (
+        <Link href={href} className="btn-secondary mt-4">
+          {cta}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/** Esqueleto de um cartão, com a mesma moldura do cartão final. `lines` controla a altura. */
+export function CardSkeleton({ lines = 3, className = "" }: { lines?: number; className?: string }) {
+  return (
+    <div role="status" aria-busy="true" className={`rounded-2xl border border-line bg-white p-5 sm:p-6 ${className}`}>
+      <span className="sr-only">Carregando…</span>
+      <div aria-hidden className="space-y-3">
+        <div className="skeleton h-3 w-1/3" />
+        <div className="skeleton h-7 w-2/3" />
+        {Array.from({ length: lines }, (_, i) => (
+          <div key={i} className="skeleton h-3" style={{ width: `${90 - i * 12}%` }} />
+        ))}
+      </div>
     </div>
   );
 }

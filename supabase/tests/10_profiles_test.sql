@@ -31,6 +31,32 @@ select public.t_fails('P07 quem não é dono não muda o perfil', format($q$sele
 reset role;
 select public.t_eq('P08 perfil continua o mesmo após a tentativa', (select profile from public.organizations where id = :'org_p'), 'cliente-corretor');
 
+-- cartório é uma porta própria (provimento do CNJ); o dono pode escolhê-la e voltar
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000061';
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000061","is_anonymous":false}';
+select public.t_passes('P08b dono escolhe o perfil cartório', format($q$select public.set_org_profile(%L,'cartorio')$q$, :'org_p'));
+reset role;
+select public.t_eq('P08c perfil cartório ficou guardado', (select profile from public.organizations where id = :'org_p'), 'cartorio');
+update public.organizations set profile = 'cliente-corretor' where id = :'org_p';
+
+-- ===== frameworks da avaliação (LGPD sempre incluída)
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000061';
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000061","is_anonymous":false}';
+select public.t_passes('F01 dono marca os frameworks', format($q$select public.set_org_frameworks(%L, array['provimento_cnj'])$q$, :'org_p'));
+select public.t_fails('F02 framework desconhecido é recusado', format($q$select public.set_org_frameworks(%L, array['lgpd','pci'])$q$, :'org_p'));
+select public.t_fails('F03 ninguém grava os frameworks direto na tabela', format($q$update public.organizations set frameworks = array['lgpd'] where id = %L$q$, :'org_p'));
+reset role;
+select public.t_eq('F04 a LGPD entra sozinha e a ordem é a canônica', (select array_to_string(frameworks, ',') from public.organizations where id = :'org_p'), 'lgpd,provimento_cnj');
+select public.t_eq('F05 auditoria registra a escolha', (select count(*)::text from public.audit_log where org_id = :'org_p' and action = 'org.frameworks'), '1');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000062';
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000062","is_anonymous":false}';
+select public.t_fails('F06 quem não é da empresa não muda os frameworks', format($q$select public.set_org_frameworks(%L, array['lgpd'])$q$, :'org_p'));
+reset role;
+select public.t_fails('F07 o banco recusa framework sem LGPD', format($q$update public.organizations set frameworks = array['ciberseguro'] where id = %L$q$, :'org_p'));
+
 -- ===== marca do parceiro
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000064';

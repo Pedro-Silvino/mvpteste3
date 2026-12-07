@@ -88,3 +88,15 @@ export function tipIndexAt(elapsedMs: number): number {
 export function shouldRevealDashboard(s: { ready: boolean; wasWaiting: boolean; animationDone: boolean }): boolean {
   return s.ready && (!s.wasWaiting || s.animationDone);
 }
+
+// A nota e o relatório só abrem o painel depois da checagem pública (site e e-mail). Para uma checagem que nunca vai
+// rodar (domínio inválido, por exemplo) não travar a conta para sempre, a espera tem um limite contado da conclusão do relatório.
+export const SCAN_WAIT_LIMIT_MS = 5 * 60_000;
+
+export function scanGateOpen(s: { hasScan: boolean; completedAt: string | null; now: number }): boolean {
+  if (s.hasScan) return true;
+  if (!s.completedAt) return true;
+  const done = Date.parse(s.completedAt);
+  if (Number.isNaN(done)) return true;
+  return s.now - done > SCAN_WAIT_LIMIT_MS;
+}

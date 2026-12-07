@@ -147,6 +147,20 @@ def _processar_completo(db: Db, job: dict) -> None:
     db.complete_assessment(asmt, score(results))
 
 
+def _external_for_report(db: Db, org_id: str, asmt: str | None) -> dict | None:
+    """O relatório nunca sai sem a checagem pública. Se ela ainda não existe (o job de scan está na fila, ou falhou e voltou),
+    faz agora, no mesmo caminho do job de scan. Domínio inválido ou falha de rede não travam a nota: segue sem a parte externa."""
+    external = db.latest_external_summary(org_id)
+    if external is not None:
+        return external
+    try:
+        _scan_externo(db, {"org_id": org_id, "assessment_id": asmt})
+    except Exception:  # noqa: BLE001 - a nota não depende do scan; o painel mostra "sem leitura"
+        log.exception("não consegui fazer a checagem pública antes do relatório")
+        return None
+    return db.latest_external_summary(org_id)
+
+
 def _processar(db: Db, job: dict) -> None:
     if (job.get("payload") or {}).get("completo"):
         return _processar_completo(db, job)
@@ -156,7 +170,7 @@ def _processar(db: Db, job: dict) -> None:
     Cada etapa só roda se ainda não foi feita, então uma nova tentativa do job não duplica nada."""
     org_id, asmt = job["org_id"], job["assessment_id"]
     results = compute_control_results(db.answers(asmt))
-    external = db.latest_external_summary(org_id)
+    external = _external_for_report(db, org_id, asmt)
     domain = db.org_domain(org_id) or ""
     today = date.today()
     free_path = f"{org_id}/{asmt}/express.pdf"

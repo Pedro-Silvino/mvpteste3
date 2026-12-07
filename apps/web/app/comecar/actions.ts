@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { normalizeFrameworks } from "@/lib/frameworks";
 import { ORG_COOKIE } from "@/lib/org";
 import { normalizePartnerCode, PARTNER_COOKIE } from "@/lib/partner";
 import { resolveProfile } from "@/lib/profiles";
@@ -10,7 +11,7 @@ import { clientIp, createOrgErrorMessage } from "@/lib/request";
 import { captchaOptions, CAPTCHA_REQUIRED_MESSAGE, missingCaptcha, TURNSTILE_FIELD } from "@/lib/turnstile";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage } from "@/lib/validation/auth";
-import { organizationSchema } from "@/lib/validation/organization";
+import { organizationSchema, SECTORS } from "@/lib/validation/organization";
 
 export type FormState = {
   error?: string;
@@ -18,7 +19,8 @@ export type FormState = {
   values?: Record<string, string>;
 };
 
-const FIELDS = ["domain"] as const;
+const FIELDS = ["domain", "sector"] as const;
+const SECTOR_VALUES = SECTORS.map((s) => s.value) as [string, ...string[]];
 
 export async function createOrganization(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = Object.fromEntries(
@@ -27,8 +29,10 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   const values = Object.fromEntries(FIELDS.map((k) => [k, String(raw[k] ?? "")]));
 
   const parsed = organizationSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  const sector = z.enum(SECTOR_VALUES, { message: "Escolha a atividade da empresa." }).safeParse(raw.sector);
+  if (!parsed.success || !sector.success) {
+    const fieldErrors = parsed.success ? {} : z.flattenError(parsed.error).fieldErrors;
+    return { fieldErrors: { ...fieldErrors, ...(sector.success ? {} : { sector: [sector.error.issues[0].message] }) }, values };
   }
 
   const ip = clientIp(await headers());
@@ -59,7 +63,7 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
     p_cnpj: "",
     p_domain: parsed.data.domain,
     // Optional in the table (nullable); the generated RPC types don't mark them as such.
-    p_sector: null as unknown as string,
+    p_sector: sector.data, // atividade da empresa, escolhida no cadastro
     p_employees_range: null as unknown as string,
     p_partner_code: partner ?? "",
     p_terms_version: process.env.TERMS_VERSION ?? "1.0",
@@ -78,10 +82,17 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   }
 
   // Destination profile chosen on /para/[perfil] (E1). Best effort: without it the product is the current version.
-  const profile = resolveProfile(formData.get("perfil"));
+  // A atividade "cartório" leva ao perfil de cartório mesmo quando a pessoa não entrou por essa porta.
+  const profile = resolveProfile(formData.get("perfil")) ?? (sector.data === "cartorio" ? resolveProfile("cartorio") : null);
   if (profile && orgId) {
     const { error: profileError } = await supabase.rpc("set_org_profile", { p_org: orgId, p_profile: profile.id });
     if (profileError) console.error("set_org_profile failed", { code: profileError.code, message: profileError.message });
+  }
+
+  // Frameworks de avaliação marcados no cadastro (LGPD sempre). Melhor esforço: sem isso vale a regra da porta de entrada.
+  if (orgId) {
+    const { error: fwError } = await supabase.rpc("set_org_frameworks", { p_org: orgId, p_frameworks: normalizeFrameworks(formData.getAll("frameworks")) });
+    if (fwError) console.error("set_org_frameworks failed", { code: fwError.code });
   }
 
   cookieStore.delete(PARTNER_COOKIE);

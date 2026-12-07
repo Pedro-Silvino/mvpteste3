@@ -36,11 +36,20 @@ def schedule_monitoring(db: object) -> int:
     return int(fn() or 0) if fn else 0
 
 
+def expire_plans(db: object) -> int:
+    """Plano anual pago por Pix que passou dos 365 dias volta ao grátis. Banco sem a função (migração não aplicada) = 0."""
+    fn = getattr(db, "billing_expire_plans", None)
+    return int(fn() or 0) if fn else 0
+
+
 def run_scheduler(db: SchedulerDb) -> None:
     while True:
         try:
             made = schedule_monthly(db)
             monitored = schedule_monitoring(db)
+            expired = expire_plans(db)
+            if expired:
+                log.info("%d plano(s) anual(is) vencido(s) voltaram ao grátis", expired)
             if monitored:
                 log.info("monitoramento agendado para %d cliente(s)", monitored)
             if made:

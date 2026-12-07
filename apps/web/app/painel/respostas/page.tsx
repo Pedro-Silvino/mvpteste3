@@ -1,3 +1,4 @@
+import { FREE_RETENTION_DAYS } from "@/lib/offer";
 import { getPainel } from "@/lib/painel-data";
 import { buildSteps } from "@/lib/questionnaire";
 import { Card, PageHeader } from "../ui";
@@ -14,7 +15,7 @@ export default async function RespostasPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Suas respostas" subtitle="O que você respondeu no questionário. Fica guardado junto com o relatório." />
+      <PageHeader title="Suas respostas" subtitle={p.paid ? "O que você respondeu no questionário. Fica guardado junto com o relatório." : `O que você respondeu no questionário. No plano gratuito, fica guardado por ${FREE_RETENTION_DAYS} dias.`} />
       {groups.map((g) => (
         <Card key={g.title}>
           <h2 className="text-lg font-bold text-n1">{g.title}</h2>

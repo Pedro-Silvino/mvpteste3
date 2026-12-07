@@ -15,7 +15,7 @@ export default async function RiscosPage() {
         title="Riscos"
         subtitle="Os tipos de ataque a que a empresa está exposta, o que podem custar e o que se ganha ao corrigir."
       />
-      <ThreatSection threats={p.threats} />
+      <ThreatSection threats={p.threats} unlocked={p.paid} />
 
       {p.guided ? (
         <Card>
@@ -25,7 +25,7 @@ export default async function RiscosPage() {
           </p>
           <div className="mt-5 grid gap-3 md:grid-cols-2">
             {gaps.map((g) => (
-              <article key={g.id} className="rounded-xl border border-line border-l-4 border-l-teal p-4">
+              <article key={g.id} id={g.id} className="scroll-mt-24 rounded-xl border border-line border-l-4 border-l-teal p-4 target:border-l-teal-strong target:bg-ice/40">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted">{g.area}</p>

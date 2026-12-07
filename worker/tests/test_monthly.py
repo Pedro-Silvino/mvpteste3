@@ -194,3 +194,14 @@ def test_monthly_email_escapes_values_in_the_html(monkeypatch):
     db.org_domain = lambda org_id: 'exemplo.com.br"><img src=x onerror=alert(1)>'
     process_one(db)
     assert bodies and "<img" not in bodies[0] and "&lt;img" in bodies[0]
+
+
+def test_expire_plans_asks_the_database_and_tolerates_a_database_without_the_function():
+    from app.monthly import expire_plans
+
+    class WithFn:
+        def billing_expire_plans(self):
+            return 2
+
+    assert expire_plans(WithFn()) == 2
+    assert expire_plans(object()) == 0  # migração de cobrança ainda não aplicada

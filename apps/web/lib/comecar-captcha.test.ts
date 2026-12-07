@@ -27,6 +27,7 @@ function form(extra: Record<string, string> = {}) {
   const f = new FormData();
   f.set("domain", "empresa-teste.com.br");
   f.set("acceptTerms", "on");
+  f.set("sector", "servicos");
   for (const [k, v] of Object.entries(extra)) f.set(k, v);
   return f;
 }

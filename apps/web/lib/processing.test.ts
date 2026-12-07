@@ -101,3 +101,26 @@ describe("shouldRevealDashboard", () => {
     expect(shouldRevealDashboard({ ready: false, wasWaiting: false, animationDone: true })).toBe(false);
   });
 });
+
+import { SCAN_WAIT_LIMIT_MS, scanGateOpen } from "./processing";
+
+describe("public check gate", () => {
+  const now = new Date("2026-11-23T12:00:00Z").getTime();
+  const at = (msAgo: number) => new Date(now - msAgo).toISOString();
+
+  it("opens as soon as the public check exists", () => {
+    expect(scanGateOpen({ hasScan: true, completedAt: at(1000), now })).toBe(true);
+  });
+
+  it("holds the panel while the check is missing on a fresh report", () => {
+    expect(scanGateOpen({ hasScan: false, completedAt: at(5_000), now })).toBe(false);
+  });
+
+  it("stops holding after the wait limit, so a check that can never run does not lock the panel", () => {
+    expect(scanGateOpen({ hasScan: false, completedAt: at(SCAN_WAIT_LIMIT_MS + 1000), now })).toBe(true);
+  });
+
+  it("does not lock an old account whose report has no completion date", () => {
+    expect(scanGateOpen({ hasScan: false, completedAt: null, now })).toBe(true);
+  });
+});

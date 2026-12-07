@@ -1,9 +1,15 @@
+import { FREE_RETENTION_TEXT, REPORT_SINGLE_PRICE_CENTS } from "@/lib/offer";
+import { hasReportUnlock } from "@/lib/billing/unlock";
+import { billingEnabled } from "@/lib/billing/env";
+import { createClient } from "@/lib/supabase/server";
+import { formatBRL } from "@/lib/pricing";
 import { formatDateTime } from "@/lib/assessment-data";
 import { getPainel } from "@/lib/painel-data";
 import { planName } from "@/lib/plans";
 import { bandFor } from "@/lib/result";
 import { DownloadButton } from "../../resultado/download-button";
 import { ScoreRing } from "../score-ring";
+import { PixCheckout } from "../checkout-pix";
 import { Card, LockedCard, PageHeader } from "../ui";
 
 export const metadata = { title: "Relatório — Sentinela" };
@@ -25,6 +31,8 @@ const KIND_LABEL = (kind: string, path: string) =>
 export default async function RelatorioPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
   const p = await getPainel();
+  const unlocked = !p.guided && (await hasReportUnlock(await createClient(), p.org.id));
+  const completo = unlocked ? p.history.find((h) => h.kind === "completo") ?? p.history.find((h) => h.kind === "express" && h.storage_path.endsWith("-completo.pdf")) : undefined;
   const score = p.score as number;
   const band = bandFor(score);
   const FREE = ["Nota de maturidade e faixa", "Quantos controles atendem, estão parciais ou sem dado", "Nota da checagem pública do e-mail e do site", "Tipos de ataque, prejuízo possível e oportunidades"];
@@ -33,6 +41,11 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-5">
       <PageHeader title="Relatório" subtitle="O seu diagnóstico fica guardado aqui, junto com as respostas que deram origem a ele." />
+      {!p.paid && (
+        <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {FREE_RETENTION_TEXT}
+        </p>
+      )}
 
       <Card>
         <div className="flex flex-wrap items-center gap-6">
@@ -105,6 +118,38 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
               </li>
             ))}
           </ul>
+        </Card>
+      )}
+
+      {!p.guided && (
+        <Card className="border-teal/40 bg-ice/40">
+          <p className="eyebrow">Sem assinar</p>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-xl">
+              <h2 className="text-lg font-bold text-n1">
+                Relatório completo avulso · <span className="font-display">{formatBRL(REPORT_SINGLE_PRICE_CENTS)}</span>
+              </h2>
+              <p className="mt-1 text-sm text-muted">Um PDF com todas as lacunas, como resolver cada uma e o resultado de cada checagem pública. Pagamento único, sem assinatura.</p>
+              <p className="mt-1 text-xs text-muted">
+                {billingEnabled()
+                  ? "Pagamento por Pix. O download fica liberado por 30 dias. Para ver o passo a passo dentro da plataforma, escolha um plano."
+                  : "O pagamento avulso ainda não está ligado. Para ver o passo a passo dentro da plataforma agora, escolha um plano."}
+              </p>
+            </div>
+            <div className="w-full sm:w-64">
+              {completo ? (
+                <a href={`/painel/relatorio/arquivo?id=${completo.id}`} className="btn-primary w-full">
+                  Baixar o relatório completo
+                </a>
+              ) : billingEnabled() ? (
+                <PixCheckout mode="relatorio" orgId={p.org.id} label={`Pagar ${formatBRL(REPORT_SINGLE_PRICE_CENTS)} por Pix`} />
+              ) : (
+                <button type="button" disabled className="btn-secondary">
+                  Em breve
+                </button>
+              )}
+            </div>
+          </div>
         </Card>
       )}
 

@@ -69,10 +69,10 @@ export const LEVEL_LABEL: Record<ReadinessLevel, string> = {
 };
 
 export const LEVEL_CHIP: Record<ReadinessLevel, string> = {
-  pronta: "bg-green-100 text-green-800",
-  quase: "bg-amber-100 text-amber-800",
-  nao_pronta: "bg-red-100 text-red-800",
-  sem_diagnostico: "bg-slate-100 text-slate-600",
+  pronta: "tone-ok",
+  quase: "tone-warn",
+  nao_pronta: "tone-bad",
+  sem_diagnostico: "tone-neutral",
 };
 
 export const REASON_LABEL: Record<PendingReason, string> = {

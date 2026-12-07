@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { signOut } from "@/app/auth/actions";
 import { leaveClientCompany } from "@/app/corretor/client-actions";
 import { ORG_COOKIE } from "@/lib/org";
-import { getPainel } from "@/lib/painel-data";
+import { getPainelCore } from "@/lib/painel-data";
 import { planName } from "@/lib/plans";
 import { TOUR_STEPS, tourStorageKey } from "@/lib/tour";
 import { ProcessingGate } from "../_components/processing-gate";
@@ -16,7 +16,7 @@ import { SidebarNav, SosLink } from "./sidebar-nav";
 export const metadata = { title: "Painel — Sentinela", robots: { index: false, follow: false } };
 
 export default async function PainelLayout({ children }: { children: ReactNode }) {
-  const p = await getPainel();
+  const p = await getPainelCore();
 
   // Right after the questionnaire the report is still being built: the gate shows the animation, refreshes until the
   // report exists and lets the animation finish before opening the dashboard.

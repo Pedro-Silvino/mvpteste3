@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { COMPANY_SHORTCUTS, DOCUMENT_SHORTCUTS, groupOf, openSecondary, PROFILE_LINKS, READINESS_SHORTCUTS, SOS_ITEM, toggleSecondary, visibleGroups } from "./nav";
+import { COMPANY_SHORTCUTS, DOCUMENT_SHORTCUTS, groupOf, openSecondary, PROFILE_LINKS, SOS_ITEM, toggleSecondary, usefulShortcuts, visibleGroups } from "./nav";
 
 const hrefs = (plan: string, partner = false) => visibleGroups(plan, partner).flatMap((g) => g.items.map((i) => i.href));
 const PLANS = ["express", "core", "pro", "scale"];
@@ -77,17 +77,22 @@ describe("menu accordion", () => {
 
 describe("shortcuts keep every page reachable", () => {
   const menu = new Set([...hrefs("scale", true), SOS_ITEM.href, ...PROFILE_LINKS.map((l) => l.href)]);
-  const shortcuts = new Set([...READINESS_SHORTCUTS, ...DOCUMENT_SHORTCUTS, ...COMPANY_SHORTCUTS].map((l) => l.href));
+  const shortcuts = new Set([...DOCUMENT_SHORTCUTS, ...COMPANY_SHORTCUTS].map((l) => l.href));
   it("every page that left the menu is a shortcut inside one of the five entries", () => {
-    for (const route of ["/executivo", "/painel/riscos", "/painel/relatorio", "/painel/planos", "/painel/evidencias", "/painel/dossie"]) {
+    for (const route of ["/executivo", "/painel/relatorio", "/painel/planos", "/painel/evidencias", "/painel/dossie"]) {
       expect(menu.has(route) || shortcuts.has(route), route).toBe(true);
     }
   });
-  it("Prontidão Cyber leads to Riscos and to the Base 12 questionnaire", () => {
-    expect(READINESS_SHORTCUTS.map((l) => l.href)).toEqual(expect.arrayContaining(["/painel/riscos", "/painel/respostas"]));
-  });
   it("Dossiê & Documentos leads to the evidence vault and the dossier download", () => {
     expect(DOCUMENT_SHORTCUTS.map((l) => l.href)).toEqual(expect.arrayContaining(["/painel/evidencias", "/painel/relatorio/arquivo"]));
+  });
+  it("hides what the person cannot use yet, so the quick access only holds useful items", () => {
+    const none = usefulShortcuts(DOCUMENT_SHORTCUTS, { guided: false, evidence: false }).map((l) => l.href);
+    expect(none).not.toContain("/painel/dossie");
+    expect(none).not.toContain("/painel/evidencias");
+    expect(none).toContain("/painel/relatorio");
+    const all = usefulShortcuts(DOCUMENT_SHORTCUTS, { guided: true, evidence: true }).map((l) => l.href);
+    expect(all).toEqual(expect.arrayContaining(["/painel/dossie", "/painel/evidencias"]));
   });
   it("Empresa & Plano leads to the subscription", () => {
     expect(COMPANY_SHORTCUTS.map((l) => l.href)).toContain("/painel/planos");

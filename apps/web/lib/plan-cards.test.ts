@@ -76,11 +76,12 @@ describe("plans with prices", () => {
 
 describe("plans without prices in the database (migration not applied yet)", () => {
   const html = render({ prices: [] });
-  it("falls back to the proposal flow and shows no amount", () => {
+  it("shows the launch prices but only lets the person ask for the plan (no instant hiring without database prices)", () => {
     expect(html).not.toContain("Contratar agora");
-    expect(html).not.toMatch(/R\$ [1-9]/);
     expect(html).toContain("Quero este plano");
-    expect(count(html, "Proposta sob medida")).toBe(3); // audit + Simples + Médio
+    expect(html).toMatch(/R\$.149/); // Simples, valor de lançamento
+    expect(html).toContain("Valor de lançamento");
+    expect(count(html, "Proposta sob medida")).toBe(1); // só a auditoria
   });
 });
 

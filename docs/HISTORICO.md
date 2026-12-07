@@ -16,6 +16,12 @@ Memória entre conversas. **Entrada nova sempre no topo.** Curto e objetivo.
 
 ---
 
+## 2026-12-07 — Resumo de 23/11 a 07/12: visual novo, jornada por perfil, cobrança pelo Asaas
+- **Feito:** identidade do site datadops no portal (D62); portas de entrada e valores visíveis (D63); painel só abre com a checagem pública (D64); cadastro pergunta atividade e frameworks, prévia de 2 riscos no grátis, resumo ilustrado, relatório avulso R$ 39,90, guarda de 90 dias (D65); cobrança (D66) e troca para **só Asaas** (D67).
+- **Verificado em 07/12:** web **477 testes**, `typecheck` e `lint` sem erro; banco local passando (36 de cobrança).
+- **NÃO verificado:** nada no navegador nesta etapa final; Asaas sem teste no sandbox; nenhuma migração nova aplicada no remoto (e a consulta de migrações do remoto falhou por senha na ferramenta).
+- **Falta para lançar:** aplicar migrações; chaves e webhook do Asaas; `billing_required = 'true'`; deploy (web e worker) e DNS; Resend; textos jurídicos; política de cancelamento e reembolso; teste de ponta a ponta.
+
 ## 2026-11-18 — Kit de lançamento (entregas 1, 3, 5 e 6): coletor sem instalação, menu em 5 entradas, pacote do corretor
 - Feito: **Coletor sem instalação:** `buildClipboardAuditOneLiner()` (uma linha, só leitura, roda em escopo filho, copia `SENTINELA_B64:` para a área de transferência), `parseManualSnapshot` (contrato estrito igual ao `ingest.py`, até 16 KB, evidência de no máximo 24 h), ação `submitManualSnapshotAction`, migração `20261118000000_manual_snapshot` (`submit_manual_snapshot`: dono ou TI, plano guiado, validação estrita no banco, 30 envios por dia, origem `-clip` obrigatória, recálculo como o do worker) e a página `/painel/agente` em 3 passos, com o script agendado em "Modo Avançado". **Menu:** Prontidão Cyber, Verificação Técnica, Dossiê & Documentos, Empresa & Plano e o botão SOS; nenhuma rota apagada, atalhos nas páginas, tutorial atualizado. **Corretor:** cartão "Pacote de Subscrição para Seguradora" (4 requisitos) e botão que copia o resumo técnico para cotação. Decisões em **D61**.
 - **Não feito, por decisão do Pedro:** preços novos (mantida a D48), Shodan, MCPs; e o que o kit pedia e **contraria o contrato** (JSON com `hostname`, `open_ports`, `vss`): o comando gera o JSON do `ingest.py`.

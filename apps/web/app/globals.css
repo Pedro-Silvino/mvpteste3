@@ -1,19 +1,35 @@
 @import "tailwindcss";
 
-/* Identidade DataDops (CLAUDE.md §6). Toda cor do portal sai daqui. */
+/* Identidade DataDops, alinhada ao site datadops (D62): azul elétrico, tinta quase preta, superfícies frias.
+   Toda cor do portal sai daqui; os nomes das variáveis foram mantidos para as telas não mudarem. */
 :root {
-  --n1: #051623;
-  --n3: #12324a;
-  --teal: #4290ae;
+  --n1: #0b1220; /* tinta: texto e fundos escuros */
+  --n3: #1736ba; /* azul profundo: faixas e hover */
+  --teal: #4f73ee; /* azul claro: anéis, barras e ícones */
   /* Mesmo teal, mais escuro: texto e fundo de botão com contraste AA (5,7:1 no branco, 4,8:1 no gelo).
      O --teal original fica para anéis, bordas, barras e ícones. */
-  --teal-strong: #2c6d8a;
-  --sky: #89d1e2;
-  --ice: #d8eef5;
-  --surface: #f2f7fa;
-  --text: #051623;
-  --muted: #52606f;
-  --border: #e1e8ed;
+  --teal-strong: #224fe6; /* azul do site: botões e links (6,3:1 no branco) */
+  --sky: #a9bcf5; /* azul sobre fundo escuro */
+  --ice: #e6ebf7;
+  --surface: #f4f6fa;
+  --text: #0b1220;
+  --muted: #596377;
+  --border: #dfe4ee;
+  /* Estado do sistema (chips, avisos): um par fundo/texto por tom, todos com contraste AA. */
+  --tone-ok-bg: #dcfce7;
+  --tone-ok-fg: #166534;
+  --tone-warn-bg: #fef3c7;
+  --tone-warn-fg: #92400e;
+  --tone-bad-bg: #fee2e2;
+  --tone-bad-fg: #991b1b;
+  --tone-info-bg: var(--ice);
+  --tone-info-fg: var(--teal-strong);
+  --tone-neutral-bg: #f1f5f9;
+  --tone-neutral-fg: #475569;
+  /* Forma: cartões e botões compartilham o mesmo raio e a mesma sombra. */
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgba(11, 18, 32, 0.05);
+  --font-technical: var(--font-mono-label), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 @theme inline {
@@ -28,7 +44,14 @@
   --color-muted: var(--muted);
   --color-line: var(--border);
   --font-sans: var(--font-hanken);
-  --font-display: var(--font-archivo);
+  --font-display: var(--font-hanken);
+  --font-serif: var(--font-serif-accent);
+  --font-mono: var(--font-mono-label);
+  /* Cantos mais retos, como no site: um único lugar controla todos os rounded-* do portal. */
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.375rem;
+  --radius-3xl: 0.5rem;
 }
 
 body {
@@ -40,7 +63,8 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* Foco de teclado sempre visível (WCAG 2.4.7). Em fundo escuro, o contorno fica claro. */
@@ -70,6 +94,37 @@ h3 {
   .link {
     @apply font-semibold text-teal-strong hover:underline;
   }
+  /* Tons de estado: o mesmo significado tem a mesma cor em todo o portal. */
+  .tone-ok { background: var(--tone-ok-bg); color: var(--tone-ok-fg); }
+  .tone-warn { background: var(--tone-warn-bg); color: var(--tone-warn-fg); }
+  .tone-bad { background: var(--tone-bad-bg); color: var(--tone-bad-fg); }
+  .tone-info { background: var(--tone-info-bg); color: var(--tone-info-fg); }
+  .tone-neutral { background: var(--tone-neutral-bg); color: var(--tone-neutral-fg); }
+  .chip {
+    @apply inline-flex shrink-0 items-center rounded-full px-3 py-0.5 text-xs font-semibold;
+  }
+  /* Rótulo técnico no estilo "01 // TÍTULO" do site DataDops. */
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-teal-strong;
+    font-family: var(--font-technical);
+  }
+  /* Esqueleto: mesma cor dos blocos finais, pulsa só se o sistema permitir movimento. */
+  /* Palavra de destaque em serifa itálica, como nos títulos do site. */
+  .accent {
+    font-family: var(--font-serif-accent), Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    @apply text-n3;
+  }
+  /* Barra do resumo: cresce da esquerda ao aparecer (some para quem pede menos movimento, pela regra global). */
+  .bar-seg {
+    transform-origin: left;
+    animation: bar-grow 0.9s ease-out both;
+  }
+  .skeleton {
+    @apply rounded-md bg-ice motion-safe:animate-pulse;
+  }
   /* Link solto (fora de frase): área de toque de 44 px (WCAG 2.5.8). */
   .tap {
     @apply inline-flex min-h-11 items-center;
@@ -90,8 +145,8 @@ h3 {
 
 /* Tutorial: destaque pulsante, entrada do cartão e confete final. */
 @keyframes tour-pulse {
-  0%, 100% { box-shadow: 0 0 0 9999px rgba(5, 22, 35, 0.68), 0 0 0 3px var(--sky), 0 0 0 6px rgba(137, 209, 226, 0.35); }
-  50% { box-shadow: 0 0 0 9999px rgba(5, 22, 35, 0.68), 0 0 0 3px var(--sky), 0 0 0 14px rgba(137, 209, 226, 0); }
+  0%, 100% { box-shadow: 0 0 0 9999px rgba(11, 18, 32, 0.68), 0 0 0 3px var(--sky), 0 0 0 6px rgba(169, 188, 245, 0.35); }
+  50% { box-shadow: 0 0 0 9999px rgba(11, 18, 32, 0.68), 0 0 0 3px var(--sky), 0 0 0 14px rgba(169, 188, 245, 0); }
 }
 @keyframes tour-pop {
   from { opacity: 0; transform: translateY(8px) scale(0.97); }
@@ -115,4 +170,9 @@ h3 {
 @keyframes grow {
   from { transform: scaleX(0); transform-origin: left; }
   to { transform: scaleX(1); transform-origin: left; }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }

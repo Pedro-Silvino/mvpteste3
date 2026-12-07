@@ -138,7 +138,7 @@ export function SosLink() {
       className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-500"
     >
       <Icon name={SOS_ITEM.icon} className="h-4 w-4" />
-      SOS — preciso de ajuda
+      {SOS_ITEM.label}
     </Link>
   );
 }

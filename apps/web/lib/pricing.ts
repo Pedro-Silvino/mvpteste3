@@ -25,6 +25,22 @@ export function parsePrices(raw: unknown): PriceRow[] {
   });
 }
 
+// Preços de lançamento (D48, HIPÓTESE em validação): aparecem na página inicial antes de o banco responder. O valor
+// COBRADO continua vindo só de public.plan_prices (subscribe_plan); estes números são só de vitrine.
+export const LAUNCH_PRICES: PriceRow[] = [
+  { plan: "core", tier: "simples", period: "mensal", price_cents: 14900 },
+  { plan: "core", tier: "simples", period: "anual", price_cents: 149000 },
+  { plan: "pro", tier: "medio_p", period: "mensal", price_cents: 39000 },
+  { plan: "pro", tier: "medio_p", period: "anual", price_cents: 390000 },
+  { plan: "pro", tier: "medio_m", period: "mensal", price_cents: 79000 },
+  { plan: "pro", tier: "medio_m", period: "anual", price_cents: 790000 },
+];
+
+// O banco manda quando tem preço; sem preço (tabela ausente ou vazia), vale a tabela de lançamento.
+export function effectivePrices(fromDb: PriceRow[]): PriceRow[] {
+  return fromDb.length > 0 ? fromDb : LAUNCH_PRICES;
+}
+
 export function priceFor(prices: PriceRow[], plan: SoldPlan, tier: Tier, period: Period): PriceRow | null {
   return prices.find((p) => p.plan === plan && p.tier === tier && p.period === period) ?? null;
 }
@@ -69,4 +85,13 @@ export function subscribeErrorMessage(dbMessage: string | undefined): string {
   if (m.includes("terms_required")) return "Aceite os termos para contratar.";
   if (m.includes("invalid_plan")) return "Esta opção não está disponível agora. Atualize a página e tente de novo.";
   return "Não conseguimos concluir a contratação agora. Tente de novo em alguns minutos.";
+}
+
+// Linha curta para a Visão Geral: "Simples R$ 149/mês · Médio a partir de R$ 390/mês". Vazia se não houver valor.
+export function startingPriceLine(prices: PriceRow[]): string {
+  const list = effectivePrices(prices);
+  const simples = priceFor(list, "core", "simples", "mensal");
+  const medio = priceFor(list, "pro", "medio_p", "mensal");
+  const parts = [simples && `Simples ${formatBRL(simples.price_cents)}/mês`, medio && `Médio a partir de ${formatBRL(medio.price_cents)}/mês`];
+  return parts.filter(Boolean).join(" · ");
 }

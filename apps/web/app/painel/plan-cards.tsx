@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { PLANS, REQUESTABLE_PLANS, type PaidPlanId, type ProposalChoice } from "@/lib/plans";
 import {
   annualSavings,
+  effectivePrices,
   formatBRL,
   MEDIO_TIERS,
   monthlyEquivalent,
@@ -15,7 +16,10 @@ import {
   type PriceRow,
   type SoldPlan,
 } from "@/lib/pricing";
+import { methodForPeriod } from "@/lib/billing/checkout";
 import { requestPlan } from "../resultado/actions";
+import { CardCheckout } from "./checkout-card";
+import { PixCheckout } from "./checkout-pix";
 import { subscribePlan } from "./planos/actions";
 
 const isRequestable = (id: string): id is PaidPlanId => (REQUESTABLE_PLANS as readonly string[]).includes(id);
@@ -29,6 +33,7 @@ export function PlanCards({
   requestedAudit,
   anonymous,
   prices,
+  billing = { card: false, pix: false },
 }: {
   orgId: string;
   currentPlan: string;
@@ -36,6 +41,8 @@ export function PlanCards({
   requestedAudit: boolean;
   anonymous: boolean;
   prices: PriceRow[];
+  // Métodos de pagamento online ligados (chaves configuradas no servidor). Sem nenhum, vale a contratação antiga (sem cobrança).
+  billing?: { card: boolean; pix: boolean };
 }) {
   // Proposal flow: audit with a professional, Médio above 100 people, and the fallback while there are no prices.
   const [requested, setRequested] = useState<ProposalChoice | null>(requestedAudit ? "auditoria" : requestedPlan);
@@ -49,7 +56,10 @@ export function PlanCards({
   const [accepted, setAccepted] = useState(false);
   const [hired, setHired] = useState<{ plan: string; billingStatus: string } | null>(null);
 
+  // `prices` vem do banco e é o que vale para CONTRATAR. Para MOSTRAR, usa-se a tabela de lançamento quando o banco ainda não tem preço.
+  const shownPrices = effectivePrices(prices);
   const hasPrices = (id: SoldPlan) => prices.some((p) => p.plan === id);
+  const hasShown = (id: SoldPlan) => shownPrices.some((p) => p.plan === id);
 
   function choose(choice: ProposalChoice) {
     setError(null);
@@ -125,7 +135,7 @@ export function PlanCards({
       <section id="planos" aria-labelledby="planos-titulo">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="planos-titulo" className="text-lg font-bold text-n1">Planos da plataforma</h2>
-          {(hasPrices("core") || hasPrices("pro")) && (
+          {(hasShown("core") || hasShown("pro")) && (
             <div role="radiogroup" aria-label="Periodicidade da cobrança" className="inline-flex rounded-xl border border-line bg-white p-1 text-sm font-semibold">
               {(["mensal", "anual"] as const).map((p) => (
                 <button
@@ -147,10 +157,11 @@ export function PlanCards({
           {PLANS.map((p) => {
             const current = p.id === currentPlan;
             const covered = RANK[p.id] <= RANK[currentPlan]; // the company already has this plan or a bigger one
-            const priced = isSold(p.id) && hasPrices(p.id);
+            const priced = isSold(p.id) && hasPrices(p.id); // dá para contratar na hora
+            const shown = isSold(p.id) && hasShown(p.id); // tem valor para mostrar
             const tier = isSold(p.id) ? tierFor(p.id, size) : null;
-            const row = isSold(p.id) && tier ? priceFor(prices, p.id, tier, period) : null;
-            const monthly = isSold(p.id) && tier ? priceFor(prices, p.id, tier, "mensal") : null;
+            const row = isSold(p.id) && tier ? priceFor(shownPrices, p.id, tier, period) : null;
+            const monthly = isSold(p.id) && tier ? priceFor(shownPrices, p.id, tier, "mensal") : null;
             const wanted = requested === p.id && !priced;
             const isOpen = confirming === p.id;
             return (
@@ -179,7 +190,7 @@ export function PlanCards({
                   ))}
                 </ul>
 
-                {p.id === "pro" && priced && !covered && (
+                {p.id === "pro" && shown && !covered && (
                   <fieldset className="mt-5">
                     <legend className="text-sm font-semibold text-n1">Quantos funcionários a empresa tem?</legend>
                     <div className="mt-2 space-y-1">
@@ -200,7 +211,7 @@ export function PlanCards({
                     </p>
                   ) : p.comingSoon ? (
                     <p className="text-sm font-semibold text-n3">Lançamento futuro</p>
-                  ) : !priced ? (
+                  ) : !shown ? (
                     <p className="text-sm font-semibold text-n3">Proposta sob medida</p>
                   ) : p.id === "pro" && size === "acima100" ? (
                     <p className="text-sm font-semibold text-n3">Sob consulta · a equipe monta a proposta para o tamanho da sua empresa</p>
@@ -215,6 +226,7 @@ export function PlanCards({
                           2 meses grátis (economia de {formatBRL(annualSavings(monthly.price_cents, row.price_cents))}) · cerca de {formatBRL(monthlyEquivalent(row.price_cents))}/mês
                         </p>
                       )}
+                      {!priced && <p className="mt-1 text-xs text-muted">Valor de lançamento. A equipe DataDops confirma a contratação com você.</p>}
                     </div>
                   ) : (
                     <p className="text-sm font-semibold text-n3">Proposta sob medida</p>
@@ -254,7 +266,11 @@ export function PlanCards({
                         {p.id === "pro" ? ` · ${MEDIO_TIERS.find((t) => t.id === size)?.label}` : ""} · {period === "mensal" ? "mensal" : "anual"} · {formatBRL(row.price_cents)}
                         {period === "mensal" ? "/mês" : "/ano"}
                       </p>
-                      <p className="mt-1 text-xs text-muted">O plano é liberado agora. A forma de pagamento será confirmada com você antes da primeira cobrança.</p>
+                      <p className="mt-1 text-xs text-muted">
+                        {billing.card || billing.pix
+                          ? "O plano é liberado assim que o pagamento for confirmado."
+                          : "O plano é liberado agora. A forma de pagamento será confirmada com você antes da primeira cobrança."}
+                      </p>
                       <label className="tap mt-3 flex cursor-pointer items-start gap-2.5 text-ink">
                         <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-teal-strong" />
                         <span>
@@ -263,14 +279,33 @@ export function PlanCards({
                           <Link href="/privacidade" target="_blank" className="link">Aviso de privacidade</Link>.
                         </span>
                       </label>
+                      {billing.card || billing.pix ? (
+                        <div className="mt-3 space-y-3">
+                          {(() => {
+                            const method = methodForPeriod(period);
+                            const tierId = tierFor(p.id as SoldPlan, size);
+                            if (!tierId || (method === "card" ? !billing.card : !billing.pix))
+                              return <p className="text-sm text-n3">{method === "card" ? "O pagamento no cartão não está disponível agora." : "O pagamento anual por Pix não está disponível agora. Escolha o plano mensal, no cartão."}</p>;
+                            return method === "card" ? (
+                              <CardCheckout orgId={orgId} plan={p.id as "core" | "pro"} tier={tierId} acceptTerms={accepted} />
+                            ) : (
+                              <PixCheckout mode="plano" orgId={orgId} plan={p.id as "core" | "pro"} tier={tierId} acceptTerms={accepted} label="Pagar anual com Pix" />
+                            );
+                          })()}
+                          <button type="button" onClick={() => setConfirming(null)} className="btn-secondary">
+                            Cancelar
+                          </button>
+                        </div>
+                      ) : (
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="button" onClick={() => confirm(p.id as SoldPlan)} disabled={!accepted || pending !== null} className="btn-primary">
-                          {pending === `hire-${p.id}` ? "Contratando…" : "Confirmar contratação"}
-                        </button>
-                        <button type="button" onClick={() => setConfirming(null)} disabled={pending !== null} className="btn-secondary">
-                          Cancelar
-                        </button>
+                          <button type="button" onClick={() => confirm(p.id as SoldPlan)} disabled={!accepted || pending !== null} className="btn-primary">
+                            {pending === `hire-${p.id}` ? "Contratando…" : "Confirmar contratação"}
+                          </button>
+                          <button type="button" onClick={() => setConfirming(null)} disabled={pending !== null} className="btn-secondary">
+                            Cancelar
+                          </button>
                       </div>
+                      )}
                     </div>
                   )}
                 </div>

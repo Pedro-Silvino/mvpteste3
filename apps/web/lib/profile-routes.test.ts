@@ -30,6 +30,7 @@ function form(extra: Record<string, string> = {}) {
   const f = new FormData();
   f.set("domain", "empresa-teste.com.br");
   f.set("acceptTerms", "on");
+  f.set("sector", "servicos");
   for (const [k, v] of Object.entries(extra)) f.set(k, v);
   return f;
 }
@@ -76,5 +77,31 @@ describe("/p/CODIGO referral link", () => {
     const res = await req("../../x");
     expect(res.headers.get("location")).toBe("https://app.exemplo.test/");
     expect(res.headers.get("set-cookie")).toBeNull();
+  });
+});
+
+describe("/comecar asks for the activity and the frameworks (D65)", () => {
+  it("refuses a sign-up without the company activity", async () => {
+    const f = new FormData();
+    f.set("domain", "empresa.com.br");
+    f.set("acceptTerms", "on");
+    const r = await createOrganization({}, f);
+    expect(r.fieldErrors?.sector?.[0]).toMatch(/atividade/i);
+    expect(calls.rpc).not.toHaveBeenCalled();
+  });
+
+  it("saves the activity with the company and the chosen frameworks, LGPD always included", async () => {
+    const f = form({ sector: "comercio" });
+    f.append("frameworks", "ciberseguro");
+    await expect(createOrganization({}, f)).rejects.toThrow("REDIRECT:/diagnostico");
+    const create = calls.rpc.mock.calls.find(([n]) => n === "create_organization");
+    expect((create?.[1] as { p_sector: string }).p_sector).toBe("comercio");
+    const fw = calls.rpc.mock.calls.find(([n]) => n === "set_org_frameworks");
+    expect(fw?.[1]).toEqual({ p_org: "org-1", p_frameworks: ["lgpd", "ciberseguro"] });
+  });
+
+  it("a notary activity uses the notary profile even without that door", async () => {
+    await expect(createOrganization({}, form({ sector: "cartorio" }))).rejects.toThrow("REDIRECT:/diagnostico");
+    expect(profileCalls()).toEqual([["set_org_profile", { p_org: "org-1", p_profile: "cartorio" }]]);
   });
 });

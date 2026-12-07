@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatDateTime } from "@/lib/assessment-data";
-import { DOCUMENT_SHORTCUTS } from "@/lib/nav";
+import { DOCUMENT_SHORTCUTS, usefulShortcuts } from "@/lib/nav";
 import { getPainel } from "@/lib/painel-data";
 import { createClient } from "@/lib/supabase/server";
 import { AutoRefresh } from "../../resultado/auto-refresh";
@@ -58,7 +58,7 @@ export default async function DocumentosPage() {
           <a href={pdf.href} className="btn-primary">
             {pdf.label}
           </a>
-          {DOCUMENT_SHORTCUTS.slice(1).map((s) => (
+          {usefulShortcuts(DOCUMENT_SHORTCUTS.slice(1), { guided: p.guided, evidence: p.canCollectEvidence }).map((s) => (
             <Link key={s.href} href={s.href} className="link tap text-sm font-semibold">
               {s.label}
             </Link>

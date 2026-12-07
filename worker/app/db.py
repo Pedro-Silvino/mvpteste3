@@ -352,6 +352,13 @@ class SupabaseDb:
         return u.json().get("email") or None  # sessão anônima não tem e-mail
 
     # ---- cliente monitorado (migração 20261110000200_monitoring)
+    def billing_expire_plans(self) -> int:
+        r = self.client.post("/rpc/billing_expire_plans", json={})
+        if r.status_code == 404:  # migração de cobrança ainda não aplicada
+            return 0
+        r.raise_for_status()
+        return int(r.json() or 0)
+
     def schedule_monitoring(self) -> int:
         r = self.client.post("/rpc/schedule_monitoring", json={})
         if r.status_code == 404:  # migração ainda não aplicada

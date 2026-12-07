@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { defaultFrameworksFor, FRAMEWORKS, type FrameworkId } from "@/lib/frameworks";
+import { SECTORS } from "@/lib/validation/organization";
 import { TurnstileWidget } from "@/app/_components/turnstile-widget";
 import { createOrganization, type FormState } from "./actions";
 
@@ -14,10 +16,14 @@ function FieldError({ id, messages }: { id: string; messages?: string[] }) {
   );
 }
 
-export function OrgForm({ partnerName, profileId }: { partnerName?: string | null; profileId?: string | null }) {
+export function OrgForm({ partnerName, profileId, initialSector = "" }: { partnerName?: string | null; profileId?: string | null; initialSector?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createOrganization, {});
   const v = state.values ?? {};
   const fe = state.fieldErrors ?? {};
+  // A atividade decide o que já vem marcado (cartório -> provimento do CNJ; indicado por corretor -> ciberseguro). A pessoa pode ajustar.
+  const [sector, setSector] = useState(v.sector ?? initialSector);
+  const [picked, setPicked] = useState<FrameworkId[]>(() => defaultFrameworksFor({ sector: v.sector ?? initialSector, referredByBroker: !!partnerName }));
+  const toggle = (id: FrameworkId) => setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
   return (
     <form action={action} className="mt-6 space-y-5" noValidate>
@@ -41,6 +47,51 @@ export function OrgForm({ partnerName, profileId }: { partnerName?: string | nul
         <p id="domain-hint" className="mt-1 text-xs text-muted">Usamos só para checar o e-mail e o site (consultas públicas).</p>
         <FieldError id="domain-error" messages={fe.domain} />
       </div>
+
+      <div>
+        <label htmlFor="sector" className="block text-sm font-medium text-n1">Qual é a atividade da empresa?</label>
+        <select
+          id="sector"
+          name="sector"
+          value={sector}
+          onChange={(e) => {
+            setSector(e.target.value);
+            setPicked(defaultFrameworksFor({ sector: e.target.value, referredByBroker: !!partnerName }));
+          }}
+          required
+          aria-invalid={fe.sector ? true : undefined}
+          aria-describedby={fe.sector ? "sector-error" : undefined}
+          className="field"
+        >
+          <option value="">Escolha a atividade</option>
+          {SECTORS.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+        <FieldError id="sector-error" messages={fe.sector} />
+      </div>
+
+      <fieldset>
+        <legend className="block text-sm font-medium text-n1">O que você precisa avaliar?</legend>
+        <p className="mt-1 text-xs text-muted">A LGPD vale para toda empresa. Já marcamos o que costuma valer para a sua atividade; ajuste se precisar.</p>
+        <div className="mt-2 space-y-2">
+          {FRAMEWORKS.map((f) => {
+            const base = f.id === "lgpd";
+            return (
+              <label key={f.id} className="flex items-start gap-3 rounded-lg border border-line p-3 text-sm has-[:checked]:border-teal-strong has-[:checked]:bg-ice/50">
+                <input type="checkbox" name={base ? undefined : "frameworks"} value={f.id} checked={base || picked.includes(f.id)} disabled={base} onChange={() => toggle(f.id)} className="mt-0.5 h-5 w-5 shrink-0 accent-teal-strong" />
+                {base && <input type="hidden" name="frameworks" value="lgpd" />}
+                <span>
+                  <span className="block font-semibold text-n1">{f.label}</span>
+                  <span className="block text-xs text-muted">{f.hint}</span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div>
         <label className="flex items-start gap-3 text-sm text-ink">

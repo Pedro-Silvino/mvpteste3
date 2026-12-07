@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isGuidedPlan, isPaidPlan } from "@/lib/plans";
+import { canDownloadReport, hasReportUnlock } from "@/lib/billing/unlock";
 import { createClient } from "@/lib/supabase/server";
 
 // Short-lived signed URL (5 min) for one report of the signed-in user's company (RLS + bucket policy).
@@ -19,9 +19,9 @@ export async function GET(request: Request) {
   const { data: report } = await supabase.from("reports").select("storage_path, kind, created_at, org_id").eq("id", id.data).maybeSingle();
   if (!report) return back;
   const { data: org } = await supabase.from("organizations").select("plan").eq("id", report.org_id).maybeSingle();
-  if (!isPaidPlan(org?.plan)) return back;
-  // Simples sees the monthly reports and the free summary; the complete report (gaps) and the dossier are Médio onward.
-  if (!["express", "mensal"].includes(report.kind) && !isGuidedPlan(org?.plan)) return back;
+  // Paid plans follow the usual rules; without a plan, only a single purchase (30 days) opens the complete diagnostic.
+  const unlocked = await hasReportUnlock(supabase, report.org_id);
+  if (!canDownloadReport({ plan: org?.plan, unlocked, kind: report.kind })) return back;
 
   const day = report.created_at.slice(0, 10);
   const { data, error } = await supabase.storage
