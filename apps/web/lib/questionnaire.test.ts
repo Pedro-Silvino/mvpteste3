@@ -14,10 +14,10 @@ describe("catalog copy", () => {
 describe("buildSteps", () => {
   const steps = buildSteps();
 
-  it("has 4 registration questions followed by the 12 controls", () => {
-    expect(steps).toHaveLength(16);
-    expect(steps.slice(0, 4).every((s) => s.id.startsWith("Q_"))).toBe(true);
-    expect(steps.slice(4).map((s) => s.id)).toEqual(
+  it("has 5 registration questions followed by the 12 controls", () => {
+    expect(steps).toHaveLength(17);
+    expect(steps.slice(0, 5).every((s) => s.id.startsWith("Q_"))).toBe(true);
+    expect(steps.slice(5).map((s) => s.id)).toEqual(
       Array.from({ length: 12 }, (_, i) => `C${String(i + 1).padStart(2, "0")}`),
     );
   });

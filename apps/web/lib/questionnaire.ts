@@ -19,6 +19,9 @@ const LABELS: Record<string, string> = {
   microsoft_365: "Microsoft 365 (Outlook)",
   google_workspace: "Google Workspace (Gmail)",
   outro: "Outro",
+  sim_com_mfa: "Sim, com verificação em duas etapas",
+  sim_sem_mfa: "Sim, mas só com senha",
+  nao_usa: "Não usamos VPN",
 };
 
 const EXTRA_TITLES: Record<string, string> = {
@@ -26,6 +29,7 @@ const EXTRA_TITLES: Record<string, string> = {
   Q_TI: "Quem cuida da TI",
   Q_EMAIL: "E-mail da empresa",
   Q_SEGURO: "Seguro cibernético",
+  Q_VPN: "Acesso remoto (VPN)",
 };
 
 function toOptions(values: string[]) {

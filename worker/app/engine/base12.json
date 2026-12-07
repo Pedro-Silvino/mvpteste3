@@ -1,6 +1,6 @@
 {
-  "versao": "1.1.0",
-  "data": "2026-10-21",
+  "versao": "1.2.0",
+  "data": "2026-10-27",
   "observacoes": [
     "Fonte única da verdade para perguntas, pesos e mapeamentos. O seed do banco e o motor de nota leem este arquivo.",
     "Mapeamento para seguradora usa apenas o NÚMERO e o tema das perguntas do questionário de referência (AIG CyberEdge). Não copiar o texto da seguradora para o produto.",
@@ -507,6 +507,17 @@
         "nao_sei"
       ],
       "uso": "Lead para corretor parceiro e data de renovação."
+    },
+    {
+      "id": "Q_VPN",
+      "pergunta": "Quem acessa os sistemas da empresa de fora do escritório usa VPN (acesso remoto protegido) e, nela, a verificação em duas etapas?",
+      "opcoes": [
+        "sim_com_mfa",
+        "sim_sem_mfa",
+        "nao_usa",
+        "nao_sei"
+      ],
+      "uso": "Declaração da Prova Cyber. Não entra na nota; aparece no relatório como declarado. Relaciona-se ao C03."
     }
   ],
   "checagens_externas": [
